@@ -6,7 +6,7 @@ import { TMDB_IMG, TMDB_BG, tmdbRequest, tmdbCached } from "./tmdb.js";
 import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn, nativeReauth, nativeSignOut } from "./nativeAuth.js";
 import { version as appVersion } from "../package.json";
 import { authErrorMessage, hasPassword, reauthWithPassword, sendReset, signInWithEmail, signUpWithEmail, validateEmailForm, MIN_PASSWORD } from "./emailAuth.js";
-import { askReminderPermission, hapticError, hapticSuccess, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
+import { askReminderPermission, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
 import { relationshipLine, sessaoDaysLine, daysOnSessao, monthYear } from "./coupleDates.js";
 import { SUPPORT_EMAIL, canShareText, openSitePage, publicOrigin, saveImage, saveTextFile, shareImage, shareText } from "./nativeShare.js";
 import {
@@ -33,6 +33,8 @@ import { itemDaLista, querendoJuntos } from "./recs/paraLista.js";
 import Streamings from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
 import useBackClose from "./ui/useBackClose.js";
+import Avisos from "./ui/Avisos.jsx";
+import useAvisos from "./ui/useAvisos.js";
 import "./ui/telas.css";
 import "./ui/identity.css";
 import { buildReviewPayload, canWriteReview, getReviewOwnerName } from "./reviewPermissions.js";
@@ -712,28 +714,6 @@ const Stars = ({ val=0, onChange, size=20 }) => (
 const PosterFallback = ({ type, h=220 }) => (
   <div className="poster-fallback" style={{ height:h }}>
     <Ic n={type==="tv"?"tv":"film"} s={48}/>
-  </div>
-);
-
-// toast
-const ToastContainer = ({ toasts, onDismiss }) => (
-  <div className="toast-stack">
-    {toasts.map(t => (
-      <div key={t.id} className={`toast toast--${t.type||"success"}`} role={t.type === "error" ? "alert" : "status"}>
-        {/* o Lumi dá o recado: feliz quando deu certo, tristinho quando algo falhou */}
-        <img src={lumiSrc(t.type === "error" ? "headSad" : (t.type || "success") === "success" ? "headHappy" : "headNeutral")}
-          alt="" className="toast__lumi"/>
-        <span className="toast__message">{t.message}</span>
-        {t.undoFn && (
-          <button onClick={() => { t.undoFn(); onDismiss(t.id); }} className="toast__action">
-            Desfazer
-          </button>
-        )}
-        <button onClick={() => onDismiss(t.id)} className="toast__close">
-          <Ic n="x" s={14}/>
-        </button>
-      </div>
-    ))}
   </div>
 );
 
@@ -2663,8 +2643,37 @@ const DEMO_WATCHLIST = [
 ];
 const noop = () => {};
 
+// ?v3demo&p=avisos dispara avisos de verdade na pilha; com &auto os três saem ao abrir
+const DemoAvisos = ({ avisar }) => {
+  const tres = useCallback(() => {
+    avisar("Sessão registrada no acervo ✦", "success");
+    setTimeout(() => avisar("Não foi possível guardar as fotos. A memória continua aqui — tente de novo.", "error"), 350);
+    setTimeout(() => avisar("Removido da lista", "info", { desfazer: () => avisar("Voltou para a lista ✦", "success") }), 700);
+  }, [avisar]);
+  useEffect(() => {
+    if (!new URLSearchParams(window.location.search).has("auto")) return undefined;
+    const t = setTimeout(tres, 300);
+    return () => clearTimeout(t);
+  }, [tres]);
+  return (
+    <div className="v3-page" style={{ padding: "32px 20px", display: "grid", gap: 12, maxWidth: 420, margin: "0 auto" }}>
+      <h2 style={{ fontFamily: "var(--font-display)", margin: 0 }}>Avisos</h2>
+      <p style={{ color: "var(--text-secondary)", margin: 0 }}>Toque na pilha para abrir; arraste um aviso para o lado para dispensar.</p>
+      <button className="pill pill--primary" onClick={tres}>Disparar 3 avisos</button>
+      <button className="pill pill--outline" onClick={() => avisar("Avaliação salva!", "success")}>Sucesso</button>
+      <button className="pill pill--outline" onClick={() => avisar("Não foi possível salvar a avaliação", "error")}>Erro</button>
+      <button className="pill pill--outline" onClick={() => avisar("Você está offline — salvando localmente", "warning")}>Offline</button>
+      <button className="pill pill--outline"
+        onClick={() => avisar("Removido do acervo", "info", { desfazer: () => avisar("Voltou para o acervo ✦", "success") })}>
+        Remover com desfazer
+      </button>
+    </div>
+  );
+};
+
 const V3Demo = () => {
   const [celeb, setCeleb] = useState(null);
+  const { avisos, avisar, remover } = useAvisos();
   const pageParam = new URLSearchParams(window.location.search).get("p");
   const demoPrefs = { lumiComments: true, fridayReminders: true, onThisDay: true };
   // &hora=2 simula a madrugada (Lumi dormindo) sem mexer no relógio
@@ -2722,9 +2731,11 @@ const V3Demo = () => {
       sair: <LeaveCoupleModal kind="partner" staying="Ana" onExport={noop} leaving={false} error="" onCancel={noop} onConfirm={noop}/>,
       erro: <LumiState lumi="error" title="O diário não carregou" text={loadErrorMessage({ code: "resource-exhausted" })}
         cta="Tentar de novo" ctaVariant="outline" onCta={noop}/>,
+      avisos: <DemoAvisos avisar={avisar}/>,
     };
     return (
       <div className="v3-shell">
+        <Avisos avisos={avisos} onRemover={remover}/>
         <div className="app-shell__content">{pages[pageParam] || <div style={{ padding: 40 }}>página desconhecida</div>}</div>
         <nav className="v3-nav">
           {[["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]].map((t, i) => t
@@ -5560,7 +5571,7 @@ export default function App() {
   });
   const [page,      setPage]      = useState("home");
   const [addModal,  setAddModal]  = useState(null);
-  const [toasts,    setToasts]    = useState([]);
+  const { avisos, avisar: addToast, remover: removerAviso } = useAvisos();
   const [confirm,      setConfirm]      = useState(null);
   const [showRoulette, setShowRoulette] = useState(false);
   const [showProgramacao, setShowProgramacao] = useState(false);
@@ -5588,15 +5599,6 @@ export default function App() {
   useBackClose(() => setMenuOpen(false), menuOpen);
   useBackClose(() => setConfirm(null), !!confirm);
   useBackClose(() => setCelebration(null), !!celebration);
-
-  const addToast = useCallback((message, type="success", undoFn=null) => {
-    if (type === "success") hapticSuccess();
-    else if (type === "error") hapticError();
-    const id = `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`;
-    setToasts(t => [...t, { id, message, type, undoFn }]);
-    setTimeout(() => setToasts(t => t.filter(x => x.id !== id)), type === "error" ? 5000 : 3000);
-  }, []);
-  const dismissToast = id => setToasts(t => t.filter(x => x.id !== id));
 
   // derived
   // currentUser remains a name string for UI compatibility
@@ -6156,10 +6158,10 @@ export default function App() {
   const loadVereditos = async () =>
     new Set((await getDocs(collection(db, "couples", coupleId, "sugestoes"))).docs.map(d => d.id));
 
-  // Excluir espera o "desfazer" sair da tela antes de apagar de verdade. Recriar o
-  // documento depois não funciona: a memória pode ter a crítica da outra pessoa, que
-  // ninguém além dela pode gravar. Se o app fechar antes, nada é apagado.
-  const UNDO_MS = 3500;
+  // Excluir espera o aviso do "desfazer" sair da tela antes de apagar de verdade.
+  // Recriar o documento depois não funciona: a memória pode ter a crítica da outra
+  // pessoa, que ninguém além dela pode gravar. O aviso segura a exclusão: enquanto a
+  // pessoa mexe nele o tempo para, e se o app fechar antes, nada é apagado.
   const forgetPending = key => setPendingDeletes(s => { const next = new Set(s); next.delete(key); return next; });
   const commitDelete = async (item, coll, id) => {
     await deleteDoc(doc(db, "couples", coupleId, coll, id));
@@ -6176,12 +6178,15 @@ export default function App() {
         const coll = type==="watched" ? "watched" : "watchlist";
         const key = `${coll}:${item.id}`;
         setPendingDeletes(s => new Set(s).add(key));
-        const timer = setTimeout(() => {
-          commitDelete(item, coll, item.id)
-            .catch(e => { console.error(e); addToast("Não foi possível remover", "error"); })
-            .finally(() => forgetPending(key));
-        }, UNDO_MS);
-        addToast("Removido", "info", () => { clearTimeout(timer); forgetPending(key); });
+        addToast(type==="watched" ? "Removido do acervo" : "Removido da lista", "info", {
+          desfazer: () => forgetPending(key),
+          onClose: motivo => {
+            if (motivo === "desfazer") return;
+            commitDelete(item, coll, item.id)
+              .catch(e => { console.error(e); addToast("Não foi possível remover", "error"); })
+              .finally(() => forgetPending(key));
+          },
+        });
       },
     });
   };
@@ -6340,7 +6345,7 @@ export default function App() {
           onSecondary={celebration.onSecondary ? ()=>{ celebration.onSecondary(); setCelebration(null); } : undefined}
         />
       )}
-      <ToastContainer toasts={toasts} onDismiss={dismissToast}/>
+      <Avisos avisos={avisos} onRemover={removerAviso}/>
       {accountDeletionModal}
       {leaveModal}
 

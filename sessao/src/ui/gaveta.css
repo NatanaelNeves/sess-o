@@ -1,0 +1,155 @@
+/* ============================================================
+   A gaveta — detalhe de um registro.
+   Celular: sobe de baixo, arrasta pela alça, o fundo escurece junto.
+   A partir de 720px: painel no centro da sala.
+   ============================================================ */
+.gaveta {
+  --gaveta-curva: cubic-bezier(0.32, 0.72, 0, 1); /* sobe rápido e assenta devagar */
+  --gaveta-mola: cubic-bezier(0.34, 1.32, 0.64, 1); /* volta com um quique curto */
+  --gaveta-cor: #1e1316; /* a mesma do esmaecido do banner */
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+}
+.gaveta[data-estado="saindo"] { pointer-events: none; }
+.gaveta[data-arrastando] { user-select: none; -webkit-user-select: none; cursor: grabbing; }
+
+/* o escuro da sala acompanha a gaveta */
+.gaveta__fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(10, 5, 7, 0.78);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  opacity: 0;
+  transition: opacity 500ms var(--gaveta-curva);
+  touch-action: none;
+}
+.gaveta[data-estado="aberta"] .gaveta__fundo { opacity: 1; }
+
+.gaveta__folha {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-height: 92vh;
+  max-height: 92dvh;
+  background: var(--gaveta-cor);
+  border-radius: 24px 24px 0 0;
+  box-shadow: 0 -1px 0 rgba(255, 236, 220, 0.08), 0 -24px 60px rgba(0, 0, 0, 0.5);
+  transform: translate3d(0, 100%, 0);
+  transition: transform 500ms var(--gaveta-curva);
+  will-change: transform;
+  outline: none;
+}
+.gaveta__folha:focus-visible { outline: none; }
+.gaveta[data-estado="aberta"] .gaveta__folha { transform: translate3d(0, 0, 0); }
+/* cobre o vão de baixo quando a mola passa um pouco do ponto */
+.gaveta__folha::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 80px;
+  background: var(--gaveta-cor);
+}
+
+/* durante o arrasto, só o dedo manda */
+.gaveta[data-arrastando] .gaveta__folha,
+.gaveta[data-arrastando] .gaveta__fundo { transition: none; }
+/* soltou antes da metade: volta com mola */
+.gaveta[data-soltou] .gaveta__folha { transition: transform 460ms var(--gaveta-mola); }
+.gaveta[data-soltou] .gaveta__fundo { transition-duration: 300ms; }
+/* fechando: desce sem mola */
+.gaveta[data-estado="saindo"] .gaveta__folha { transition: transform 320ms var(--gaveta-curva); }
+.gaveta[data-estado="saindo"] .gaveta__fundo { transition: opacity 320ms var(--gaveta-curva); }
+
+/* a alça: um feixe de luz sobre o banner, com área de toque generosa */
+.gaveta__alca {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  z-index: 3;
+  width: 140px;
+  height: 32px;
+  transform: translateX(-50%);
+  display: flex;
+  justify-content: center;
+  padding-top: 10px;
+  touch-action: none;
+  cursor: grab;
+}
+.gaveta__alca span {
+  width: 40px;
+  height: 5px;
+  border-radius: var(--radius-full);
+  background: rgba(251, 239, 223, 0.6);
+  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+}
+
+.gaveta .gaveta__fechar {
+  top: 12px;
+  right: 12px;
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  z-index: 3;
+  background: rgba(23, 15, 18, 0.6);
+  color: var(--pipoca);
+}
+
+.gaveta__corpo {
+  flex: 1;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  border-radius: inherit;
+  scrollbar-width: thin;
+  scrollbar-color: var(--border-default) transparent;
+}
+.gaveta__corpo > .mdetail-banner { margin: 0; border-radius: 0; }
+.gaveta__conteudo {
+  padding: 18px 18px calc(24px + env(safe-area-inset-bottom, 0px));
+}
+
+/* ---------- a partir de 720px: painel centralizado ---------- */
+@media (min-width: 720px) {
+  .gaveta {
+    justify-content: center;
+    align-items: center;
+    padding: 40px 24px;
+  }
+  .gaveta__folha {
+    max-width: 560px;
+    max-height: calc(100dvh - 80px);
+    border-radius: 24px;
+    border: 1px solid var(--border-subtle);
+    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.985);
+    transition: transform 300ms var(--ease), opacity 220ms ease;
+  }
+  .gaveta[data-estado="aberta"] .gaveta__folha { opacity: 1; transform: none; }
+  .gaveta[data-estado="saindo"] .gaveta__folha {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.985);
+    transition: transform 200ms var(--ease), opacity 180ms ease;
+  }
+  .gaveta__folha::after,
+  .gaveta__alca { display: none; }
+  .gaveta__conteudo { padding: 24px 28px 28px; }
+}
+
+/* sem mola e sem deslizar para quem prefere menos movimento */
+@media (prefers-reduced-motion: reduce) {
+  .gaveta__folha,
+  .gaveta__fundo,
+  .gaveta[data-soltou] .gaveta__folha,
+  .gaveta[data-estado="saindo"] .gaveta__folha,
+  .gaveta[data-estado="saindo"] .gaveta__fundo { transition: none !important; }
+}

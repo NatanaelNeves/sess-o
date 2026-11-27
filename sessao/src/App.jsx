@@ -33,6 +33,7 @@ import { itemDaLista, querendoJuntos } from "./recs/paraLista.js";
 import Streamings from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
 import useBackClose from "./ui/useBackClose.js";
+import Gaveta from "./ui/Gaveta.jsx";
 import "./ui/telas.css";
 import "./ui/identity.css";
 import { buildReviewPayload, canWriteReview, getReviewOwnerName } from "./reviewPermissions.js";
@@ -1821,9 +1822,9 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   // idade na watchlist (badge do design)
   const wlMonths = fromWatchlist && entry.addedAt ? Math.floor((new Date() - new Date(entry.addedAt)) / 2592000000) : 0;
 
+  // no celular é uma gaveta que se arrasta; no desktop, um painel no centro
   return (
-    <Overlay onClose={onClose}>
-      <Modal title="" onClose={onClose} maxW={560}
+    <Gaveta onClose={onClose} label={entry.title}
         banner={(
           <div className="mdetail-banner">
             {backdrop && <img src={backdrop} alt="" className="mdetail-banner__bg"/>}
@@ -2235,8 +2236,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             </>
           )}
         </div>
-      </Modal>
-    </Overlay>
+    </Gaveta>
   );
 };
 

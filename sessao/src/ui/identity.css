@@ -100,9 +100,6 @@
 .pill--light { color: #2b1716; }
 .pill--outline { color: var(--text-primary); }
 
-/* ---------- toasts acima da navegação, inclusive no iPhone ---------- */
-.toast-stack { bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
-
 /* ---------- Lumi companheiro em linha (formulários, rodapés) ---------- */
 .lumi-co--inline { align-items: center; }
 .lumi-co--inline .lumi-co__bubble { margin-bottom: 0; font-size: 15px; max-width: none; }
@@ -115,24 +112,6 @@
 .pf-ava--a { background: linear-gradient(140deg, #d23a3f, #7c1f26); }
 .critica-card__ava--b,
 .pf-ava--b { background: linear-gradient(140deg, #9a6646, #3e2418); }
-
-/* ---------- toasts: o Lumi dá o recado ---------- */
-.toast {
-  align-items: center;
-  gap: 10px;
-  background: rgba(42, 28, 31, 0.96);
-  border: 1px solid var(--border-default);
-  border-left: 3px solid var(--lente);
-  border-radius: 16px;
-  color: var(--pipoca);
-}
-.toast--success { border-left-color: var(--lente); }
-.toast--error { border-left-color: var(--cachecol); }
-.toast--info,
-.toast--warn,
-.toast--warning { border-left-color: var(--bochecha); }
-.toast__lumi { width: 28px; height: 28px; object-fit: contain; flex: none; animation: toastLumi 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both; }
-@keyframes toastLumi { from { transform: scale(0.4) rotate(-12deg); opacity: 0; } to { transform: none; opacity: 1; } }
 
 /* ---------- troca de aba: o projetor puxa o foco ---------- */
 .v3-page { animation: focoProjetor 0.3s ease-out both; }
@@ -156,7 +135,7 @@
   color: var(--text-primary);
 }
 @media (prefers-reduced-motion: reduce) {
-  .v3-page, .toast__lumi, .v3-nav__item--active .v3-nav__lumi { animation: none; }
+  .v3-page, .v3-nav__item--active .v3-nav__lumi { animation: none; }
 }
 
 /* vermelho como texto precisa ser mais claro que o cachecol para ser legível no escuro */

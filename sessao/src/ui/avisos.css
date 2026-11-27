@@ -1,0 +1,197 @@
+/* ============================================================
+   Avisos — a pilha do Lumi, no padrão do Sonner.
+   O mais novo fica na frente; os anteriores espiam por cima,
+   um pouco menores. Tocar ou passar o mouse abre a pilha.
+   ============================================================ */
+
+.avisos {
+  --avisos-curva: cubic-bezier(0.22, 1, 0.36, 1);
+  position: fixed;
+  z-index: 10000; /* acima dos modais: um aviso que some atrás do formulário não avisa nada */
+  left: 50%;
+  /* acima da navegação, inclusive no iPhone */
+  bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  width: min(380px, calc(100vw - 32px));
+  transform: translateX(-50%);
+  pointer-events: none;
+}
+
+/* a lista ocupa exatamente a área da pilha: é ela que segura a pilha aberta sob o mouse */
+.avisos__lista {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--altura-pilha, 0px);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  pointer-events: auto;
+  border-radius: 18px;
+  outline: none;
+}
+.avisos__lista:focus-visible,
+.avisos__lista[data-teclado="true"]:focus { outline: 2px solid var(--lente); outline-offset: 4px; }
+
+.aviso {
+  --acento: var(--lente);
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: var(--altura, auto);
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--bombom);
+  color: var(--pipoca);
+  box-shadow:
+    inset 3px 0 0 var(--acento),
+    inset 0 0 0 1px var(--border-default),
+    0 16px 36px -12px rgba(0, 0, 0, 0.75),
+    0 2px 8px rgba(0, 0, 0, 0.3);
+  transform-origin: 50% 0;
+  transform: translateY(var(--y, 0px)) translateX(var(--arrasto, 0px)) scale(var(--escala, 1));
+  opacity: var(--arrasto-opacidade, 1);
+  z-index: var(--z, 1);
+  transition:
+    transform 420ms var(--avisos-curva),
+    opacity 420ms ease,
+    height 420ms var(--avisos-curva);
+  touch-action: pan-y; /* o arrasto para o lado é do aviso; rolar a página continua livre */
+  -webkit-user-select: none;
+  user-select: none;
+}
+.aviso--error { --acento: var(--cachecol); }
+.aviso--info,
+.aviso--warn,
+.aviso--warning { --acento: var(--bochecha); }
+
+/* chega de baixo (sem @starting-style o aviso só aparece, sem a subida) */
+@starting-style {
+  .aviso {
+    transform: translateY(calc(var(--y, 0px) + 100%)) scale(var(--escala, 1));
+    opacity: 0;
+  }
+}
+
+/* do quarto aviso em diante ele espera escondido atrás da pilha */
+.aviso[data-visivel="false"] { opacity: 0; pointer-events: none; }
+
+/* durante o arrasto o aviso segue o dedo, sem atraso */
+.aviso[data-arrastando] { transition: none; }
+
+/* com a pilha fechada, os de trás são só a borda do cartão */
+.aviso__corpo { transition: opacity 420ms ease; }
+.avisos__lista[data-aberta="false"] .aviso[data-frente="false"] .aviso__corpo {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* saindo: o da frente desce, os de trás somem no lugar, o arrastado segue para o lado */
+.aviso[data-saida] {
+  opacity: 0;
+  transition-duration: 300ms, 220ms, 300ms;
+}
+.aviso[data-saida="baixo"] { transform: translateY(calc(var(--y, 0px) + 40%)) scale(var(--escala, 1)); }
+.aviso[data-saida="baixo"][data-frente="true"] { transform: translateY(calc(var(--y, 0px) + 100%)) scale(var(--escala, 1)); }
+.aviso[data-saida="direita"] { transform: translateY(var(--y, 0px)) translateX(calc(100% + 40px)) scale(var(--escala, 1)); }
+.aviso[data-saida="esquerda"] { transform: translateY(var(--y, 0px)) translateX(calc(-100% - 40px)) scale(var(--escala, 1)); }
+
+.aviso__corpo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 56px;
+  box-sizing: border-box;
+  padding: 10px 10px 10px 14px;
+}
+
+.aviso__lumi {
+  flex: none;
+  width: 30px;
+  height: 30px;
+  object-fit: contain;
+  animation: avisoLumi 0.45s cubic-bezier(0.3, 1.5, 0.5, 1) both;
+}
+@keyframes avisoLumi {
+  from { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+  to { transform: none; opacity: 1; }
+}
+
+.aviso__msg {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.35;
+  overflow-wrap: anywhere;
+}
+
+/* o "desfazer" é a única coisa a fazer no aviso: botão de verdade, na luz da lente */
+.aviso__desfazer {
+  flex: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 15px 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: var(--lente);
+  color: #2b1716;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  box-shadow: 0 8px 18px -10px rgba(255, 181, 74, 0.8);
+  transition: transform 120ms ease, filter 120ms ease;
+}
+.aviso__desfazer:active { transform: scale(0.95); }
+
+.aviso__fechar {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin: -4px -4px -4px 0;
+  border: none;
+  border-radius: 50%;
+  background: none;
+  color: rgba(251, 239, 223, 0.55);
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .aviso__desfazer:hover { filter: brightness(1.07); }
+  .aviso__fechar:hover { color: var(--pipoca); background: rgba(255, 236, 220, 0.08); }
+}
+
+/* a cópia que o leitor de tela ouve */
+.avisos__leitor {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* sem movimento: os avisos aparecem e somem no lugar, a pilha só troca de forma */
+@media (prefers-reduced-motion: reduce) {
+  .aviso { transition: opacity 180ms linear; }
+  @starting-style {
+    .avisos__lista .aviso { transform: translateY(var(--y, 0px)) scale(var(--escala, 1)); }
+  }
+  .avisos__lista .aviso[data-saida] {
+    transform: translateY(var(--y, 0px)) translateX(var(--arrasto, 0px)) scale(var(--escala, 1));
+  }
+  .aviso[data-saida] { transition-duration: 180ms; }
+  .aviso__corpo,
+  .aviso__desfazer { transition: none; }
+  .aviso__lumi { animation: none; }
+}

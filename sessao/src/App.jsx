@@ -48,6 +48,7 @@ import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoU
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
 import { chunkItems } from "./accountDeletion.js";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
+import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
 import { albumKinds, compressPhotoToDataUrl, loadAlbum, newAlbumId, removePhoto, savePhoto } from "./photoAlbum";
 
@@ -5825,7 +5826,9 @@ export default function App() {
   // reviewsBanco guarda o formato do banco, que as escritas precisam respeitar.
   const watched = useMemo(() => watchedBanco.map(e => ({ ...e, reviews: notasParaTela(e.reviews, couple), reviewsBanco: e.reviews || {} })),
     [watchedBanco, couple]);
-  const [watchlist, setWatchlist] = useState([]);
+  const [watchlistBanco, setWatchlistBanco] = useState([]);
+  // quem quer ver cada título, pelos nomes de hoje (veja quemQuer.js)
+  const watchlist = useMemo(() => watchlistBanco.map(item => quemQuerParaTela(item, couple)), [watchlistBanco, couple]);
   const [dataReadyFor, setDataReadyFor] = useState(null);
   const [bootDelay, setBootDelay] = useState(true);
   const [celebration, setCelebration] = useState(null);
@@ -5905,7 +5908,7 @@ export default function App() {
   // fora do diário (saiu, passou adiante, foi apagado): volta para a escolha de casal
   const resetCouple = useCallback(() => {
     setCouple(null); setCoupleId(null);
-    setWatchedBanco([]); setWatchlist([]);
+    setWatchedBanco([]); setWatchlistBanco([]);
     setDataReadyFor(null); setDataError(null);
     setEnterSolo(false);
   }, []);
@@ -5929,7 +5932,7 @@ export default function App() {
     const unsub = onAuthStateChanged(auth, async user => {
       setAuthUser(user);
       setBootError(null);
-      if (!user) { setWatchedBanco([]); setWatchlist([]); setCouple(null); setCoupleId(null); setAuthLoading(false); return; }
+      if (!user) { setWatchedBanco([]); setWatchlistBanco([]); setCouple(null); setCoupleId(null); setAuthLoading(false); return; }
       try {
         // look for existing couple (as uid1 or uid2)
         const [s1, s2] = await Promise.all([
@@ -5943,7 +5946,7 @@ export default function App() {
           setCouple(pairDoc.data());
         } else {
           setWatchedBanco([]);
-          setWatchlist([]);
+          setWatchlistBanco([]);
         }
       } catch (error) {
         console.error(error);
@@ -6001,7 +6004,7 @@ export default function App() {
     const unW  = onSnapshot(collection(db,"couples",coupleId,"watched"),
       snap => { setWatchedBanco(snap.docs.map(d=>({...d.data(),id:d.id}))); setDataReadyFor(coupleId); }, onError);
     const unWL = onSnapshot(collection(db,"couples",coupleId,"watchlist"),
-      snap => setWatchlist(snap.docs.map(d=>({...d.data(),id:d.id}))), onError);
+      snap => setWatchlistBanco(snap.docs.map(d=>({...d.data(),id:d.id}))), onError);
     return () => { unW(); unWL(); };
   }, [coupleId, listenTry, resetCouple]);
 
@@ -6034,6 +6037,31 @@ export default function App() {
       }
     })();
   }, [watchedBanco, couple, coupleId, authUser]);
+
+  // Títulos antigos da lista (quem quer só pelo nome) passam a guardar as contas
+  // também. Qualquer um dos dois pode fazer: a lista é dos dois.
+  const migrandoLista = useRef(false);
+  const migracaoListaFalhou = useRef(false);
+  useEffect(() => {
+    if (!coupleId || !couple || !authUser?.uid || migrandoLista.current || migracaoListaFalhou.current) return;
+    const pendentes = listaParaMigrar(watchlistBanco, couple);
+    if (!pendentes.length) return;
+    migrandoLista.current = true;
+    (async () => {
+      try {
+        for (const lote of chunkItems(pendentes)) {
+          const batch = writeBatch(db);
+          lote.forEach(({ id, ...campos }) => batch.update(doc(db, "couples", coupleId, "watchlist", id), campos));
+          await batch.commit();
+        }
+      } catch (e) {
+        console.error(e);
+        migracaoListaFalhou.current = true;
+      } finally {
+        migrandoLista.current = false;
+      }
+    })();
+  }, [watchlistBanco, couple, coupleId, authUser]);
 
   // Código do convite com a vaga aberta. Diário que nunca teve parceiro e ainda não
   // está no índice (convites antigos): indexa o MESMO código, que a pessoa pode já ter
@@ -6133,7 +6161,7 @@ export default function App() {
     await nativeSignOut();
     await signOut(auth);
     setWatchedBanco([]);
-    setWatchlist([]);
+    setWatchlistBanco([]);
     setCouple(null); setCoupleId(null);
     setEnterSolo(false);
   };
@@ -6417,8 +6445,9 @@ export default function App() {
       await Promise.all(toAdd.map((p, i) => addDoc(collection(db, "couples", coupleId, "watchlist"), {
         tmdbId: p.id, type: "movie", title: p.title, poster: p.poster, year: p.year,
         collection: tag, sagaOrder: full.parts.findIndex(x => x.id === p.id),
-        priority: meta.priority || "normal", suggestedBy: meta.suggestedBy || currentUser,
-        wantedBy: [meta.suggestedBy || currentUser], addedAt: new Date(Date.now() + i).toISOString(),
+        priority: meta.priority || "normal",
+        ...camposDeQuemQuer([meta.suggestedBy || currentUser], meta.suggestedBy || currentUser, couple),
+        addedAt: new Date(Date.now() + i).toISOString(),
       })));
       setAddModal(null);
       addToast(`${sagaCleanName(col.name)} na lista 🍿 (${toAdd.length} filmes)`, "success");
@@ -6439,7 +6468,7 @@ export default function App() {
   const addWatchlist = async entry => {
     const data = { ...entry };
     delete data.id;
-    if (!data.wantedBy) data.wantedBy = [data.suggestedBy].filter(Boolean);
+    Object.assign(data, camposDeQuemQuer(data.wantedBy?.length ? data.wantedBy : [data.suggestedBy].filter(Boolean), data.suggestedBy, couple));
     await addDoc(collection(db,"couples",coupleId,"watchlist"), data);
     setAddModal(null);
     addToast("Adicionado à lista","info");
@@ -6449,10 +6478,11 @@ export default function App() {
   const alsoWant = entry => {
     const current = entry.wantedBy?.length ? entry.wantedBy : [entry.suggestedBy].filter(Boolean);
     if (current.includes(currentUser)) return;
-    const wantedBy = [...current, currentUser];
-    updateDoc(doc(db,"couples",coupleId,"watchlist",entry.id), { wantedBy })
+    const quem = [...current, currentUser];
+    const { wantedBy, queremUid } = camposDeQuemQuer(quem, undefined, couple);
+    updateDoc(doc(db,"couples",coupleId,"watchlist",entry.id), { wantedBy, queremUid })
       .catch(e => { console.error(e); addToast("Não foi possível salvar","error"); });
-    addToast(wantedBy.length >= 2 ? "Agora é vontade dos dois ❤️" : "Marcado que você quer ✦", "success");
+    addToast(quem.length >= 2 ? "Agora é vontade dos dois ❤️" : "Marcado que você quer ✦", "success");
   };
 
   // Sugestões do Lumi: os streamings ficam no casal (os dois compartilham) e os
@@ -6470,9 +6500,13 @@ export default function App() {
   // Match a dois: o que vocês quiserem vai para a lista com o nome de quem quis
   const salvarNaLista = async (cartas, pessoas) => {
     try {
-      await Promise.all(cartas.map(c => c.naLista?.id
-        ? updateDoc(doc(db, "couples", coupleId, "watchlist", c.naLista.id), { wantedBy: querendoJuntos(c.naLista, pessoas) })
-        : addDoc(collection(db, "couples", coupleId, "watchlist"), itemDaLista(c, pessoas))));
+      await Promise.all(cartas.map(c => {
+        if (c.naLista?.id) {
+          const { wantedBy, queremUid } = camposDeQuemQuer(querendoJuntos(c.naLista, pessoas), undefined, couple);
+          return updateDoc(doc(db, "couples", coupleId, "watchlist", c.naLista.id), { wantedBy, queremUid });
+        }
+        return addDoc(collection(db, "couples", coupleId, "watchlist"), { ...itemDaLista(c, pessoas), ...camposDeQuemQuer(pessoas, pessoas[0], couple) });
+      }));
       addToast(cartas.length === 1 ? "Guardado na lista a dois" : `${cartas.length} títulos guardados na lista`, "success");
     } catch (e) {
       console.error(e);
@@ -6552,8 +6586,8 @@ export default function App() {
         .catch(e => { console.error(e); addToast("Não foi possível marcar a sessão","error"); });
     } else {
       const ref = doc(collection(db,"couples",coupleId,"watchlist"));
-      const data = { ...movie, priority: "alta", suggestedBy: currentUser, wantedBy: users.length ? [...users] : [currentUser], addedAt: new Date().toISOString(), plan };
-      item = { ...data, id: ref.id };
+      const data = { ...movie, priority: "alta", ...camposDeQuemQuer(users.length ? [...users] : [currentUser], currentUser, couple), addedAt: new Date().toISOString(), plan };
+      item = { ...quemQuerParaTela(data, couple), id: ref.id };
       setDoc(ref, data).catch(e => { console.error(e); addToast("Não foi possível marcar a sessão","error"); });
     }
     setCineModal({ mode: "ticket", item });

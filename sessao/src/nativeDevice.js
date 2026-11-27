@@ -16,7 +16,11 @@ const quiet = promise => promise.catch(() => {});
 // ── háptica ────────────────────────────────────────────────────────────────
 // No app: o motor de vibração do sistema. No navegador do Android: uma vibração
 // curtíssima (o iPhone no navegador não vibra, e tudo bem).
-const vibrar = padrao => { try { navigator.vibrate?.(padrao); } catch { /* sem vibração */ } };
+// o navegador só vibra depois de um toque de verdade na página; antes disso, nem tenta
+const vibrar = padrao => {
+  if (navigator.userActivation && !navigator.userActivation.hasBeenActive) return;
+  try { navigator.vibrate?.(padrao); } catch { /* sem vibração */ }
+};
 // trocar de aba, filtro ou interruptor: um "clique" quase imperceptível
 export const hapticSelect = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(4); };
 export const hapticTap = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(8); };

@@ -7,7 +7,6 @@
 /* ---------- títulos de seção: frase normal, serifa macia, sem caixa alta ---------- */
 .home-last-label,
 .cfg-section,
-.timeline-month__header,
 .story-chapter__month {
   font-family: var(--font-display);
   font-size: 20px;
@@ -28,12 +27,10 @@
 .ep-input > span,
 .mdetail-banner__eyebrow,
 .wl-card__providers-label,
-.acervo-featured__eyebrow,
 .pf-cinema-card__eyebrow,
 .ns-hero__eyebrow,
 .cine-head__eyebrow,
-.cfg-badge,
-.tl-entry__tag {
+.cfg-badge {
   text-transform: none;
   letter-spacing: 0;
   font-size: 13px;
@@ -87,18 +84,14 @@
 .v3-nav__fab { background: var(--cachecol); box-shadow: 0 8px 22px rgba(210, 58, 63, 0.45), inset 0 2px 0 rgba(255, 220, 200, 0.25); }
 
 /* ---------- filtros: o que está selecionado fica sob a luz ---------- */
-.chip,
-.wl-chip { min-height: 40px; }
-.wl-chip--sm { height: auto; min-height: 36px; }
+.chip { min-height: 40px; }
 .chip--active,
-.wl-chip--active,
 .chip--gold.chip--active {
   background: rgba(255, 181, 74, 0.16);
   border-color: rgba(255, 181, 74, 0.55);
   color: var(--lente);
   font-weight: 700;
 }
-.wl-chip--active b { color: var(--lente); opacity: 0.75; }
 
 /* ---------- botões ---------- */
 .pill--primary { background: var(--cachecol); box-shadow: 0 10px 24px -8px rgba(210, 58, 63, 0.6), inset 0 2px 0 rgba(255, 220, 200, 0.2); }
@@ -182,12 +175,10 @@
 .stats-bar span { font-size: 11px; }
 .emotion-chip__label { font-size: 12px; }
 .field-sub { font-size: 13px; color: var(--text-secondary); }
-.wl-chip--sm { min-height: 40px; }
 .ns-where-chip { min-height: 44px; }
 .cfg-ingresso__copiar { min-height: 40px; }
 /* os interruptores ganham uma área de toque invisível de 44px */
 .toggle::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
-.wl-badge--prioridade { background: rgba(210, 58, 63, 0.16); border-color: rgba(239, 107, 111, 0.4); color: var(--perigo-texto); }
 
 /* em tablets a navegação acompanha a coluna de 520px do app, sem espalhar os ícones */
 .v3-nav { padding-left: max(12px, calc((100% - 520px) / 2)); padding-right: max(12px, calc((100% - 520px) / 2)); }
@@ -216,3 +207,16 @@ a.cfg-row { text-decoration: none; }
 
 /* aviso pequeno embaixo do rótulo de uma linha das Configurações */
 .cfg-row__hint { display: block; margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+
+/* texto só para leitores de tela */
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}

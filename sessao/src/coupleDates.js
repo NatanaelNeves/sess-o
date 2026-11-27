@@ -49,3 +49,29 @@ export const monthYear = value => {
   const date = parse(value);
   return date ? date.toLocaleDateString("pt-BR", { month: "short", year: "numeric" }).replace(".", "") : null;
 };
+
+// O próximo mesversário: o dia do mês em que o casal começou (quem começou no
+// dia 31 comemora no último dia dos meses mais curtos), quantos meses ele marca
+// e quantos dias faltam. A cada doze meses, é aniversário de namoro.
+export function proximoMesversario(since, now = new Date()) {
+  const start = parse(since);
+  if (!start || start > now) return null;
+  const hoje = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  const naquele = (ano, mes) => new Date(ano, mes, Math.min(start.getDate(), new Date(ano, mes + 1, 0).getDate()));
+  let alvo = naquele(hoje.getFullYear(), hoje.getMonth());
+  if (alvo < hoje) alvo = naquele(hoje.getFullYear(), hoje.getMonth() + 1);
+  const meses = (alvo.getFullYear() - start.getFullYear()) * 12 + (alvo.getMonth() - start.getMonth());
+  const dias = Math.round((alvo - hoje) / DAY);
+  return { meses, dias, hoje: dias === 0, aniversario: meses > 0 && meses % 12 === 0 };
+}
+
+// "13 dias para o mesversário de 21 meses", "Hoje faz 2 anos que vocês estão juntos"
+export function mesversarioLine(info) {
+  if (!info || info.meses < 1) return null;
+  const { meses, dias, aniversario } = info;
+  const anos = meses / 12;
+  const tempo = aniversario ? `${anos} ${anos === 1 ? "ano" : "anos"}` : `${meses} ${meses === 1 ? "mês" : "meses"}`;
+  if (dias === 0) return aniversario ? `Hoje faz ${tempo} que vocês estão juntos` : `Hoje é mesversário: ${tempo} juntos`;
+  if (dias === 1) return aniversario ? `Amanhã faz ${tempo} que vocês estão juntos` : `Amanhã é mesversário: ${tempo} juntos`;
+  return aniversario ? `${dias} dias para os ${tempo} de vocês` : `${dias} dias para o mesversário de ${tempo}`;
+}

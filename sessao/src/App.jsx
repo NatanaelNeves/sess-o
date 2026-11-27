@@ -6,8 +6,8 @@ import { TMDB_IMG, TMDB_BG, tmdbRequest, tmdbCached } from "./tmdb.js";
 import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn, nativeReauth, nativeSignOut } from "./nativeAuth.js";
 import { version as appVersion } from "../package.json";
 import { authErrorMessage, hasPassword, reauthWithPassword, sendReset, signInWithEmail, signUpWithEmail, validateEmailForm, MIN_PASSWORD } from "./emailAuth.js";
-import { askReminderPermission, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
-import { relationshipLine, sessaoDaysLine, daysOnSessao, monthYear } from "./coupleDates.js";
+import { askReminderPermission, hapticMedium, hapticSelect, hapticSuccess, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
+import { relationshipLine, sessaoDaysLine, daysOnSessao, monthYear, proximoMesversario, mesversarioLine } from "./coupleDates.js";
 import { SUPPORT_EMAIL, canShareText, openSitePage, publicOrigin, saveImage, saveTextFile, shareImage, shareText } from "./nativeShare.js";
 import {
   onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -33,11 +33,16 @@ import { itemDaLista, querendoJuntos } from "./recs/paraLista.js";
 import Streamings from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
 import useBackClose from "./ui/useBackClose.js";
+import { useTravaRolagem, useTecladoVisivel } from "./ui/useJanela.js";
+import useRevelar from "./ui/useRevelar.js";
+import useVoltarDeslizando from "./ui/useVoltarDeslizando.js";
+import useAbas from "./ui/useAbas.js";
 import Gaveta from "./ui/Gaveta.jsx";
 import Avisos from "./ui/Avisos.jsx";
 import useAvisos from "./ui/useAvisos.js";
 import "./ui/telas.css";
 import "./ui/identity.css";
+import "./ui/nativo.css";
 import { buildReviewPayload, canWriteReview, getReviewOwnerName } from "./reviewPermissions.js";
 import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoUpload";
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
@@ -680,6 +685,13 @@ const Ic = ({ n, s=20, style={} }) => {
     film:     "M2 2h20v20H2z M7 2v20 M17 2v20 M2 12h20 M2 7h5 M17 7h5 M17 17h5 M2 17h5",
     tv:       "M2 3h20v14H2z M8 21h8 M12 17v4",
     ticket:   "M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z M15 5v2 M15 11v2 M15 17v2",
+    download: "M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2 M7 11l5 5l5-5 M12 4v12",
+    lock:     "M5 13a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v6a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z M11 16a1 1 0 1 0 2 0a1 1 0 0 0-2 0 M8 11V7a4 4 0 1 1 8 0v4",
+    info:     "M3 12a9 9 0 1 0 18 0a9 9 0 0 0-18 0 M12 9h.01 M11 12h1v4h1",
+    mail:     "M3 7a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M3 7l9 6l9-6",
+    logout:   "M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2 M9 12h12 M18 15l3-3l-3-3",
+    share:    "M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1 M12 14V3 M9 6l3-3l3 3",
+    copy:     "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
     star:     "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
     arrow:    "M19 12H5 M12 19l-7-7 7-7",
     user:     "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
@@ -736,16 +748,19 @@ const ConfirmModal = ({ message, onConfirm, onCancel }) => (
 // toda janela fecha também com o "voltar" do celular
 const Overlay = ({ children, onClose }) => {
   useBackClose(onClose);
+  useTravaRolagem();
+  const fundoRef = useRef(null);
+  useTecladoVisivel(fundoRef);
   return createPortal(
-    <div onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} className="modal-backdrop">
+    <div ref={fundoRef} onClick={e=>{ if(e.target===e.currentTarget) onClose(); }} className="modal-backdrop">
       {children}
     </div>,
     document.body
   );
 };
 
-const Modal = ({ title, onClose, children, maxW=480, banner, closeDisabled=false }) => (
-  <div className="modal-panel" style={{ maxWidth:maxW, position:"relative" }} role="dialog" aria-modal="true" aria-label={title || "Janela do Sessão"}>
+const Modal = ({ title, onClose, children, maxW=480, banner, closeDisabled=false, className="" }) => (
+  <div className={`modal-panel ${className}`} style={{ maxWidth:maxW, position:"relative" }} role="dialog" aria-modal="true" aria-label={title || "Janela do Sessão"}>
     {banner}
     {!title && (
       <button type="button" onClick={onClose} className="modal-close-float" aria-label="Fechar" disabled={closeDisabled}>
@@ -799,42 +814,43 @@ async function tmdbEmCartaz() {
 const AddSheet = ({ onEscolha, onClose }) => {
   const [hoje] = useState(() => new Date());
   const mes = hoje.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-  return createPortal(<>
-    <div className="add-sheet-backdrop" onClick={onClose}/>
-    <div className="add-sheet" role="dialog" aria-label="Adicionar">
-      <div className="add-sheet__handle"/>
-      <p className="add-sheet__titulo">O que vocês querem guardar?</p>
+  const escolher = acao => { hapticSelect(); onEscolha(acao); };
+  return (
+    <Gaveta onClose={onClose} label="Adicionar">
+      <div className="bilheteria-gaveta">
+        <p className="add-sheet__titulo">O que vocês querem guardar?</p>
 
-      <div className="bilheteria">
-        <button type="button" className="bilheteria__obj" onClick={() => onEscolha("watched")}>
-          <span className="obj-canhoto" aria-hidden="true">
-            <span className="obj-canhoto__nota">★</span>
-            <i/><i/>
-          </span>
-          <span className="bilheteria__quando">Já vimos</span>
-          <span className="bilheteria__o-que">Registrar e dar a nota</span>
-        </button>
-        <button type="button" className="bilheteria__obj bilheteria__obj--agora" onClick={() => onEscolha("cinema")}>
-          <span className="obj-ingresso" aria-hidden="true">
-            <b>{hoje.getDate()}</b>
-            <small>{mes}</small>
-          </span>
-          <span className="bilheteria__quando">Vamos ao cinema</span>
-          <span className="bilheteria__o-que">Guardar o ingresso</span>
-        </button>
-        <button type="button" className="bilheteria__obj" onClick={() => onEscolha("watchlist")}>
-          <span className="obj-cartaz" aria-hidden="true"><i/></span>
-          <span className="bilheteria__quando">Queremos ver</span>
-          <span className="bilheteria__o-que">Guardar na lista a dois</span>
+        <div className="bilheteria">
+          <button type="button" className="bilheteria__obj" onClick={() => escolher("watched")}>
+            <span className="obj-canhoto" aria-hidden="true">
+              <span className="obj-canhoto__nota">★</span>
+              <i/><i/>
+            </span>
+            <span className="bilheteria__quando">Já vimos</span>
+            <span className="bilheteria__o-que">Registrar e dar a nota</span>
+          </button>
+          <button type="button" className="bilheteria__obj bilheteria__obj--agora" onClick={() => escolher("cinema")}>
+            <span className="obj-ingresso" aria-hidden="true">
+              <b>{hoje.getDate()}</b>
+              <small>{mes}</small>
+            </span>
+            <span className="bilheteria__quando">Vamos ao cinema</span>
+            <span className="bilheteria__o-que">Guardar o ingresso</span>
+          </button>
+          <button type="button" className="bilheteria__obj" onClick={() => escolher("watchlist")}>
+            <span className="obj-cartaz" aria-hidden="true"><i/></span>
+            <span className="bilheteria__quando">Queremos ver</span>
+            <span className="bilheteria__o-que">Guardar na lista a dois</span>
+          </button>
+        </div>
+
+        <button className="add-sheet__escolher" onClick={() => escolher("escolher")}>
+          <img src={lumiSrc("roulette")} alt="" aria-hidden="true"/>
+          <span>Não sabem o que ver? <b>Escolher o que ver hoje</b></span>
         </button>
       </div>
-
-      <button className="add-sheet__escolher" onClick={() => onEscolha("escolher")}>
-        <img src={lumiSrc("roulette")} alt="" aria-hidden="true"/>
-        <span>Não sabem o que ver? <b>Escolher o que ver hoje</b></span>
-      </button>
-    </div>
-  </>, document.body);
+    </Gaveta>
+  );
 };
 
 const VITRINE_CINEMA = { titulo: "Em cartaz nos cinemas", carregar: tmdbEmCartaz };
@@ -856,7 +872,18 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
   const [error, setError] = useState("");
   const inputRef = useRef();
 
-  useEffect(() => { setTimeout(() => inputRef.current?.focus(), 80); }, []);
+  // o foco espera a janela terminar de subir: focar um campo que ainda está
+  // fora da tela faz o navegador rolar a página para achá-lo
+  useEffect(() => {
+    const input = inputRef.current;
+    const painel = input?.closest(".modal-panel");
+    let feito = false;
+    const focar = () => { if (!feito) { feito = true; input?.focus({ preventScroll: true }); } };
+    const aoTerminar = e => { if (e.target === painel) focar(); };
+    painel?.addEventListener("animationend", aoTerminar);
+    const t = setTimeout(focar, 700); // sem animação (movimento reduzido), foca mesmo assim
+    return () => { clearTimeout(t); painel?.removeEventListener("animationend", aoTerminar); };
+  }, []);
   useEffect(() => {
     if (!vitrine) return;
     let vivo = true;
@@ -923,25 +950,30 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
 
   return (
     <Overlay onClose={onClose}>
-      <Modal title="" onClose={onClose} maxW={520}>
-        <div className="ns-head">
-          <img src={lumiSrc(headLumi)} alt=""/>
-          <div>
-            <div className="ns-head__t">{headTitle}</div>
-            <div className="ns-head__s">{headSub}</div>
+      <Modal title="" onClose={onClose} maxW={520} className="modal-panel--busca">
+        {/* o título e o campo ficam presos no topo: a janela tem altura fixa e
+            só os resultados mudam, então o campo nunca pula para trás do teclado */}
+        <div className="ns-topo">
+          <div className="ns-head">
+            <img src={lumiSrc(headLumi)} alt=""/>
+            <div>
+              <div className="ns-head__t">{headTitle}</div>
+              <div className="ns-head__s">{headSub}</div>
+            </div>
           </div>
-        </div>
 
-        <div className="search-pill" style={{ marginTop: 14 }}>
-          <span className="search-pill__icon"><Ic n="search" s={16}/></span>
-          <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
-            placeholder="nome do filme ou série..." disabled={fetching}/>
-          {loading && <span className="quick-add-card__spin"/>}
-          {q && !loading && (
-            <button className="search-pill__clear" onClick={() => { setQ(""); setRes([]); }} aria-label="Limpar">
-              <Ic n="x" s={14}/>
-            </button>
-          )}
+          <div className="search-pill" style={{ marginTop: 14 }}>
+            <span className="search-pill__icon"><Ic n="search" s={16}/></span>
+            <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
+              placeholder="nome do filme ou série..." disabled={fetching}
+              enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}/>
+            {loading && <span className="quick-add-card__spin"/>}
+            {q && !loading && (
+              <button className="search-pill__clear" onClick={() => { setQ(""); setRes([]); inputRef.current?.focus({ preventScroll: true }); }} aria-label="Limpar">
+                <Ic n="x" s={14}/>
+              </button>
+            )}
+          </div>
         </div>
 
         {error && <div className="search-error">{error}</div>}
@@ -2595,6 +2627,31 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
 };
 
 
+// a barra de abas: quatro abas e o + no meio; a luz da ativa desliza (useAbas)
+const ABAS = [
+  { id: "home", icone: "home", rotulo: "Início", aria: "Início" },
+  { id: "diary", icone: "book", rotulo: "Acervo", aria: "Acervo" },
+  null,
+  { id: "watchlist", icone: "bookmark", rotulo: "Lista", aria: "Lista a dois" },
+  { id: "profile", icone: null, rotulo: "Casal", aria: "Casal" },
+];
+const BarraAbas = ({ page, irPara, navRef, onMais }) => (
+  <nav className="v3-nav" ref={navRef}>
+    <span className="v3-nav__luz" aria-hidden="true"/>
+    {ABAS.map((aba, i) => aba ? (
+      <button key={aba.id} onClick={() => irPara(aba.id)} aria-label={aba.aria} aria-current={page === aba.id ? "page" : undefined}
+        className={`v3-nav__item ${aba.id === "profile" ? "v3-nav__item--gold" : ""} ${page === aba.id ? "v3-nav__item--active" : ""}`}>
+        {aba.icone
+          ? <Ic n={aba.icone} s={21}/>
+          : <img src={lumiSrc(page === "profile" ? "headHappy" : "headNeutral")} alt="" className="v3-nav__lumi"/>}
+        <span className="v3-nav__label" aria-hidden="true">{aba.rotulo}</span>
+      </button>
+    ) : (
+      <button key={`mais-${i}`} className="v3-nav__fab" onClick={onMais} aria-label="Adicionar"><Ic n="plus" s={22}/></button>
+    ))}
+  </nav>
+);
+
 // Dev-only gallery (?v3demo) — valida os componentes V3 sem precisar de login.
 // ?v3demo&p=home|acervo|watchlist|perfil renderiza as páginas reais com dados mock.
 // Removido do bundle de produção pelo tree-shaking do import.meta.env.DEV.
@@ -2676,6 +2733,37 @@ const DemoAvisos = ({ avisar }) => {
   );
 };
 
+// ?v3demo&p=app: o app inteiro com dados de exemplo, para testar abas, o +,
+// a memória de rolagem e o voltar deslizando sem precisar entrar
+const DemoApp = () => {
+  const { page, irPara, navRef } = useAbas();
+  const [mais, setMais] = useState(false);
+  const [ajustes, setAjustes] = useState(false);
+  const demoPrefs = { lumiComments: true, fridayReminders: false, onThisDay: true };
+  return (
+    <div className="v3-shell">
+      <div className="app-shell__content">
+        <div key={page} className="v3-page">
+          {page === "home" && <HomePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} currentUser="Ana" users={DEMO_USERS}
+            onEscolher={noop} onAdd={noop} onSaveReview={noop} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
+            onOpenSettings={() => setAjustes(true)} onOpenTicket={noop} onOpenCheckin={noop} onGoWatchlist={() => irPara("watchlist")}
+            onGoDiary={() => irPara("diary")} onGoProfile={() => irPara("profile")} onEdit={noop} prefs={demoPrefs}/>}
+          {page === "diary" && <DiaryPage watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop} onEdit={noop}
+            onSaveReview={noop} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop} onAddToWatchlist={noop} prefs={demoPrefs}/>}
+          {page === "watchlist" && <WatchlistPage watchlist={DEMO_WATCHLIST} watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop}
+            onMarkWatched={noop} onEscolher={noop} onAlsoWant={noop} onPlan={noop} onOpenTicket={noop} onCheckin={noop} prefs={demoPrefs}/>}
+          {page === "profile" && <ProfilePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} users={DEMO_USERS}
+            prefs={demoPrefs} onOpenSettings={() => setAjustes(true)}/>}
+        </div>
+      </div>
+      {mais && <AddSheet onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
+      {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
+        onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
+      <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
+    </div>
+  );
+};
+
 const V3Demo = () => {
   const [celeb, setCeleb] = useState(null);
   const { avisos, avisar, remover } = useAvisos();
@@ -2684,6 +2772,8 @@ const V3Demo = () => {
   // &hora=2 simula a madrugada (Lumi dormindo) sem mexer no relógio
   const demoHourParam = new URLSearchParams(window.location.search).get("hora");
   const demoHour = demoHourParam !== null ? Number(demoHourParam) : null;
+
+  if (pageParam === "app") return <DemoApp/>;
 
   // a entrada é uma página inteira, sem a barra do app
   if (pageParam === "entrada" || pageParam === "entrada-convite") return (
@@ -3591,10 +3681,10 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
           )}
         </div>
         <div className="acervo-vista" role="group" aria-label="Como ver o acervo">
-          <button className="acervo-vista__op" aria-pressed={view === "grid"} aria-label="Cartazes" onClick={() => setView("grid")}>
+          <button className="acervo-vista__op" aria-pressed={view === "grid"} aria-label="Cartazes" onClick={() => { hapticSelect(); setView("grid"); }}>
             <Ic n="grid4" s={17}/>
           </button>
-          <button className="acervo-vista__op" aria-pressed={view === "timeline"} aria-label="Lista por data" onClick={() => setView("timeline")}>
+          <button className="acervo-vista__op" aria-pressed={view === "timeline"} aria-label="Lista por data" onClick={() => { hapticSelect(); setView("timeline"); }}>
             <Ic n="list" s={17}/>
           </button>
         </div>
@@ -3604,7 +3694,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
       <div className="filtros-linha" role="group" aria-label="Filtrar o acervo">
         {filtros.map(([v, l]) => (
           <button key={v} className={`chip ${chip === v ? "chip--active" : ""}`} aria-pressed={chip === v}
-            onClick={ev => { setChip(chip === v ? "all" : v); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
+            onClick={ev => { hapticSelect(); setChip(chip === v ? "all" : v); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
             {v === "top" && <Ic n="star" s={12}/>}{l}
           </button>
         ))}
@@ -4320,7 +4410,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
           <div className="filtros-linha" role="group" aria-label="Filtrar a lista">
             {filtros.map(f => (
               <button key={f.key} className={`chip ${filtro === f.key ? "chip--active" : ""}`} aria-pressed={filtro === f.key}
-                onClick={ev => { setFiltro(filtro === f.key ? "all" : f.key); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
+                onClick={ev => { hapticSelect(); setFiltro(filtro === f.key ? "all" : f.key); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
                 {f.avatar && <AvaGrad name={f.avatar} users={users} size={18}/>}
                 {f.star && <Ic n="star" s={12}/>}
                 {f.label}
@@ -4431,15 +4521,17 @@ const coupleAchievements = (watched, users, couple) => {
 // conquistas — galeria completa (v3)
 const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
   useBackClose(onClose);
+  const subRef = useRef(null);
+  const voltar = useVoltarDeslizando(subRef, onClose);
   const list = coupleAchievements(watched, users, couple);
   const done = list.filter(a => a.done).length;
   const movies = watched.filter(w => w.type === "movie").length;
   const faltam100 = Math.max(0, 100 - movies);
   return createPortal(
-    <div className="subpage">
+    <div className="subpage" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar">←</button>
+          <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <div>
             <div className="cfg-title" style={{ lineHeight: 1 }}>Conquistas</div>
             <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>{done} de {list.length} desbloqueadas</div>
@@ -4828,6 +4920,8 @@ const WrappedIntroOverlay = ({ year, couple, onClose }) => {
 
 const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClose }) => {
   useBackClose(onClose);
+  const subRef = useRef(null);
+  const voltar = useVoltarDeslizando(subRef, onClose);
   const dateOf = e => e.date || (e.createdAt || "").slice(0, 10);
   const sorted = [...watched].filter(e => dateOf(e)).sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
 
@@ -4850,10 +4944,10 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
   const chapterTag = e => e.id === firstEver ? "O primeiro filme juntos" : e.id === firstCinemaId ? "Primeira ida ao cinema" : null;
 
   return createPortal(
-    <div className="subpage">
+    <div className="subpage" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar">←</button>
+          <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <div className="cfg-title">Nossa História</div>
         </div>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)", marginTop: 8 }}>🎞️ A linha do tempo do casal</div>
@@ -4918,6 +5012,9 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
 
 
 // profile page — "Perfil do casal · conquistas" + estatísticas (v3)
+// as poses do Lumi na cabine de fotos, uma por toque
+const POSES_CABINE = ["apaixonado", "piscando", "muito_feliz", "reacao_coracao", "rindo", "vergonha", "animado"];
+
 const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings }) => {
   const [showRetro, setShowRetro] = useState(false);
   const [showAwards, setShowAwards] = useState(false);
@@ -4929,7 +5026,10 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     return isDec31 && !window.sessionStorage.getItem(`sessao-wrapped-${now.getFullYear()}-seen`);
   });
   const [showWrappedIntro, setShowWrappedIntro] = useState(false);
-  const statsRef = useRef(null);
+  // a cabine de fotos: cada toque tira uma foto nova, com o Lumi numa pose diferente
+  const [fotos, setFotos] = useState(0);
+  const [graficoRef, graficoVisto] = useRevelar();
+  const [emocoesRef, emocoesVistas] = useRevelar();
 
   const total = watched.length;
   const totalMins = watched.reduce((s, w) => s + (w.runtime || 0), 0);
@@ -4937,6 +5037,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   // o selo da cabine é a data do relacionamento; a contagem de dias é o tempo no app
   const sinceLabel = monthYear(couple.since);
   const relationship = relationshipLine(couple.since);
+  const mesversario = proximoMesversario(couple.since);
+  const mesversarioTexto = mesversarioLine(mesversario);
 
   const allR = watched.flatMap(w => Object.values(w.reviews || {}).map(r => r.rating).filter(Boolean));
   const mediaCasal = allR.length ? allR.reduce((a, b) => a + b, 0) / allR.length : 0;
@@ -5046,219 +5148,208 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     window.sessionStorage.setItem(`sessao-wrapped-${now.getFullYear()}-seen`, "1");
   }, [showAnnualSurprise]);
 
+  const [a, b] = userAvgs;
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const lumiPose = POSES_CABINE[fotos % POSES_CABINE.length];
+  const tirarFoto = () => { hapticMedium(); setFotos(f => f + 1); };
+
+  // a ficha técnica do casal: só as linhas que têm o que dizer
+  const ficha = [
+    users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
+    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${nota10(favAvg)}` : null].filter(Boolean).join(" · ")],
+    mediaCasal > 0 && ["Nota média", nota10(mediaCasal)],
+    totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
+    ["Na lista a dois", plural(watchlist.length, "título", "títulos")],
+    sagaStats.count > 0 && ["Maratonas", plural(sagaStats.count, "franquia", "franquias"), sagaStats.hours ? `${sagaStats.hours}h` : null],
+    sagaStats.biggest && ["Maior maratona", sagaStats.biggest.name, plural(sagaStats.biggest.count, "filme", "filmes")],
+    cinemaStats?.topVenue && ["Cinema favorito", cinemaStats.topVenue[0], plural(cinemaStats.topVenue[1], "ida", "idas")],
+    cinemaStats?.monthStreak > 1 && ["No cinema", `${cinemaStats.monthStreak} meses seguidos`],
+    cinemaStats?.topGenre && ["Gênero no cinema", cinemaStats.topGenre[0]],
+  ].filter(Boolean);
+
   return (
     <div>
-      {showRetro && <RetroStory watched={watched} users={users} couple={couple} onClose={() => setShowRetro(false)}/>} 
+      {showRetro && <RetroStory watched={watched} users={users} couple={couple} onClose={() => setShowRetro(false)}/>}
       {showAwards && <AchievementsPage watched={watched} users={users} couple={couple} prefs={prefs} onClose={() => setShowAwards(false)}/>}
       {showHistory && <StoryTimelinePage watched={watched} users={users}
         retroYears={retroYears} onOpenRetro={() => setShowRetro(true)} onClose={() => setShowHistory(false)}/>}
-      {showAnnualSurprise && <AnnualWrappedPrompt couple={couple} onOpen={() => { setShowRetro(true); setShowWrappedIntro(true); }} onClose={() => setShowAnnualSurprise(false)}/>} 
+      {showAnnualSurprise && <AnnualWrappedPrompt couple={couple} onOpen={() => { setShowRetro(true); setShowWrappedIntro(true); }} onClose={() => setShowAnnualSurprise(false)}/>}
       {showWrappedIntro && <WrappedIntroOverlay year={yearNow} couple={couple} onClose={() => setShowWrappedIntro(false)} />}
 
-      {/* a cabine de fotos do casal: a tira com os dois e o Lumi no meio */}
-      <header className="casal-hero">
+      {/* a cabine de fotos do casal: tocar na tira tira uma foto nova */}
+      <header className={`casal-hero ${mesversario?.hoje ? "casal-hero--festa" : ""}`}>
         <button className="casal-hero__gear" onClick={onOpenSettings} aria-label="Configurações">
           <Ic n="settings" s={20}/>
         </button>
-        <div className="fotocabine" aria-hidden="true">
-          <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
-          <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc("apaixonado")} alt=""/></span>
-          <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
-          {sinceLabel && <span className="fotocabine__data">♥ {sinceLabel}</span>}
-        </div>
-        <div className="casal-hero__txt">
-          <p className="casal-hero__dias">
-            {relationship ? `${relationship} · ${sessaoDaysLine(couple.createdAt)}` : sessaoDaysLine(couple.createdAt)}
+        {mesversario?.hoje && (
+          <span className="casal-hero__coracoes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></span>
+        )}
+        <button type="button" className="cabine" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
+          <span key={fotos} className={`fotocabine ${fotos ? "fotocabine--clique" : ""}`} aria-hidden="true">
+            <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
+            <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc(lumiPose)} alt=""/></span>
+            <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
+            {sinceLabel && <span className="fotocabine__data">♥ {sinceLabel}</span>}
+          </span>
+          {fotos > 0 && <span key={`flash-${fotos}`} className="cabine__flash" aria-hidden="true"/>}
+        </button>
+        <h1 className="casal-hero__nomes">
+          {couple.name2 ? <>{couple.name1} <span className="casal-hero__amp">&amp;</span> {couple.name2}</> : coupleLabel(couple)}
+        </h1>
+        {relationship && <p className="casal-hero__juntos">{relationship}</p>}
+        <p className="casal-hero__dias">{sessaoDaysLine(couple.createdAt)}</p>
+        {mesversarioTexto && (
+          <p className={`casal-hero__mesversario ${mesversario.hoje ? "casal-hero__mesversario--hoje" : ""}`}>
+            <Ic n="heart" s={14}/> {mesversarioTexto}
           </p>
-          <h1 className="casal-hero__nomes">
-            {couple.name2 ? <>{couple.name1} <span className="cabine-head__amp">&amp;</span> {couple.name2}</> : coupleLabel(couple)}
-          </h1>
-          <dl className="carteirinha">
-            <div><dt>sessões</dt><dd>{total}</dd></div>
-            <div><dt>horas no sofá</dt><dd>{Math.round(totalMins / 60)}</dd></div>
-            <div><dt>em sintonia</dt><dd>{compat !== null ? `${compat}%` : "—"}</dd></div>
-          </dl>
-        </div>
+        )}
       </header>
 
-      {/* conquistas horizontais */}
-      <div className="home-sec-head" style={{ marginTop: 14 }}>
-        <span className="home-last-label">Selos de vocês</span>
-        <button className="home-sec-head__link" onClick={() => setShowAwards(true)}>ver os {unlocked.length}</button>
-      </div>
-      <div className="pf-medals pf-medals--selos" style={{ marginTop: 0 }}>
-        {featured.map(a => (
-          <div key={a.id} className={`medal ${a.done ? "" : "medal--locked"}`} onClick={() => setShowAwards(true)} role="button">
-            <img src={lumiSrc(a.lumi)} alt=""/>
-            <span>{a.label}</span>
-          </div>
-        ))}
-      </div>
+      {/* a carteirinha do cineclube: três números num ingresso */}
+      <dl className="carteirinha">
+        <div><dt>sessões</dt><dd>{total}</dd></div>
+        <div><dt>horas juntos</dt><dd>{Math.round(totalMins / 60)}</dd></div>
+        <div><dt>em sintonia</dt><dd>{compat !== null ? `${compat}%` : "—"}</dd></div>
+      </dl>
 
-      {/* nosso cinema: uma seção só (canvas v3) */}
+      {/* os selos postais das conquistas */}
+      <section className="faixa faixa--solta" aria-labelledby="casal-selos">
+        <h2 className="faixa__head" id="casal-selos">
+          <span className="faixa__icone" aria-hidden="true"><Ic n="star" s={15}/></span>
+          <span className="faixa__titulo">Selos de vocês</span>
+          <button className="faixa__acao" onClick={() => setShowAwards(true)} aria-label={`Ver todos os selos: ${unlocked.length} de ${awards.length} conquistados`}>
+            {unlocked.length} de {awards.length}<Ic n="chev" s={14} style={{ transform: "rotate(-90deg)" }}/>
+          </button>
+        </h2>
+        <div className="pf-medals pf-medals--selos">
+          {featured.map(aw => (
+            <button key={aw.id} type="button" className={`medal ${aw.done ? "" : "medal--locked"}`} onClick={() => setShowAwards(true)}>
+              <img src={lumiSrc(aw.lumi)} alt=""/>
+              <span>{aw.label}</span>
+            </button>
+          ))}
+        </div>
+      </section>
+
+      {/* a linha do tempo e a retrospectiva */}
+      <button className="historia" onClick={() => setShowHistory(true)}>
+        <img src={lumiSrc("retrospective")} alt="" className="historia__lumi"/>
+        <span className="historia__txt">
+          <span className="historia__t">Nossa história</span>
+          <span className="historia__s">
+            {retroAvailable ? `A linha do tempo das noites de vocês e a retrospectiva de ${retroYears[0]}` : "A linha do tempo das noites de vocês"}
+          </span>
+        </span>
+        <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
+      </button>
+
+      {/* sintonia: a média de cada um na mesma régua de corações */}
+      {a?.avg && b?.avg && (
+        <section className="faixa faixa--solta" aria-labelledby="casal-sintonia">
+          <h2 className="faixa__head" id="casal-sintonia">
+            <span className="faixa__icone faixa__icone--coracao" aria-hidden="true"><Ic n="heart" s={15}/></span>
+            <span className="faixa__titulo">Sintonia</span>
+            {compat !== null && <span className="faixa__conta">{compat}%</span>}
+          </h2>
+          <NotaDoCasal me={{ name: a.name, rating: a.avg }} partner={{ name: b.name, rating: b.avg }}
+            verdict={insight || `${a.name} e ${b.name}, a média de cada um nas notas.`}/>
+        </section>
+      )}
+
+      {/* nosso cinema */}
       {cinemaStats && (
-        <>
-          <div className="home-last-label">Nosso cinema</div>
+        <section className="faixa faixa--solta" aria-labelledby="casal-cinema">
+          <h2 className="faixa__head" id="casal-cinema">
+            <span className="faixa__icone" aria-hidden="true"><Ic n="ticket" s={15}/></span>
+            <span className="faixa__titulo">Nosso cinema</span>
+            <span className="faixa__conta">{plural(cinemaStats.n, "ida", "idas")}</span>
+          </h2>
           <div className="pf-cinema-card">
-            {cinemaStats.favMovie ? (
+            {cinemaStats.favMovie && (
               <div className="pf-cinema-card__row">
                 {cinemaStats.favMovie.poster
                   ? <img src={`${TMDB_IMG}${cinemaStats.favMovie.poster}`} alt="" className="pf-cinema-card__poster"/>
                   : <div className="pf-cinema-card__poster"/>}
                 <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="pf-cinema-card__eyebrow">favorito no cinema</div>
-                  <div className="pf-cinema-card__title">{cinemaStats.favMovie.title} · <b>★ {nota10(mediaEntry(cinemaStats.favMovie))}</b></div>
+                  <div className="pf-cinema-card__eyebrow">O favorito na tela grande</div>
+                  <div className="pf-cinema-card__title">{cinemaStats.favMovie.title}</div>
                 </div>
-                <div className="pf-cinema-card__count">
-                  <div className="pf-cinema-card__count-v">{cinemaStats.n}</div>
-                  <div className="pf-cinema-card__count-l">idas</div>
-                </div>
-              </div>
-            ) : (
-              <div className="pf-cinema-card__row">
-                <div style={{ flex: 1 }}>
-                  <div className="pf-cinema-card__eyebrow">idas ao cinema</div>
-                  <div className="pf-cinema-card__title">{cinemaStats.n} {cinemaStats.n === 1 ? "sessão" : "sessões"} juntos</div>
-                </div>
+                <span className="pf-cinema-card__nota">★ {nota10(mediaEntry(cinemaStats.favMovie))}</span>
               </div>
             )}
             {cinemaStats.first && (
               <div className="pf-cinema-card__first">
                 <img src={lumiSrc("holdingPopcorn")} alt=""/>
-                <span>primeira ida juntos: {cinemaStats.first.title} · {fmtShortDate(cinemaStats.first.date || (cinemaStats.first.createdAt || "").slice(0, 10))} ❤</span>
+                <span>Primeira ida juntos: {cinemaStats.first.title}, {fmtShortDate(cinemaStats.first.date || (cinemaStats.first.createdAt || "").slice(0, 10))}</span>
               </div>
             )}
           </div>
-        </>
-      )}
-
-      {/* atalhos de lista */}
-      <div className="pf-links" style={{ marginTop: 12 }}>
-        <button className="pf-links__row" onClick={() => setShowHistory(true)}>
-          <span className="pf-links__glyph"><Ic n="film" s={18}/></span>
-          <div style={{ flex: 1 }}>
-            <div className="pf-links__t">Nossa história</div>
-            <div className="pf-links__s">
-              {retroAvailable ? `a linha do tempo · e a retrospectiva de ${retroYears[0]}` : "a linha do tempo das noites de vocês"}
-            </div>
-          </div>
-          <span className="pf-links__chev">›</span>
-        </button>
-        <button className="pf-links__row" onClick={() => statsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" })}>
-          <span className="pf-links__glyph"><Ic n="grid4" s={18}/></span>
-          <div style={{ flex: 1 }}>
-            <div className="pf-links__t">Estatísticas</div>
-            <div className="pf-links__s">números, gráficos e o crítico severo</div>
-          </div>
-          <span className="pf-links__chev">›</span>
-        </button>
-      </div>
-
-      {/* estatística de maratonas (perfil = só números) */}
-      {sagaStats.count > 0 && (
-        <>
-          <div className="home-last-label" style={{ marginTop: 22 }}>Maratonas</div>
-          <div className="stats-cardgrid" style={{ marginTop: 0 }}>
-            <div className="stats-card"><div className="stats-card__v">{sagaStats.count}</div><div className="stats-card__l">franquias em andamento</div></div>
-            <div className="stats-card"><div className="stats-card__v">{sagaStats.hours}h</div><div className="stats-card__l">em maratonas juntos</div></div>
-          </div>
-          {sagaStats.biggest && (
-            <div className="v3-card" style={{ display: "flex", alignItems: "center", gap: 14, padding: 14, marginTop: 12 }}>
-              <img src={lumiSrc("holdingPopcorn")} alt="" style={{ width: 44, height: 44, objectFit: "contain" }}/>
-              <div>
-                <div style={{ fontSize: 13, color: "var(--text-secondary)", fontWeight: 600 }}>Maior maratona</div>
-                <div style={{ fontWeight: 600, fontSize: 15, marginTop: 2 }}>{sagaStats.biggest.name} · {sagaStats.biggest.count} filmes</div>
-              </div>
-            </div>
-          )}
-        </>
-      )}
-
-      {favGenre && (
-        <>
-          <div className="home-last-label">Gênero favorito de vocês</div>
-          <div className="v3-card" style={{ display: "flex", alignItems: "center", gap: 14, padding: 14 }}>
-            <img src={lumiSrc("inLove")} alt="" style={{ width: 48, height: 48, objectFit: "contain" }}/>
-            <div>
-              <div style={{ fontWeight: 600, fontSize: 15 }}>{favGenre[0]}</div>
-              <div style={{ fontSize: 12, color: "var(--text-secondary)", marginTop: 2 }}>
-                {favGenre[1].n} sessõ{favGenre[1].n === 1 ? "e" : "es"}{favAvg ? ` · nota média ${nota10(favAvg)}` : ""}
-              </div>
-            </div>
-          </div>
-        </>
+        </section>
       )}
 
       {total > 0 && (
-        <div ref={statsRef}>
-          <div className="home-last-label" style={{ marginTop: 22 }}>Números de vocês</div>
-          <div className="stats-cardgrid" style={{ marginTop: 0 }}>
-            <div className="stats-card"><div className="stats-card__v">{mediaCasal ? nota10(mediaCasal) : "—"}</div><div className="stats-card__l">nota média do casal</div></div>
-            <div className="stats-card"><div className="stats-card__v">{watchlist.length}</div><div className="stats-card__l">na lista a dois</div></div>
-            {cinemaStats?.topVenue && <div className="stats-card"><div className="stats-card__v" style={{ fontSize: 15 }}>{cinemaStats.topVenue[0]}</div><div className="stats-card__l">cinema favorito · {cinemaStats.topVenue[1]}×</div></div>}
-            {cinemaStats?.monthStreak > 1 && <div className="stats-card"><div className="stats-card__v">{cinemaStats.monthStreak}</div><div className="stats-card__l">meses seguidos indo ao cinema</div></div>}
-            {cinemaStats?.topGenre && <div className="stats-card"><div className="stats-card__v" style={{ fontSize: 15 }}>{cinemaStats.topGenre[0]}</div><div className="stats-card__l">gênero no cinema</div></div>}
-          </div>
+        <>
+          {/* a ficha técnica: linhas impressas com picote, no lugar dos cartões de números */}
+          <section className="faixa faixa--solta" aria-labelledby="casal-ficha">
+            <h2 className="faixa__head" id="casal-ficha">
+              <span className="faixa__icone" aria-hidden="true"><Ic n="film" s={15}/></span>
+              <span className="faixa__titulo">Ficha técnica</span>
+            </h2>
+            <dl className="ficha">
+              {ficha.map(([rotulo, valor, extra]) => (
+                <div key={rotulo} className="ficha__linha">
+                  <dt>{rotulo}</dt>
+                  <dd>{valor}{extra && <small> · {extra}</small>}</dd>
+                </div>
+              ))}
+            </dl>
+          </section>
 
-          <div className="stats-chart">
-            <div className="stats-chart__head">
-              <span className="stats-chart__title">Sessões por mês</span>
-              <span className="stats-chart__year">{yearNow}</span>
-            </div>
-            <div className="stats-bars">
+          {/* o ano de vocês: as barras crescem quando a pessoa chega nelas */}
+          <section className="faixa faixa--solta" aria-labelledby="casal-ano">
+            <h2 className="faixa__head" id="casal-ano">
+              <span className="faixa__icone" aria-hidden="true"><Ic n="grid4" s={15}/></span>
+              <span className="faixa__titulo">O ano de vocês</span>
+              <span className="faixa__conta">{yearNow}</span>
+            </h2>
+            <div ref={graficoRef} className={`ano ${graficoVisto ? "ano--visto" : ""}`}
+              role="img" aria-label={`Sessões por mês em ${yearNow}: ${perMonth.map((n, m) => `${MESES[m]} ${n}`).join(", ")}`}>
               {perMonth.map((n, m) => (
-                <div key={m} className={`stats-bar ${m === monthNow ? "stats-bar--hot" : ""}`}>
-                  <i style={{ height: `${n === 0 ? 3 : Math.max(10, Math.round(n / maxMonth * 78))}px` }}/>
-                  <span>{monthLetters[m]}</span>
+                <div key={m} className={`ano__mes ${m === monthNow ? "ano__mes--agora" : ""} ${n === 0 ? "ano__mes--zero" : ""}`}
+                  style={{ "--h": `${n === 0 ? 4 : Math.max(14, Math.round(n / maxMonth * 100))}%`, "--i": m }}>
+                  <span className="ano__n">{n || ""}</span>
+                  <i/>
+                  <span className="ano__letra">{monthLetters[m]}</span>
                 </div>
               ))}
             </div>
-          </div>
+          </section>
 
-          <div className="stats-userpair">
-            {userAvgs.map(u => (
-              <div key={u.name} className="stats-user">
-                <AvaGrad name={u.name} users={users}/>
-                <div>
-                  <div className="stats-user__l">{u.name} avalia</div>
-                  <div className="stats-user__v">{u.avg ? nota10(u.avg) : "—"}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-
-          {insight && (
-            <div className="lumi-insight" style={{ marginTop: 14 }}>
-              <img src={lumiSrc("thinking")} alt="Lumi"/>
-              <div style={{ fontSize: 12, color: "#c9b8a3", lineHeight: 1.4 }}>{insight}</div>
-            </div>
-          )}
-
-          {/* emoções das noites de vocês */}
+          {/* as emoções das noites de vocês */}
           {emotionCounts.length > 0 && (
-            <>
-              <div className="home-last-label" style={{ marginTop: 22 }}>As emoções das noites de vocês</div>
-              <div className="v3-card" style={{ padding: 16 }}>
-                <div className="emotion-bars">
-                  {emotionCounts.slice(0, 6).map(em => (
-                    <div key={em.id} className="emotion-bar">
-                      <span className="emotion-bar__face">{em.emoji}</span>
-                      <span className="emotion-bar__label">{em.label}</span>
-                      <div className="emotion-bar__track"><span style={{ width: `${em.count / maxEmotion * 100}%` }}/></div>
-                      <span className="emotion-bar__count">{em.count}</span>
-                    </div>
-                  ))}
-                </div>
-                {emotionLine && (
-                  <div className="lumi-insight lumi-insight--teal" style={{ marginTop: 14 }}>
-                    <img src={lumiSrc("apaixonado")} alt="Lumi"/>
-                    <div className="lumi-insight__text">{emotionLine}</div>
+            <section className="faixa faixa--solta" aria-labelledby="casal-emocoes">
+              <h2 className="faixa__head" id="casal-emocoes">
+                <span className="faixa__icone faixa__icone--coracao" aria-hidden="true"><Ic n="heart" s={15}/></span>
+                <span className="faixa__titulo">O que vocês sentiram</span>
+              </h2>
+              <div ref={emocoesRef} className={`emocoes ${emocoesVistas ? "emocoes--vistas" : ""}`}>
+                {emotionCounts.slice(0, 6).map((em, i) => (
+                  <div key={em.id} className="emocoes__linha" style={{ "--w": `${em.count / maxEmotion * 100}%`, "--i": i }}>
+                    <span className="emocoes__cara" aria-hidden="true">{em.emoji}</span>
+                    <span className="emocoes__nome">{em.label}</span>
+                    <span className="emocoes__trilho"><span/></span>
+                    <span className="emocoes__n">{em.count}</span>
                   </div>
-                )}
+                ))}
               </div>
-            </>
+              {emotionLine && (
+                <div className="acervo-curador">
+                  <LumiCompanion mood="loving" size={58} className="lumi-co--inline" talk={prefs?.lumiComments !== false} line={emotionLine}/>
+                </div>
+              )}
+            </section>
           )}
-        </div>
+        </>
       )}
     </div>
   );
@@ -5378,7 +5469,9 @@ const FridayReminderRow = ({ on, onChange }) => {
       <span className="cfg-row__label">
         Lembretes de sexta
         {!native && <small className="cfg-badge">no app</small>}
-        {native && permission === "denied" && <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>}
+        {native && permission === "denied"
+          ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
+          : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
       </span>
       <button className={`toggle ${active ? "toggle--on" : ""}`} onClick={toggle} disabled={!native}
         aria-label="Lembretes de sexta" aria-pressed={active}><i/></button>
@@ -5386,22 +5479,59 @@ const FridayReminderRow = ({ on, onChange }) => {
   );
 };
 
+// o que o Lumi responde quando cada ajuste muda
+const REACOES_AJUSTES = {
+  lumiComments: { on: { mood: "veryHappy", line: "Oba! Volto a comentar as noites de vocês." } },
+  onThisDay: {
+    on: { mood: "loving", line: "Vou lembrar vocês do que viram nesse mesmo dia, em outros anos." },
+    off: { mood: "winking", line: "Combinado: guardo essas lembranças só comigo." },
+  },
+  fridayReminders: {
+    on: { mood: "excited", line: "Toda sexta eu dou um toque: noite de filme!" },
+    off: { mood: "happy", line: "Sem lembretes. Vocês sabem o caminho da pipoca." },
+  },
+};
+
+// o ícone de cada linha, num quadradinho
+const CfgIcone = ({ n, perigo = false }) => (
+  <span className={`cfg-row__icone ${perigo ? "cfg-row__icone--perigo" : ""}`} aria-hidden="true"><Ic n={n} s={17}/></span>
+);
+
 const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings, onClose, onSignOut, onDeleteAccount, onLeaveCouple }) => {
   useBackClose(onClose);
-  const [copied, setCopied] = useState(false);
+  const subRef = useRef(null);
+  const voltar = useVoltarDeslizando(subRef, onClose);
+  const [carimbo, setCarimbo] = useState(0);   // cada cópia carimba o ingresso de novo
   const [editStreamings, setEditStreamings] = useState(false);
+  const [reacao, setReacao] = useState(null);
   const nStreamings = (couple.streamings || []).length;
-  const copy = () => {
+  const completo = !!couple.uid2;
+  const desde = monthYear(couple.since);
+  const conviteTexto = `Entra no nosso diário Sessão com o código ${couple.inviteCode}: ${publicOrigin()}/?convite=${couple.inviteCode}`;
+
+  useEffect(() => {
+    if (!carimbo) return;
+    const t = setTimeout(() => setCarimbo(0), 1800);
+    return () => clearTimeout(t);
+  }, [carimbo]);
+
+  const copiar = () => {
     navigator.clipboard?.writeText(couple.inviteCode || "").then(() => {
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1600);
+      hapticSuccess();
+      setCarimbo(c => c + 1);
     }).catch(() => {});
   };
+  const mudar = (chave, valor) => {
+    hapticSelect();
+    onPref(chave, valor);
+    setReacao(REACOES_AJUSTES[chave]?.[valor ? "on" : "off"] || null);
+  };
+
   return createPortal(
-    <div className="subpage">
+    <div className="subpage" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
+          <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <h1 className="cfg-title">Configurações</h1>
         </div>
 
@@ -5413,36 +5543,52 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
               {couple.name2 && <div className="pf-ava pf-ava--b" style={{ width: 40, height: 40, fontSize: 17, borderWidth: 2, marginLeft: -12 }}>{couple.name2[0]?.toUpperCase()}</div>}
             </div>
             <div className="cfg-ingresso__nomes">{coupleLabel(couple)}</div>
+            <div className="cfg-ingresso__desde">{desde ? `juntos desde ${desde}` : sessaoDaysLine(couple.createdAt)}</div>
           </div>
           {couple.inviteCode && (
             <div className="cfg-ingresso__canhoto">
-              <span className="cfg-ingresso__rotulo">código do casal</span>
+              <span className="cfg-ingresso__rotulo">{completo ? "código do casal" : "convite para o diário"}</span>
               <span className="cfg-ingresso__codigo">{couple.inviteCode}</span>
-              <button className="cfg-ingresso__copiar" onClick={copy}>{copied ? "Copiado" : "Copiar código"}</button>
+              {!completo && canShareText() && (
+                <button className="cfg-ingresso__copiar" onClick={() => shareText({ title: "Nosso diário Sessão", text: conviteTexto })}>
+                  <Ic n="share" s={14}/> Convidar
+                </button>
+              )}
+              <button className={`cfg-ingresso__copiar ${!completo && canShareText() ? "cfg-ingresso__copiar--leve" : ""}`} onClick={copiar}>
+                <Ic n="copy" s={14}/> Copiar
+              </button>
+              {carimbo > 0 && <span key={carimbo} className="cfg-ingresso__carimbo" aria-hidden="true">Copiado!</span>}
+              <span className="sr-only" aria-live="polite">{carimbo ? "Código copiado" : ""}</span>
             </div>
           )}
         </div>
 
         <div className="cfg-section">O Lumi</div>
-        {/* prévia ao vivo: com os comentários desligados, o Lumi só reage */}
+        {/* prévia ao vivo: ele responde a cada ajuste; com os comentários desligados, só reage */}
         <div className="cfg-lumi">
-          <LumiCompanion mood={prefs.lumiComments ? "happy" : "shy"} size={64} className="lumi-co--inline"
-            talk={prefs.lumiComments}
-            line="Eu comento as noites de vocês. Se preferir silêncio, é só desligar aqui embaixo."/>
+          <LumiCompanion key={reacao?.line || "base"} mood={prefs.lumiComments ? (reacao?.mood || "happy") : "shy"} size={64}
+            className="lumi-co--inline" talk={prefs.lumiComments}
+            line={reacao?.line || "Eu comento as noites de vocês. Se preferir silêncio, é só desligar aqui embaixo."}/>
         </div>
         <div className="cfg-group">
           <div className="cfg-row" style={{ cursor: "default" }}>
             <img src={lumiSrc("headSmiling")} alt=""/>
-            <span className="cfg-row__label">Comentários do Lumi</span>
+            <span className="cfg-row__label">
+              Comentários do Lumi
+              <small className="cfg-row__hint">as frases dele pelas telas do app</small>
+            </span>
             <button className={`toggle ${prefs.lumiComments ? "toggle--on" : ""}`}
-              onClick={() => onPref("lumiComments", !prefs.lumiComments)} aria-label="Comentários do Lumi" aria-pressed={prefs.lumiComments}><i/></button>
+              onClick={() => mudar("lumiComments", !prefs.lumiComments)} aria-label="Comentários do Lumi" aria-pressed={prefs.lumiComments}><i/></button>
           </div>
-          <FridayReminderRow on={prefs.fridayReminders} onChange={v => onPref("fridayReminders", v)}/>
+          <FridayReminderRow on={prefs.fridayReminders} onChange={v => mudar("fridayReminders", v)}/>
           <div className="cfg-row" style={{ cursor: "default" }}>
             <img src={lumiSrc("milestone365")} alt=""/>
-            <span className="cfg-row__label">Lembranças de "nesse dia"</span>
+            <span className="cfg-row__label">
+              Lembranças de “nesse dia”
+              <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
+            </span>
             <button className={`toggle ${prefs.onThisDay ? "toggle--on" : ""}`}
-              onClick={() => onPref("onThisDay", !prefs.onThisDay)} aria-label="Nesse dia" aria-pressed={prefs.onThisDay}><i/></button>
+              onClick={() => mudar("onThisDay", !prefs.onThisDay)} aria-label="Lembranças de nesse dia" aria-pressed={prefs.onThisDay}><i/></button>
           </div>
         </div>
 
@@ -5451,13 +5597,14 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
             <div className="cfg-section">Sugestões do Lumi</div>
             <div className="cfg-group">
               <button className="cfg-row" onClick={() => setEditStreamings(v => !v)} aria-expanded={editStreamings}>
+                <CfgIcone n="tv"/>
                 <span className="cfg-row__label">
                   Nossos streamings
                   <small className="cfg-row__hint">
                     {nStreamings ? `${nStreamings} ${nStreamings === 1 ? "serviço" : "serviços"}: o Lumi só sugere o que dá pra ver neles` : "Ainda não escolhidos"}
                   </small>
                 </span>
-                <span className="cfg-row__chev">{editStreamings ? "–" : "›"}</span>
+                <span className={`cfg-row__chev ${editStreamings ? "cfg-row__chev--aberto" : ""}`}><Ic n="chev" s={16}/></span>
               </button>
             </div>
             {editStreamings && (
@@ -5470,23 +5617,31 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         <div className="cfg-section">Conta</div>
         <div className="cfg-group">
           <button className="cfg-row" onClick={() => exportToPdf(watched, users, couple)}>
-            <span className="cfg-row__label">Exportar memórias</span>
-            <span className="cfg-row__chev">›</span>
+            <CfgIcone n="download"/>
+            <span className="cfg-row__label">
+              Exportar memórias
+              <small className="cfg-row__hint">um PDF com as noites de vocês</small>
+            </span>
+            <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
           </button>
           <button className="cfg-row" onClick={() => openSitePage("/privacy.html")}>
+            <CfgIcone n="lock"/>
             <span className="cfg-row__label">Privacidade</span>
-            <span className="cfg-row__chev">›</span>
+            <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
           </button>
           <button className="cfg-row" onClick={() => openSitePage("/credits.html")}>
+            <CfgIcone n="info"/>
             <span className="cfg-row__label">Sobre e créditos</span>
-            <span className="cfg-row__chev">↗</span>
+            <span className="cfg-row__chev cfg-row__chev--fora"><Ic n="arrow" s={15}/></span>
           </button>
           <a className="cfg-row" href={`mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent(`Sessão ${appVersion}`)}`}>
+            <CfgIcone n="mail"/>
             <span className="cfg-row__label">Fale com a gente</span>
-            <span className="cfg-row__chev">↗</span>
+            <span className="cfg-row__chev cfg-row__chev--fora"><Ic n="arrow" s={15}/></span>
           </a>
           <button className="cfg-row" onClick={onSignOut}>
-            <span className="cfg-row__label cfg-row__label--danger">Sair</span>
+            <CfgIcone n="logout"/>
+            <span className="cfg-row__label">Sair da conta</span>
           </button>
         </div>
 
@@ -5494,21 +5649,26 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         <div className="cfg-group">
           {onLeaveCouple && couple.uid2 && (
             <button className="cfg-row" onClick={onLeaveCouple}>
+              <CfgIcone n="logout" perigo/>
               <span className="cfg-row__label cfg-row__label--danger">
                 Sair do diário
                 <small className="cfg-row__hint">o diário fica com a outra pessoa; sua conta continua</small>
               </span>
-              <span className="cfg-row__chev">›</span>
+              <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
             </button>
           )}
           <button className="cfg-row" onClick={onDeleteAccount}>
+            <CfgIcone n="trash" perigo/>
             <span className="cfg-row__label cfg-row__label--danger">Excluir minha conta e meus dados</span>
-            <span className="cfg-row__chev">›</span>
+            <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
           </button>
         </div>
 
+        {/* o rodapé: um Lumi pequeno que brinca quando tocam nele */}
         <div className="cfg-footer">
-          <img src={lumiSrc("ui_silhueta")} alt=""/> Sessão · versão {appVersion}
+          <LumiCompanion mood="happy" size={58} className="lumi-co--inline cfg-footer__lumi"/>
+          <p className="cfg-footer__frase">Feito com carinho para as noites de vocês</p>
+          <p className="cfg-footer__versao">Sessão · versão {appVersion}</p>
         </div>
       </div>
     </div>,
@@ -5618,7 +5778,7 @@ export default function App() {
     localStorage.setItem("sessao-prefs", JSON.stringify(next));
     return next;
   });
-  const [page,      setPage]      = useState("home");
+  const { page, setPage, irPara, navRef } = useAbas();
   const [addModal,  setAddModal]  = useState(null);
   const { avisos, avisar: addToast, remover: removerAviso } = useAvisos();
   const [confirm,      setConfirm]      = useState(null);
@@ -6550,21 +6710,7 @@ export default function App() {
         )}
 
         {/* bottom nav v3 */}
-        <nav className="v3-nav">
-          <button onClick={()=>setPage("home")} className={`v3-nav__item ${page==="home"?"v3-nav__item--active":""}`} aria-label="Início">
-            <Ic n="home" s={21}/><span className="v3-nav__label" aria-hidden="true">Início</span>
-          </button>
-          <button onClick={()=>setPage("diary")} className={`v3-nav__item ${page==="diary"?"v3-nav__item--active":""}`} aria-label="Acervo">
-            <Ic n="book" s={21}/><span className="v3-nav__label" aria-hidden="true">Acervo</span>
-          </button>
-          <button className="v3-nav__fab" onClick={()=>{ hapticTap(); setMenuOpen(o=>!o); }} aria-label="Adicionar"><Ic n="plus" s={22}/></button>
-          <button onClick={()=>setPage("watchlist")} className={`v3-nav__item ${page==="watchlist"?"v3-nav__item--active":""}`} aria-label="Lista a dois">
-            <Ic n="bookmark" s={21}/><span className="v3-nav__label" aria-hidden="true">Lista</span>
-          </button>
-          <button onClick={()=>setPage("profile")} className={`v3-nav__item v3-nav__item--gold ${page==="profile"?"v3-nav__item--active":""}`} aria-label="Casal">
-            <img src={lumiSrc(page==="profile"?"headHappy":"headNeutral")} alt="" className="v3-nav__lumi"/><span className="v3-nav__label" aria-hidden="true">Casal</span>
-          </button>
-        </nav>
+        <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
       </div>
     </>
   );

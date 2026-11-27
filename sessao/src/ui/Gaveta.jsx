@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import useBackClose from "./useBackClose.js";
+import { travarRolagem } from "./janela.js";
 import { decidirInicio, decidirSoltura, elastico, velocidadeRecente } from "./gaveta.js";
 import "./gaveta.css";
 
@@ -76,9 +77,7 @@ export default function Gaveta({ onClose, label, banner, children }) {
     const retorno = document.activeElement;
     const folha = folhaRef.current;
     folha.focus({ preventScroll: true });
-    const html = document.documentElement;
-    const overflowAntes = html.style.overflow;
-    html.style.overflow = "hidden";
+    const soltarRolagem = travarRolagem();
 
     const aoTeclar = e => {
       if (e.key === "Escape") { e.preventDefault(); pedirFechar(); return; }
@@ -95,7 +94,7 @@ export default function Gaveta({ onClose, label, banner, children }) {
     document.addEventListener("keydown", aoTeclar);
     return () => {
       document.removeEventListener("keydown", aoTeclar);
-      html.style.overflow = overflowAntes;
+      soltarRolagem();
       if (retorno?.isConnected && typeof retorno.focus === "function") retorno.focus({ preventScroll: true });
     };
   }, [pedirFechar]);

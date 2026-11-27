@@ -1014,12 +1014,174 @@
 .cine-memory-strip__title { color: #2b1716; font-family: var(--font-display); font-size: 17px; }
 .cine-memory-strip__meta { color: rgba(43, 23, 22, 0.72); }
 
-.critica-row__name { font-size: 14px; }
-.critica-row__text { font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.4; color: var(--pipoca); }
+/* o ritmo da gaveta: mais espaço acima de cada seção do que abaixo do título */
+.gaveta__conteudo > * + * { margin-top: 28px; }
+.gaveta__conteudo > .field-block { margin-bottom: 0; }
+.gaveta__conteudo .detail-lumi { margin-top: 16px; }
+
+/* a crítica do casal: nome, data e a nota no canhotinho, como no resto do app */
+.criticas-card { margin-top: 0; border-radius: 16px; }
+.critica-row { padding: 14px 16px; gap: 12px; }
+.critica-row__head { gap: 8px; align-items: baseline; }
+.critica-row__name { font-size: 14px; font-weight: 700; }
+.critica-row__date { margin-left: 0; font-size: 12px; color: var(--text-tertiary); }
+.critica-row__nota {
+  margin-left: auto;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--lente);
+  color: #2b1716;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.critica-row__text { margin-top: 6px; font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.4; color: var(--pipoca); }
+.critica-row__text q { quotes: "“" "”"; }
+.critica-row__editar {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 36px;
+  margin-top: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--lente);
+  font-size: 13px;
+  font-weight: 650;
+}
 .detail-lumi { margin-top: 14px; }
 .emotion-tag { color: var(--pipoca); }
-.cine-album__empty { background: rgba(255, 181, 74, 0.06); }
-.cine-album__empty-text strong { color: var(--lente); }
+
+/* o álbum vazio: um convite com a câmera, sem emoji */
+.cine-album__empty {
+  margin-top: 0;
+  gap: 14px;
+  border: 1.5px dashed rgba(255, 181, 74, 0.32);
+  border-radius: 16px;
+  background: rgba(255, 181, 74, 0.05);
+}
+.cine-album__empty-icone {
+  flex: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--bombom);
+  color: var(--lente);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.cine-album__empty-text { font-size: 13px; color: var(--text-secondary); }
+.cine-album__empty-text strong { font-size: 14px; color: var(--lente); }
+.cine-album { margin-top: 0; }
+.cine-album__item { border-radius: 10px; }
+.cine-album__cap { font-size: 11px; }
+
+/* série: o verde antigo vira a luz das lentes, e os ícones são desenhados */
+.ep-tracker__next { display: flex; align-items: center; gap: 6px; color: var(--lente); }
+.ep-tracker__next svg { fill: currentColor; }
+.ep-toggle { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.ep-toggle--on { background: rgba(242, 167, 160, 0.12); border-color: rgba(242, 167, 160, 0.4); color: var(--bochecha); }
+.ep-toggle--on svg { fill: currentColor; }
+.ep-history__check { display: grid; place-items: center; background: rgba(255, 181, 74, 0.14); color: var(--lente); }
+.status-update-link { display: inline-flex; align-items: center; gap: 8px; min-height: 40px; font-size: 13px; color: var(--text-secondary); }
+.status-update-link:hover { color: var(--text-primary); }
+.status-update-link__acao { color: var(--lente); font-weight: 650; }
+.status-ponto { width: 8px; height: 8px; border-radius: 50%; background: var(--lente); }
+.status-ponto--completed { background: var(--bochecha); }
+.status-ponto--dropped { background: var(--text-tertiary); }
+
+/* ============================================================
+   NOSSA HISTÓRIA — a película do casal
+   ============================================================ */
+.historia-sub { margin-top: 4px; font-size: 14px; line-height: 1.45; color: var(--text-secondary); }
+.historia-ano { margin-top: 28px; }
+.historia-ano__titulo {
+  font-family: var(--font-display);
+  font-size: 46px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  color: var(--lente);
+  font-variant-numeric: tabular-nums;
+}
+.historia-mes { margin-top: 12px; }
+
+/* a retrospectiva do ano: um convite com a cor do afeto */
+.story-wrapped {
+  margin-top: 16px;
+  border-radius: 18px;
+  border-color: rgba(242, 167, 160, 0.32);
+  background: linear-gradient(120deg, rgba(242, 167, 160, 0.14), var(--bg-surface) 70%);
+  box-shadow: none;
+}
+.story-wrapped__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.story-wrapped__title { margin-top: 0; font-size: 19px; font-weight: 700; }
+.story-wrapped__text { margin-top: 0; font-size: 13px; }
+.story-wrapped > svg { flex: none; color: var(--text-tertiary); }
+
+/* a tira de filme: furinhos dos dois lados, o pôster é o fotograma */
+.pelicula { list-style: none; margin: 0; padding: 0; }
+.pelicula__cena { display: grid; grid-template-columns: 68px minmax(0, 1fr); gap: 16px; }
+.pelicula__quadro {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  padding: 14px 0;
+  background:
+    radial-gradient(circle, #4a3537 0 2.4px, transparent 2.9px) left 4px top 0 / 8px 12px repeat-y,
+    radial-gradient(circle, #4a3537 0 2.4px, transparent 2.9px) right 4px top 0 / 8px 12px repeat-y,
+    #0f080a;
+}
+.pelicula__cena:first-child .pelicula__quadro { border-radius: 8px 8px 0 0; }
+.pelicula__cena:last-child .pelicula__quadro { border-radius: 0 0 8px 8px; }
+.pelicula__cena:only-child .pelicula__quadro { border-radius: 8px; }
+.pelicula__quadro img,
+.pelicula__semposter {
+  width: 44px;
+  aspect-ratio: 2 / 3;
+  border-radius: 3px;
+  object-fit: cover;
+  box-shadow: 0 6px 14px -6px rgba(0, 0, 0, 0.9);
+}
+.pelicula__semposter { display: grid; place-items: center; background: linear-gradient(160deg, #3a2328, #241518); color: var(--text-tertiary); }
+.pelicula__cena--marco .pelicula__quadro img,
+.pelicula__cena--marco .pelicula__semposter { box-shadow: 0 0 0 2px var(--bochecha), 0 8px 18px -6px rgba(242, 167, 160, 0.55); }
+.pelicula__corpo { display: flex; flex-direction: column; gap: 3px; min-width: 0; padding: 14px 0 20px; }
+.pelicula__marco {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-bottom: 4px;
+  padding: 3px 9px;
+  border-radius: var(--radius-full);
+  background: rgba(242, 167, 160, 0.14);
+  color: var(--bochecha);
+  font-size: 12px;
+  font-weight: 700;
+}
+.pelicula__marco svg { fill: currentColor; stroke: none; }
+.pelicula__dia { font-size: 12px; font-weight: 650; color: var(--text-tertiary); }
+.pelicula__titulo { font-family: var(--font-display); font-size: 20px; font-weight: 700; line-height: 1.12; color: var(--pipoca); overflow-wrap: anywhere; }
+.pelicula__meta { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 8px; font-size: 13px; color: var(--text-secondary); }
+.pelicula__nota { padding: 1px 6px; border-radius: 4px; background: var(--lente); color: #2b1716; font-size: 12px; font-weight: 750; font-variant-numeric: tabular-nums; }
+.pelicula__critica { display: block; margin-top: 8px; }
+.pelicula__critica q {
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 16px;
+  line-height: 1.4;
+  color: var(--pipoca);
+  quotes: "“" "”";
+}
+.pelicula__autor { display: block; margin-top: 3px; font-size: 12px; color: var(--text-tertiary); }
+.pelicula__autor::before { content: "— "; }
 
 /* ============================================================
    CONFIGURAÇÕES — a bilheteria do casal

@@ -692,6 +692,7 @@ const Ic = ({ n, s=20, style={} }) => {
     logout:   "M14 8V6a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h7a2 2 0 0 0 2-2v-2 M9 12h12 M18 15l3-3l-3-3",
     share:    "M8 9H7a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1 M12 14V3 M9 6l3-3l3 3",
     copy:     "M10 8h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-8a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2z M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2",
+    camera:   "M5 7h1a2 2 0 0 0 2-2a1 1 0 0 1 1-1h6a1 1 0 0 1 1 1a2 2 0 0 0 2 2h1a2 2 0 0 1 2 2v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2 M9 13a3 3 0 1 0 6 0a3 3 0 0 0-6 0",
     star:     "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
     arrow:    "M19 12H5 M12 19l-7-7 7-7",
     user:     "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
@@ -1817,8 +1818,8 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
     if (prefs?.lumiComments === false || fromWatchlist || !coupleAvg) return null;
     const g = entry.genres?.[0];
     return { lumi: coupleAvg >= 4.5 ? "chorando_emocao" : coupleAvg >= 3.5 ? "feliz" : "pensativo",
-      text: coupleAvg >= 4.5 && g ? `"Uma das maiores notas de vocês em ${g.toLowerCase()}."`
-        : verdict ? `"${verdict.label}${verdict.emoji === "💞" ? ". Que sintonia." : "."}"` : null };
+      text: coupleAvg >= 4.5 && g ? `“Uma das maiores notas de vocês em ${g.toLowerCase()}.”`
+        : verdict ? `“${verdict.label}${verdict.emoji === "💞" ? ". Que sintonia." : "."}”` : null };
   })();
 
   // frase do Lumi no rodapé da série (ritmo)
@@ -1827,8 +1828,8 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
     const hist = entry.episodeHistory || [];
     if (hist.length < 2) return null;
     const days = [...new Set(hist.slice(-5).map(h => h.date))];
-    if (days.length >= 3) return `"${days.length} noites seguidas. Que maratona ✦"`;
-    return `"Vocês têm um ritmo bom. Continuem."`;
+    if (days.length >= 3) return `“${days.length} noites seguidas. Que maratona!”`;
+    return `“Vocês têm um ritmo bom. Continuem.”`;
   })();
 
   // idade na watchlist (badge do design)
@@ -1911,16 +1912,16 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                         shareImage(album[k.key], `sessao-${k.key}.jpg`, k.label).catch(err => console.error(err));
                       }}>
                       <img src={album[k.key]} alt={k.label}/>
-                      <span className="cine-album__cap">{k.emoji} {k.label}</span>
+                      <span className="cine-album__cap">{k.label}</span>
                     </a>
                   ))}
                 </div>
               ) : (
                 <button type="button" className="cine-album__empty" onClick={onEdit}>
-                  <span className="cine-album__empty-emoji">❤️🎟️🍿</span>
+                  <span className="cine-album__empty-icone" aria-hidden="true"><Ic n="camera" s={20}/></span>
                   <span className="cine-album__empty-text">
                     <strong>Nenhuma foto guardada ainda</strong>
-                    o casal, os ingressos, a pipoca — adicione ao álbum
+                    O casal, os ingressos, a pipoca: toque para guardar no álbum
                   </span>
                 </button>
               )}
@@ -1954,7 +1955,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             if (diff <= 0) return "Hoje";
             if (diff === 1) return "Ontem";
             if (diff < 7) return `${diff} dias atrás`;
-            return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" });
+            return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
           };
           const together = entry.watchedTogether !== false;
           return (
@@ -1964,13 +1965,13 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                 <div className="ep-tracker__stopped">{last ? `T${last.season} · Episódio ${last.episode}` : "Ainda sem marcador"}</div>
                 {last?.name && <div className="ep-tracker__epname">{last.name}</div>}
                 {last?.date && <div className="ep-tracker__date">Assistido {relDay(last.date)}</div>}
-                {next && <div className="ep-tracker__next">▶ A seguir: T{next.season} · Episódio {next.episode}</div>}
+                {next && <div className="ep-tracker__next"><Ic n="play" s={12}/> A seguir: T{next.season} · Episódio {next.episode}</div>}
                 <button className="ep-tracker__btn" onClick={() => onContinueEpisode(entry)}>
                   {last ? "Continuar assistindo" : "Escolher onde pararam"}
                 </button>
                 {onToggleTogether && (
                   <button className={`ep-toggle ${together ? "ep-toggle--on" : ""}`} onClick={() => onToggleTogether(entry)}>
-                    {together ? "❤ Assistimos juntos" : "○ Marcar como assistido juntos"}
+                    <Ic n="heart" s={15}/> {together ? "Assistimos juntos" : "Marcar como assistido juntos"}
                   </button>
                 )}
                 <div className="ep-toggle__hint">Só conta o que vocês viram como casal</div>
@@ -1982,7 +1983,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                   <div className="ep-history">
                     {hist.map((h, i) => (
                       <div key={i} className="ep-history__row" style={{ animationDelay: `${i * 60}ms` }}>
-                        <span className="ep-history__check">✔</span>
+                        <span className="ep-history__check"><Ic n="check" s={12}/></span>
                         <span className="ep-history__label">T{h.season}E{h.episode}</span>
                         <span className="ep-history__when">{relDay(h.date)}</span>
                       </div>
@@ -2003,7 +2004,9 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
         {entry.type === "tv" && !fromWatchlist && onUpdateStatus && (
           <div className="status-update-wrap" ref={statusRef}>
             <button onClick={() => setStatusDropdown(d => !d)} className="status-update-link">
-              {entry.status === "watching" ? "● Assistindo" : entry.status === "dropped" ? "● Abandonada" : "● Concluída"} · atualizar →
+              <span className={`status-ponto status-ponto--${entry.status || "completed"}`} aria-hidden="true"/>
+              {entry.status === "watching" ? "Assistindo" : entry.status === "dropped" ? "Abandonada" : "Concluída"}
+              <span className="status-update-link__acao">atualizar</span>
             </button>
             {statusDropdown && (
               <div className="status-mini-dropdown">
@@ -2033,13 +2036,13 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                     <div className="critica-row__body">
                       <div className="critica-row__head">
                         <span className="critica-row__name">{u}</span>
-                        {rev.rating > 0 && <span className="critica-card__stars"><Stars val={rev.rating} size={12}/></span>}
-                        <span className="critica-row__date">{fmtRevDate()}</span>
-                        {u === currentUser && onSaveReview && (
-                          <button className="review-edit-btn" onClick={startEditMine}>editar</button>
-                        )}
+                        {fmtRevDate() && <span className="critica-row__date">{fmtRevDate()}</span>}
+                        {rev.rating > 0 && <span className="critica-row__nota">{nota10(rev.rating)}</span>}
                       </div>
-                      {rev.text && <p className="critica-row__text">"{rev.text}"</p>}
+                      {rev.text && <p className="critica-row__text"><q>{rev.text}</q></p>}
+                      {u === currentUser && onSaveReview && (
+                        <button className="critica-row__editar" onClick={startEditMine}><Ic n="edit" s={13}/> Editar minha crítica</button>
+                      )}
                     </div>
                   </div>
                 );
@@ -2184,7 +2187,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               <div className="lumi-insight" style={{ marginTop: 16 }}>
                 <img src={lumiSrc("pointing")} alt="Lumi"/>
                 <div className="lumi-insight__text">
-                  {wlMonths >= 2 ? `"Esse está esperando faz tempo. Hoje é a noite?"` : `"Boa escolha pra próxima sessão de vocês."`}
+                  {wlMonths >= 2 ? "“Esse está esperando faz tempo. Hoje é a noite?”" : "“Boa escolha pra próxima sessão de vocês.”"}
                 </div>
               </div>
             )}
@@ -2200,7 +2203,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               const iWant = wanted.includes(currentUser);
               return (
                 <div className="field-block field-block--wide">
-                  <Label>{both ? "❤️ Os dois querem ver" : "Quem quer ver"}</Label>
+                  <Label>{both ? "Os dois querem ver" : "Quem quer ver"}</Label>
                   <div className="wl-who">
                     {users.map(u => (
                       <div key={u} className={`wl-who__chip ${wanted.includes(u) ? "wl-who__chip--on" : ""}`}>
@@ -2212,7 +2215,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                   {!both && !iWant && onAlsoWant && (
                     <button className="pill pill--gold-outline pill--block" style={{ marginTop: 10 }}
                       onClick={() => onAlsoWant(entry)}>
-                      ❤ Eu também quero ver
+                      <Ic n="heart" s={15}/> Eu também quero ver
                     </button>
                   )}
                   {both && (
@@ -4918,91 +4921,119 @@ const WrappedIntroOverlay = ({ year, couple, onClose }) => {
   );
 };
 
+// nossa história — a película do casal: cada sessão é um fotograma
+const DIAS_SEMANA = ["Domingo", "Segunda", "Terça", "Quarta", "Quinta", "Sexta", "Sábado"];
 const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClose }) => {
   useBackClose(onClose);
   const subRef = useRef(null);
   const voltar = useVoltarDeslizando(subRef, onClose);
-  const dateOf = e => e.date || (e.createdAt || "").slice(0, 10);
-  const sorted = [...watched].filter(e => dateOf(e)).sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const sorted = [...watched].filter(e => diaDaSessao(e)).sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
 
-  // agrupa por ano → mês, marcando capítulos especiais (1ª sessão, 1º cinema)
-  const firstEver = sorted.length ? sorted[sorted.length - 1].id : null;
-  const firstCinemaId = [...sorted].reverse().find(e => e.where === "cinema")?.id || null;
-  const MONTHS = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
-  const byYear = {};
-  sorted.forEach(e => {
-    const y = dateOf(e).slice(0, 4);
-    (byYear[y] = byYear[y] || []).push(e);
-  });
-  const years = Object.keys(byYear).sort((a, b) => b.localeCompare(a));
+  // os marcos da história: a primeira sessão e a primeira ida ao cinema
+  const primeira = sorted[sorted.length - 1] || null;
+  const primeiroCinema = [...sorted].reverse().find(e => e.where === "cinema") || null;
+  const marco = e => e.id === primeira?.id ? (e.type === "tv" ? "A primeira série juntos" : "O primeiro filme juntos")
+    : e.id === primeiroCinema?.id ? "A primeira ida ao cinema" : null;
+  const desde = primeira ? new Date(diaDaSessao(primeira) + "T12:00:00").toLocaleDateString("pt-BR", { month: "long", year: "numeric" }) : null;
+  const anoAtual = String(new Date().getFullYear());
 
-  const quoteOf = e => {
-    for (const u of users) { const t = e.reviews?.[u]?.text?.trim(); if (t) return t; }
+  // ano → mês, na ordem em que aparecem (mais recentes primeiro)
+  const anos = [];
+  for (const e of sorted) {
+    const d = diaDaSessao(e);
+    const y = d.slice(0, 4);
+    const m = d.slice(5, 7);
+    let ano = anos[anos.length - 1];
+    if (!ano || ano.y !== y) { ano = { y, meses: [] }; anos.push(ano); }
+    let mes = ano.meses[ano.meses.length - 1];
+    if (!mes || mes.m !== m) { mes = { m, nome: MESES[parseInt(m, 10) - 1], itens: [] }; ano.meses.push(mes); }
+    mes.itens.push(e);
+  }
+
+  const criticaDe = e => {
+    for (const u of users) { const t = e.reviews?.[u]?.text?.trim(); if (t) return { texto: t, quem: u }; }
     return null;
   };
-  const chapterIcon = e => e.id === firstEver ? "❤️" : e.id === firstCinemaId ? "🍿" : e.where === "cinema" ? "🎟️" : e.type === "tv" ? "📺" : "🏠";
-  const chapterTag = e => e.id === firstEver ? "O primeiro filme juntos" : e.id === firstCinemaId ? "Primeira ida ao cinema" : null;
 
   return createPortal(
     <div className="subpage" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
-          <div className="cfg-title">Nossa História</div>
+          <h1 className="cfg-title">Nossa história</h1>
         </div>
-        <div className="retro-story__eyebrow" style={{ color: "var(--gold)", marginTop: 8 }}>🎞️ A linha do tempo do casal</div>
-        <p className="retro-story__sub" style={{ textAlign: "left", marginTop: 8 }}>
-          Cada sessão virou um capítulo. Aqui, o nosso cinema ganha forma.
+        <p className="historia-sub">
+          {sorted.length
+            ? `${plural(sorted.length, "capítulo", "capítulos")} desde ${desde}. Cada sessão virou uma cena.`
+            : "Cada sessão de vocês vira um capítulo aqui."}
         </p>
 
         {sorted.length === 0 ? (
-          <div className="v3-card" style={{ padding: 16, marginTop: 18 }}>
-            <div style={{ fontWeight: 700 }}>Ainda não há capítulos registrados</div>
-            <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 6 }}>Quando vocês marcarem as primeiras sessões, a história aparece aqui.</div>
-          </div>
-        ) : years.map(y => (
-          <div key={y} style={{ marginTop: 22 }}>
-            <div className="story-year">{y}</div>
+          <LumiState lumi="empty" title="A história começa no primeiro filme"
+            text="Quando vocês registrarem uma sessão, ela vira o primeiro capítulo."/>
+        ) : anos.map(ano => (
+          <section key={ano.y} className="historia-ano" aria-labelledby={`historia-${ano.y}`}>
+            <h2 className="historia-ano__titulo" id={`historia-${ano.y}`}>{ano.y}</h2>
 
-            {/* retrospectiva do ano (só anos concluídos) vive aqui dentro */}
-            {retroYears.includes(y) && onOpenRetro && (
-              <button className="story-wrapped" onClick={() => onOpenRetro(y)}>
+            {/* a retrospectiva do ano (só anos concluídos) mora aqui dentro */}
+            {retroYears.includes(ano.y) && onOpenRetro && (
+              <button className="story-wrapped" onClick={() => onOpenRetro(ano.y)}>
                 <img src={lumiSrc("retrospective")} alt=""/>
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="story-wrapped__eyebrow">✦ Sessão Wrapped</div>
-                  <div className="story-wrapped__title">A retrospectiva de {y}</div>
-                  <div className="story-wrapped__text">reviva o ano de vocês em filmes</div>
-                </div>
-                <span className="retro-cta__arrow">→</span>
+                <span className="story-wrapped__txt">
+                  <span className="story-wrapped__title">A retrospectiva de {ano.y}</span>
+                  <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
+                </span>
+                <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
               </button>
             )}
 
-            <div className="story-timeline">
-              {byYear[y].map(e => {
-                const media = mediaEntry(e);
-                const month = MONTHS[parseInt(dateOf(e).slice(5, 7)) - 1] || "";
-                const quote = quoteOf(e);
-                const tag = chapterTag(e);
-                return (
-                  <div key={e.id || `${e.title}-${dateOf(e)}`} className="story-chapter">
-                    <div className="story-chapter__rail"><span className="story-chapter__icon">{chapterIcon(e)}</span></div>
-                    <div className="story-chapter__body">
-                      <div className="story-chapter__month">{month}{tag ? ` · ${tag}` : ""}</div>
-                      <div className="story-chapter__title">{e.title}</div>
-                      <div className="story-chapter__meta">
-                        {e.where === "cinema" ? "No cinema" : "Em casa"} · {e.type === "tv" ? "série" : "filme"}{media > 0 ? ` · ★ ${nota10(media)}` : ""}
-                      </div>
-                      {quote && <div className="story-chapter__quote">"{quote.length > 90 ? quote.slice(0, 90) + "…" : quote}"</div>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
+            {ano.meses.map(mes => (
+              <section key={mes.m} className="faixa historia-mes" aria-labelledby={`historia-${ano.y}-${mes.m}`}>
+                <h3 className="faixa__head" id={`historia-${ano.y}-${mes.m}`}>
+                  <span className="faixa__icone" aria-hidden="true"><Ic n="film" s={15}/></span>
+                  <span className="faixa__titulo">{mes.nome}{ano.y !== anoAtual && <span className="faixa__ano"> {ano.y}</span>}</span>
+                  <span className="faixa__conta">{plural(mes.itens.length, "sessão", "sessões")}</span>
+                </h3>
+                <ol className="pelicula">
+                  {mes.itens.map(e => {
+                    const nota = mediaEntry(e);
+                    const critica = criticaDe(e);
+                    const tag = marco(e);
+                    const data = new Date(diaDaSessao(e) + "T12:00:00");
+                    return (
+                      <li key={e.id || `${e.title}-${diaDaSessao(e)}`} className={`pelicula__cena ${tag ? "pelicula__cena--marco" : ""}`}>
+                        <span className="pelicula__quadro" aria-hidden="true">
+                          {e.poster
+                            ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy" decoding="async"/>
+                            : <span className="pelicula__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={18}/></span>}
+                        </span>
+                        <div className="pelicula__corpo">
+                          {tag && <span className="pelicula__marco"><Ic n="heart" s={12}/>{tag}</span>}
+                          <span className="pelicula__dia">{DIAS_SEMANA[data.getDay()]}, {data.getDate()}</span>
+                          <span className="pelicula__titulo">{e.title}</span>
+                          <span className="pelicula__meta">
+                            {e.where === "cinema" ? "No cinema" : "Em casa"} · {e.type === "tv" ? "série" : "filme"}
+                            {nota > 0 && <b className="pelicula__nota">★ {nota10(nota)}</b>}
+                          </span>
+                          {critica && (
+                            <span className="pelicula__critica">
+                              <q>{critica.texto}</q>
+                              {users.length > 1 && <span className="pelicula__autor">{critica.quem}</span>}
+                            </span>
+                          )}
+                        </div>
+                      </li>
+                    );
+                  })}
+                </ol>
+              </section>
+            ))}
+          </section>
         ))}
 
-        <div className="profile-lumi-footer" style={{ marginTop: 24 }}>
-          <img src={lumiSrc("headHappy")} alt=""/> o Lumi guarda cada capítulo de vocês
+        <div className="acervo-curador">
+          <LumiCompanion mood="loving" size={58} className="lumi-co--inline" line="Eu guardo cada capítulo de vocês."/>
         </div>
       </div>
     </div>,

@@ -6,8 +6,7 @@
 
 /* ---------- títulos de seção: frase normal, serifa macia, sem caixa alta ---------- */
 .home-last-label,
-.cfg-section,
-.story-chapter__month {
+.cfg-section {
   font-family: var(--font-display);
   font-size: 20px;
   font-weight: 650;
@@ -129,9 +128,13 @@
 }
 /* os rótulos de seção nos formulários e no detalhe falam na voz da serifa */
 .field-label {
+  margin-bottom: 10px;
   font-family: var(--font-display);
-  font-size: 18px;
+  font-size: 19px;
   font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--text-primary);
 }
 @media (prefers-reduced-motion: reduce) {

@@ -1596,3 +1596,188 @@
 /* rótulos dos formulários de adicionar: frase, não grito */
 .add-rotulo { margin: 0 0 10px; font-family: var(--font-display); font-size: 17px; font-weight: 700; color: var(--pipoca); }
 .add-rotulo span { margin-left: 4px; font-family: var(--font-body); font-size: 13px; font-weight: 600; color: var(--text-tertiary); }
+
+/* ============================================================
+   CONQUISTAS — o álbum de selos
+   ============================================================ */
+.aw-progress { margin-top: 14px; height: 6px; background: var(--bg-surface); box-shadow: inset 0 0 0 1px var(--border-subtle); }
+.aw-progress i { background: var(--lente); }
+.album-selos {
+  list-style: none;
+  margin: 0;
+  padding: 4px 2px;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 16px 12px;
+}
+/* conquistado: um selo postal de verdade, papel creme e borda picotada */
+.selo-postal {
+  --furo: 3.5px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px 12px;
+  background: #fbefdf;
+  color: #2b1716;
+  text-align: center;
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
+  mask:
+    linear-gradient(#000 0 0) content-box,
+    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
+  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+}
+.selo-postal:nth-child(3n + 1) { transform: rotate(-1.5deg); }
+.selo-postal:nth-child(3n + 2) { transform: rotate(1.2deg); }
+.selo-postal:nth-child(3n) { transform: rotate(-0.6deg); }
+.selo-postal img {
+  width: 58px;
+  height: 58px;
+  object-fit: contain;
+  border-radius: 2px;
+  background: radial-gradient(circle at 50% 40%, #fff7ea, #efd9b8);
+}
+.selo-postal span { font-size: 12px; font-weight: 700; line-height: 1.25; }
+/* por conquistar: o lugar do selo no álbum, tracejado, esperando */
+.selo-vaga {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 12px 8px 10px;
+  border: 1.5px dashed var(--border-strong);
+  border-radius: 6px;
+  text-align: center;
+}
+.selo-vaga img { width: 48px; height: 48px; object-fit: contain; opacity: 0.32; filter: grayscale(1); }
+.selo-vaga__nome { font-size: 12px; font-weight: 650; line-height: 1.25; color: var(--text-secondary); }
+.selo-vaga__progresso { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 2px; }
+.selo-vaga__barra { flex: 1; height: 4px; border-radius: var(--radius-full); background: rgba(255, 236, 220, 0.1); overflow: hidden; }
+.selo-vaga__barra i { display: block; height: 100%; border-radius: inherit; background: var(--lente); }
+.selo-vaga__conta { font-size: 11px; font-weight: 700; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
+
+/* ============================================================
+   CONTINUAR ASSISTINDO
+   ============================================================ */
+.ep-hero__badge { color: var(--lente); }
+.ep-toggle__hint--icone { display: flex; align-items: center; justify-content: center; gap: 6px; font-size: 12px; }
+.ep-toggle__hint--icone svg { fill: var(--bochecha); stroke: var(--bochecha); }
+.ep-history__check svg, .ep-marker__check svg { display: block; }
+.ep-row__marcador { display: block; width: 12px; height: 12px; border-radius: 50%; background: var(--lente); box-shadow: 0 0 0 4px rgba(255, 181, 74, 0.22); }
+.ep-row--done .ep-row__num { color: var(--lente); }
+.ep-toggle__hint + .field-label { margin-top: 28px; }
+
+/* ============================================================
+   GUARDAR NA LISTA — só este filme ou a saga inteira
+   ============================================================ */
+.saga-escolha { display: flex; flex-direction: column; gap: 8px; }
+.saga-escolha__op {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 56px;
+  padding: 10px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border-default);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  text-align: left;
+  transition: border-color 0.2s ease, background 0.2s ease;
+}
+.saga-escolha__op--on { border-color: rgba(255, 181, 74, 0.55); background: rgba(255, 181, 74, 0.08); }
+.saga-escolha__marca {
+  flex: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 2px var(--border-strong);
+  transition: box-shadow 0.2s ease;
+}
+.saga-escolha__op--on .saga-escolha__marca { box-shadow: inset 0 0 0 2px var(--lente), inset 0 0 0 6px var(--bg-surface), inset 0 0 0 10px var(--lente); }
+.saga-escolha__txt { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.saga-escolha__txt b { font-size: 15px; font-weight: 700; }
+.saga-escolha__txt small { font-size: 12px; color: var(--text-secondary); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.saga-escolha__op:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; }
+
+/* ============================================================
+   CHECK-IN — o canhoto da noite
+   ============================================================ */
+.checkin { display: flex; flex-direction: column; align-items: center; text-align: center; padding-top: 4px; }
+.checkin__titulo { margin-top: 10px; font-family: var(--font-display); font-size: 28px; font-weight: 700; line-height: 1.1; }
+.checkin__filme { margin-top: 4px; font-family: var(--font-display); font-style: italic; font-size: 17px; color: var(--lente); }
+.checkin__canhoto {
+  display: flex;
+  width: 100%;
+  margin: 18px 0 0;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #fbefdf, #f0d8b4);
+  color: #2b1716;
+  -webkit-mask:
+    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+.checkin__canhoto div { flex: 1 1 0; display: flex; flex-direction: column; gap: 2px; padding: 12px 8px; min-width: 0; }
+.checkin__canhoto .checkin__largo { flex-grow: 2.2; }
+.checkin__canhoto div + div { border-left: 2px dashed rgba(43, 23, 22, 0.22); }
+.checkin__canhoto dt { font-size: 11px; font-weight: 700; color: rgba(43, 23, 22, 0.62); }
+.checkin__canhoto dd { margin: 0; font-family: var(--font-display); font-size: 15px; font-weight: 700; line-height: 1.2; overflow-wrap: anywhere; }
+.checkin__dicas { list-style: none; margin: 18px 0 22px; padding: 0; display: flex; flex-direction: column; gap: 10px; align-self: stretch; }
+.checkin__dicas li { display: flex; align-items: center; gap: 10px; font-size: 14px; color: var(--text-secondary); text-align: left; }
+.checkin__dicas svg { flex: none; color: var(--lente); }
+
+/* ============================================================
+   RETROSPECTIVA — acabamento: frases em vez de caixa alta,
+   recordes numa lista só, ícones desenhados
+   ============================================================ */
+.retro-story__eyebrow {
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 18px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
+}
+.retro-story__close {
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  color: rgba(251, 239, 223, 0.72);
+}
+.retro-year-switch__btn { display: grid; place-items: center; }
+.retro-year-switch__label { letter-spacing: 0; text-transform: none; font-size: 14px; }
+.retro-story__hint svg { flex: none; }
+.retro-records {
+  position: relative;
+  width: 100%;
+  margin-top: 20px;
+  border-radius: 18px;
+  background: rgba(251, 239, 223, 0.05);
+  box-shadow: inset 0 0 0 1px rgba(251, 239, 223, 0.1);
+}
+.retro-records .retro-record { border: 0; border-radius: 0; background: none; padding: 14px 16px; }
+.retro-records .retro-record + .retro-record { border-top: 1.5px dashed rgba(251, 239, 223, 0.14); }
+.retro-record__t { font-family: var(--font-display); font-size: 18px; font-weight: 700; }
+.retro-record__s { font-size: 13px; margin-top: 3px; }
+/* o cartão final desce um pouco: o X não fica mais por cima do canto */
+.retro-share-card {
+  margin-top: 52px;
+  background: linear-gradient(170deg, #3a1622 0%, #170f12 100%);
+  border-color: rgba(242, 167, 160, 0.3);
+}
+.retro-share-card__stats > div + div { padding-left: 18px; border-left: 1.5px dashed rgba(251, 239, 223, 0.18); }
+.retro-share-card__stats > div > div:first-child { color: var(--lente); font-variant-numeric: tabular-nums; }
+.retro-share-card__stats > div > div:last-child { font-size: 11px; }
+
+/* Registrar: os ícones desenhados de onde assistiram e das fotos */
+.ns-where-chip svg { flex: none; color: var(--lente); }
+.cine-photo__icone { display: grid; place-items: center; color: var(--lente); }
+/* entre "Onde assistimos?" e as fotos, o respiro de uma seção nova */
+.ns-where { margin-bottom: 28px; }

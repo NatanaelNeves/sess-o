@@ -258,3 +258,18 @@ a.cfg-row { text-decoration: none; }
   }
   .ns-topo { margin: 0 -18px; padding: 14px 18px 12px; }
 }
+
+/* o verde-água das primeiras versões não é da cabine: vira a luz das lentes */
+:root {
+  --teal: var(--lente);
+  --teal-muted: rgba(255, 181, 74, 0.13);
+  --teal-deep: #3a2328;
+}
+.continue-hero__bar > span { background: var(--lente); }
+.wl-swipe__knob { background: linear-gradient(140deg, var(--lente), #c47f2e); color: #2b1716; }
+.ep-marker { border-color: rgba(255, 181, 74, 0.28); }
+.ep-marker__check { background: rgba(255, 181, 74, 0.18); }
+.ep-hero__still { background: linear-gradient(160deg, #3a2328, #241518); }
+
+/* nas janelas com o X flutuante, o título não passa por baixo dele */
+.modal-panel__body > .ns-head { padding-right: 44px; }

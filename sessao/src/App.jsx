@@ -676,6 +676,7 @@ const Ic = ({ n, s=20, style={} }) => {
     check:    "M20 6L9 17l-5-5",
     film:     "M2 2h20v20H2z M7 2v20 M17 2v20 M2 12h20 M2 7h5 M17 7h5 M17 17h5 M2 17h5",
     tv:       "M2 3h20v14H2z M8 21h8 M12 17v4",
+    ticket:   "M5 5h14a2 2 0 0 1 2 2v3a2 2 0 0 0 0 4v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-3a2 2 0 0 0 0-4V7a2 2 0 0 1 2-2z M15 5v2 M15 11v2 M15 17v2",
     star:     "M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z",
     arrow:    "M19 12H5 M12 19l-7-7 7-7",
     user:     "M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2 M12 3a4 4 0 1 0 0 8 4 4 0 0 0 0-8z",
@@ -706,12 +707,6 @@ const Stars = ({ val=0, onChange, size=20 }) => (
         <Ic n="star" s={Math.max(10, size-4)} />
       </span>
     ))}
-  </div>
-);
-
-const PosterFallback = ({ type, h=220 }) => (
-  <div className="poster-fallback" style={{ height:h }}>
-    <Ic n={type==="tv"?"tv":"film"} s={48}/>
   </div>
 );
 
@@ -2635,15 +2630,21 @@ const demoEntry = (i, over = {}) => ({
 });
 const DEMO_WATCHED = [
   // Duna (collection 726871) e O Senhor dos Anéis (119) — sagas parciais
-  demoEntry(1, { title: "Duna: Parte II", tmdbId: 693134, genres: ["Ficção científica"], emotions: ["favorita", "tensa"], collection: { id: 726871, name: "Duna — Coleção", poster: null } }),
-  demoEntry(2, { title: "La La Land", genres: ["Romance", "Musical"], emotions: ["romantica", "choramos"] }),
-  demoEntry(3, { title: "Interestelar", genres: ["Ficção científica"], emotions: ["choramos", "surpreendente"] }),
-  demoEntry(4, { title: "Oppenheimer", emotions: ["tensa", "surpreendente"] }),
-  demoEntry(5, { title: "Retrato de uma Jovem em Chamas", emotions: ["romantica", "choramos", "favorita"] }),
+  demoEntry(1, { title: "Duna: Parte II", tmdbId: 693134, poster: "/VMy4UGsI2u3f4fALGeCqCdsQBb.jpg", backdrop: "/eZ239CUp1d6OryZEBPnO2n87gMG.jpg", genres: ["Ficção científica"], emotions: ["favorita", "tensa"], collection: { id: 726871, name: "Duna — Coleção", poster: null } }),
+  demoEntry(2, { title: "La La Land", poster: "/AvMietG6xuobpSSdmVnKuTjv4bL.jpg", backdrop: "/nlPCdZlHtRNcF6C9hzUH4ebmV1w.jpg", genres: ["Romance", "Musical"], emotions: ["romantica", "choramos"] }),
+  demoEntry(3, { title: "Interestelar", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", backdrop: "/8sNiAPPYU14PUepFNeSNGUTiHW.jpg", genres: ["Ficção científica"], emotions: ["choramos", "surpreendente"] }),
+  demoEntry(4, { title: "Oppenheimer", poster: "/dUPQszWoRSE9FucJTbVp2bwEi9G.jpg", backdrop: "/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg", emotions: ["tensa", "surpreendente"] }),
+  demoEntry(5, { title: "Retrato de uma Jovem em Chamas", poster: "/c3OkDxs7PQuLB12qiwZUDg7ZMO6.jpg", backdrop: "/ivJ5UzT6IzucLVfbZwCCwiJJoBz.jpg", emotions: ["romantica", "choramos", "favorita"] }),
   // O Senhor dos Anéis (collection 119) — só 1 de 3 assistido = maratona em andamento
-  demoEntry(7, { title: "O Senhor dos Anéis: A Sociedade do Anel", tmdbId: 120, genres: ["Fantasia"], emotions: ["favorita"], collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: null } }),
+  demoEntry(7, { title: "O Senhor dos Anéis: A Sociedade do Anel", tmdbId: 120, poster: "/tlvsNCwWEIgwAM23aNzTmMIcPEZ.jpg", backdrop: "/oiwc338EoBgS4sEI2ixAny4KQKg.jpg", genres: ["Fantasia"], emotions: ["favorita"], collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: null } }),
+  // mais algumas noites, para o acervo ter meses com vários cartazes
+  demoEntry(8, { title: "Vidas Passadas", poster: "/toSI71gFF11VnLfz2uiNx6jjNUF.jpg", backdrop: "/7HR38hMBl23lf38MAN63y4pKsHz.jpg", date: "2026-06-03", createdAt: "2026-06-03T22:10:00.000Z", reviews: { Ana: { rating: 5, text: "A cena do bar. Só isso." }, Léo: { rating: 4.5, text: "" } } }),
+  demoEntry(9, { title: "Aftersun", poster: "/kXk5veq5oOh6SefMyXq6xtUBevw.jpg", backdrop: "/4jdduww9j5RyzO4ITRcuBFhqNN1.jpg", date: "2026-05-20", createdAt: "2026-05-20T23:00:00.000Z", reviews: { Ana: { rating: 4.5, text: "" }, Léo: { rating: 3.5, text: "Lento, mas o final pegou." } } }),
+  demoEntry(10, { title: "Tudo em Todo o Lugar ao Mesmo Tempo", where: "cinema", poster: "/2dSZQGwijlXvMSyuGe0FSgrXnv0.jpg", backdrop: "/fIwiFha3WPu5nHkBeMQ4GzEk0Hv.jpg", date: "2026-05-02", createdAt: "2026-05-02T21:30:00.000Z", reviews: { Ana: { rating: 4, text: "" }, Léo: { rating: 5, text: "Os dedos de salsicha 😂" } } }),
+  demoEntry(11, { title: "Antes do Amanhecer", poster: "/gUD2xpkiWaCUabnwMgopECylsKc.jpg", backdrop: "/qA2TyqPldTtoTVY3LKrNIG5g6bH.jpg", date: "2026-03-28", createdAt: "2026-03-28T21:00:00.000Z", reviews: { Ana: { rating: 5, text: "" }, Léo: { rating: 5, text: "" } } }),
+  demoEntry(12, { title: "Fleabag", type: "tv", status: "completed", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", backdrop: "/hXdQ4MWsEOX6qg6VydKrLb3YJ4g.jpg", date: "2026-04-22", createdAt: "2026-04-22T22:00:00.000Z", genres: ["Comédia", "Drama"], runtime: 25 }),
   demoEntry(6, {
-    title: "The Last of Us", type: "tv", status: "watching", tmdbId: 100088, numberOfSeasons: 2, seasonsWatched: [1],
+    title: "The Last of Us", type: "tv", status: "watching", tmdbId: 100088, poster: "/qWo5TP7mBijoZrfxBJkUMctkBt0.jpg", backdrop: "/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg", numberOfSeasons: 2, seasonsWatched: [1],
     seasons: [{ season: 1, episodeCount: 9, name: "Temporada 1" }, { season: 2, episodeCount: 7, name: "Temporada 2" }],
     lastEpisode: { season: 2, episode: 4, name: "Day One", date: new Date().toISOString().slice(0, 10) },
     episodeHistory: [
@@ -2654,12 +2655,16 @@ const DEMO_WATCHED = [
   }),
 ];
 const DEMO_WATCHLIST = [
-  { id: "w1", title: "Interestelar", type: "movie", year: "2014", poster: null, runtime: 169, tmdbRating: "8.4", genres: ["Ficção científica", "Drama"], overview: "Um grupo de exploradores atravessa um buraco de minhoca em busca de um novo lar para a humanidade.", priority: "alta", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-02-02T12:00:00.000Z", note: "os dois querem faz tempo" },
-  { id: "w2", title: "Mad Max: Estrada da Fúria", type: "movie", year: "2015", poster: null, runtime: 120, tmdbRating: "7.6", genres: ["Ação", "Ficção científica"], overview: "Numa terra devastada, Max une forças com Furiosa para fugir de um tirano.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-06-20T12:00:00.000Z", plan: { date: "2027-01-15", time: "20:30", venue: "Kinoplex · Sala 4", seats: "H7 · H8", imax: true } },
-  { id: "w3", title: "Fleabag", type: "tv", year: "2016", poster: null, tmdbRating: "8.7", genres: ["Comédia", "Drama"], overview: "Uma mulher irreverente navega a vida e o amor em Londres enquanto quebra a quarta parede.", priority: "baixa", suggestedBy: "Ana", wantedBy: ["Ana"], addedAt: "2026-07-01T12:00:00.000Z" },
+  { id: "w1", title: "Interestelar", type: "movie", year: "2014", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", tmdbId: 157336, runtime: 169, tmdbRating: "8.4", genres: ["Ficção científica", "Drama"], overview: "Um grupo de exploradores atravessa um buraco de minhoca em busca de um novo lar para a humanidade.", priority: "alta", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-02-02T12:00:00.000Z", note: "os dois querem faz tempo" },
+  { id: "w2", title: "Mad Max: Estrada da Fúria", type: "movie", year: "2015", poster: "/tH64gzAHDFg7EFcgfkkZyHdGM5P.jpg", tmdbId: 76341, runtime: 120, tmdbRating: "7.6", genres: ["Ação", "Ficção científica"], overview: "Numa terra devastada, Max une forças com Furiosa para fugir de um tirano.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-06-20T12:00:00.000Z", plan: { date: "2027-01-15", time: "20:30", venue: "Kinoplex · Sala 4", seats: "H7 · H8", imax: true } },
+  { id: "w3", title: "Fleabag", type: "tv", year: "2016", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", tmdbId: 67070, tmdbRating: "8.7", genres: ["Comédia", "Drama"], overview: "Uma mulher irreverente navega a vida e o amor em Londres enquanto quebra a quarta parede.", priority: "baixa", suggestedBy: "Ana", wantedBy: ["Ana"], addedAt: "2026-07-01T12:00:00.000Z" },
+  // mais três, para a lista mostrar os estados da jornada (os dois querem, só um quer, sessão hoje)
+  { id: "w4", tmdbId: 915935, title: "Anatomia de uma Queda", type: "movie", year: "2023", poster: "/woXYl0DJTx6TsfYWPkSfNHTsoOx.jpg", runtime: 151, tmdbRating: "7.5", genres: ["Thriller", "Mistério"], overview: "Uma escritora é acusada da morte do marido, e o julgamento vira uma autópsia do casamento.", priority: "normal", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-09-12T12:00:00.000Z" },
+  { id: "w5", tmdbId: 792307, title: "Pobres Criaturas", type: "movie", year: "2023", poster: "/iOdcXYSVzBgmBJzNIlIMOZ6fz0F.jpg", runtime: 141, tmdbRating: "7.6", genres: ["Ficção científica", "Romance"], overview: "Trazida de volta à vida por um cientista, Bella foge para descobrir o mundo.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-11-20T12:00:00.000Z" },
+  { id: "w6", tmdbId: 976893, title: "Dias Perfeitos", type: "movie", year: "2023", poster: "/p4oCDJgtYPg8lWqmeNIsqPwzZ7X.jpg", runtime: 124, tmdbRating: "7.8", genres: ["Drama"], priority: "normal", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-10-02T12:00:00.000Z", plan: { date: new Date().toISOString().slice(0, 10), time: "21:10", venue: "Cine Belas Artes · Sala 2", seats: "F4 · F5" } },
   // saga LOTR — 1 já assistido (no DEMO_WATCHED) + 2 na lista = card agrupado 1/3
-  { id: "s1", tmdbId: 121, title: "O Senhor dos Anéis: As Duas Torres", type: "movie", year: "2002", poster: null, collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: null, total: 3 }, sagaOrder: 1, priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-07-10T12:00:00.000Z" },
-  { id: "s2", tmdbId: 122, title: "O Senhor dos Anéis: O Retorno do Rei", type: "movie", year: "2003", poster: null, collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: null, total: 3 }, sagaOrder: 2, priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-07-10T12:00:01.000Z" },
+  { id: "s1", tmdbId: 121, title: "O Senhor dos Anéis: As Duas Torres", type: "movie", year: "2002", poster: "/mCs8vxvScCqVM3YFMQIdbrdFEhu.jpg", collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: "/9x5456lykdCQTbwN6cVoU3gQsZp.jpg", total: 3 }, sagaOrder: 1, priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-07-10T12:00:00.000Z" },
+  { id: "s2", tmdbId: 122, title: "O Senhor dos Anéis: O Retorno do Rei", type: "movie", year: "2003", poster: "/rU4oIKv5I4C59DpcXKmT7kNwGI0.jpg", collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: "/9x5456lykdCQTbwN6cVoU3gQsZp.jpg", total: 3 }, sagaOrder: 2, priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-07-10T12:00:01.000Z" },
 ];
 const noop = () => {};
 
@@ -2689,7 +2694,7 @@ const V3Demo = () => {
         onMarkWatched={noop} onEscolher={noop} onAlsoWant={noop} onPlan={noop} onOpenTicket={noop} onCheckin={noop} prefs={demoPrefs}/>,
       perfil: <ProfilePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} users={DEMO_USERS}
         prefs={demoPrefs} onOpenSettings={noop}/>,
-      episodio: <EpisodeSheet entry={DEMO_WATCHED[5]} coupleId={null} onClose={noop} addToast={noop}/>,
+      episodio: <EpisodeSheet entry={DEMO_WATCHED.find(w => w.id === "d6")} coupleId={null} onClose={noop} addToast={noop}/>,
       registrar: <WatchedForm users={DEMO_USERS} currentUser="Ana" coupleId={null} addToast={noop}
         initial={{ movie: { ...DEMO_WATCHED[0], tmdbRating: "8.3" }, reviews: { Léo: { rating: 4, text: "" } } }} onSave={noop} onClose={noop}/>,
       addwl: <AddWatchlistModal users={DEMO_USERS} currentUser="Ana" onSave={noop} onSaveSaga={async()=>{}} onClose={noop}/>,
@@ -3459,68 +3464,20 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
 };
 
 // timeline view
-const TimelineView = ({ items, onSelect, onDelete }) => {
-  const avgRating = w => {
-    const rs = Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean);
-    return rs.length ? (rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1) : null;
-  };
-
-  const fmtMonth = key => {
-    if (!key) return "Sem data";
-    const [y, m] = key.split("-");
-    const names = ["Jan","Fev","Mar","Abr","Mai","Jun","Jul","Ago","Set","Out","Nov","Dez"];
-    return `${names[parseInt(m)-1]} ${y}`;
-  };
-
-  const grouped = {};
-  for (const e of items) {
-    const key = (e.date || (e.createdAt||"").slice(0,10)).slice(0,7);
-    if (!grouped[key]) grouped[key] = [];
-    grouped[key].push(e);
-  }
-  const months = Object.keys(grouped).sort((a,b)=>b.localeCompare(a));
-
-  return (
-    <div className="timeline">
-      {months.map(month => (
-        <div key={month} className="timeline-month">
-          <div className="timeline-month__header">{fmtMonth(month)}</div>
-          <div className="timeline-track">
-            {grouped[month].map(e => {
-              const avg = avgRating(e);
-              return (
-                <div key={e.id} className="tl-entry" onClick={()=>onSelect(e)}>
-                  <div className="tl-entry__poster">
-                    {e.poster
-                      ? <img src={`${TMDB_IMG}${e.poster}`} alt=""/>
-                      : <PosterFallback type={e.type} h={54}/>}
-                  </div>
-                  <div className="tl-entry__body">
-                    <div className="tl-entry__title">{e.title}</div>
-                    <div className="tl-entry__meta">
-                      <Ic n={e.where==="cinema"?"film":"tv"} s={10}/>
-                      {e.where==="cinema"?"Cinema":"Streaming"}
-                      {e.date && " • "+new Date(e.date+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short"})}
-                      {avg && <span className="tl-entry__avg">★ {avg}</span>}
-                    </div>
-                    {(e.genres||[]).length>0 && (
-                      <div className="tl-entry__tags">
-                        {(e.genres||[]).slice(0,2).map(g=><span key={g} className="tl-entry__tag">{g}</span>)}
-                      </div>
-                    )}
-                  </div>
-                  <button className="tl-entry__del" onClick={ev=>{ev.stopPropagation();onDelete(e);}}>
-                    <Ic n="trash" s={12}/>
-                  </button>
-                </div>
-              );
-            })}
-          </div>
-        </div>
-      ))}
-    </div>
-  );
+// o dia em que a sessão aconteceu (registros antigos só têm createdAt)
+const diaDaSessao = e => e.date || (e.createdAt || "").slice(0, 10);
+// a nota de cada um, na ordem do casal, só de quem já deu nota
+const notasDoCasal = (e, users) => users.map(u => ({ name: u, r: e.reviews?.[u]?.rating })).filter(x => x.r);
+// busca sem acento e sem caixa: "aneis" acha "Anéis"
+const semAcento = t => (t || "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+// algum desses textos contém o termo? (sem acento e sem caixa)
+const buscaCombina = (textos, termo) => {
+  const q = semAcento(termo.trim());
+  return !q || textos.some(t => semAcento(t).includes(q));
 };
+// a busca do acervo olha o título, os gêneros e o que o casal escreveu
+const acervoCombina = (e, termo) =>
+  buscaCombina([e.title, e.originalTitle, ...(e.genres || []), ...Object.values(e.reviews || {}).map(r => r?.text)], termo);
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -3532,45 +3489,50 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
   const [chip, setChip] = useState("all"); // all | movie | tv | top | cinema | <ano>
   const [view, setView] = useState("grid");
 
-  const years = [...new Set(watched.map(w => (w.date || (w.createdAt || "").slice(0, 10)).slice(0, 4)).filter(Boolean))]
-    .sort((a, b) => b.localeCompare(a)).slice(0, 2);
+  // todos os anos com sessão: os filtros rolam de lado, então cabem todos
+  const years = [...new Set(watched.map(w => diaDaSessao(w).slice(0, 4)).filter(Boolean))]
+    .sort((a, b) => b.localeCompare(a));
 
   let items = [...watched];
-  if (search) items = items.filter(w => w.title.toLowerCase().includes(search.toLowerCase()));
+  if (search.trim()) items = items.filter(w => acervoCombina(w, search));
   if (chip === "movie") items = items.filter(w => w.type === "movie");
   else if (chip === "tv") items = items.filter(w => w.type === "tv");
   else if (chip === "top") items = items.filter(w => mediaEntry(w) >= 4.5);
   else if (chip === "cinema") items = items.filter(w => w.where === "cinema");
-  else if (/^\d{4}$/.test(chip)) items = items.filter(w => (w.date || (w.createdAt || "").slice(0, 10)).startsWith(chip));
+  else if (/^\d{4}$/.test(chip)) items = items.filter(w => diaDaSessao(w).startsWith(chip));
   items.sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
 
   // horas no sofá — aparece no header como no canvas v3
   const sofaHours = Math.round(watched.reduce((s, w) => s + (w.runtime || 0), 0) / 60);
 
-  // destaque: a memória mais recente vira um card paisagem (só na visão sem filtros)
+  // destaque: a memória mais recente vira um fotograma (só nos cartazes, sem filtros).
+  // Ela continua no rolo do mês dela: o acervo mostra tudo e a contagem do mês não mente.
   const featured = chip === "all" && !search && view === "grid" && items.length > 0 ? items[0] : null;
-  const gridItems = featured ? items.slice(1) : items;
   const featuredQuote = featured ? (() => {
-    for (const u of users) { const t = featured.reviews?.[u]?.text?.trim(); if (t) return t; }
+    for (const u of users) { const t = featured.reviews?.[u]?.text?.trim(); if (t) return { text: t, who: u }; }
     return null;
   })() : null;
-  const featuredRatings = featured
-    ? users.map(u => ({ name: u, r: featured.reviews?.[u]?.rating })).filter(x => x.r)
-    : [];
 
-  // os cartazes agrupados por mês — cada mês vira um rolo de filme
+  // as sessões agrupadas por mês — cada mês é um rolo, nas duas vistas
+  const anoAtual = String(new Date().getFullYear());
   const reels = [];
-  for (const e of gridItems) {
-    const key = (e.date || (e.createdAt || "").slice(0, 10)).slice(0, 7) || "sem-data";
+  for (const e of items) {
+    const key = diaDaSessao(e).slice(0, 7) || "sem-data";
     let r = reels[reels.length - 1];
     if (!r || r.key !== key) {
       const [y, m] = key.split("-");
       const dated = /^\d{4}-\d{2}$/.test(key);
-      r = { key, month: dated ? MESES[parseInt(m, 10) - 1] : "Sem data", year: dated ? y : "", items: [] };
+      // o ano só aparece quando não é o ano corrente
+      r = { key, month: dated ? MESES[parseInt(m, 10) - 1] : "Sem data", year: dated && y !== anoAtual ? y : "", items: [] };
       reels.push(r);
     }
     r.items.push(e);
   }
+
+  const filtros = [
+    ["all", "Tudo"], ["movie", "Filmes"], ["tv", "Séries"], ["cinema", "No cinema"], ["top", "Nota 9+"],
+    ...years.map(y => [y, y]),
+  ];
 
   return (
     <div>
@@ -3606,31 +3568,35 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
         </p>
       </header>
 
-      {/* busca pílula */}
-      <div className="search-pill">
-        <span className="search-pill__icon"><Ic n="search" s={16}/></span>
-        <input value={search} onChange={e => setSearch(e.target.value)} placeholder="buscar nas memórias..."/>
-        {search && (
-          <button className="search-pill__clear" onClick={() => setSearch("")} aria-label="Limpar">
-            <Ic n="x" s={14}/>
+      {/* busca + a escolha da vista (cartazes ou lista), lado a lado */}
+      <div className="acervo-busca">
+        <div className="search-pill">
+          <span className="search-pill__icon"><Ic n="search" s={16}/></span>
+          <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar nas memórias" aria-label="Buscar no acervo por título, gênero ou crítica"/>
+          {search && (
+            <button className="search-pill__clear" onClick={() => setSearch("")} aria-label="Limpar busca">
+              <Ic n="x" s={14}/>
+            </button>
+          )}
+        </div>
+        <div className="acervo-vista" role="group" aria-label="Como ver o acervo">
+          <button className="acervo-vista__op" aria-pressed={view === "grid"} aria-label="Cartazes" onClick={() => setView("grid")}>
+            <Ic n="grid4" s={17}/>
           </button>
-        )}
+          <button className="acervo-vista__op" aria-pressed={view === "timeline"} aria-label="Lista por data" onClick={() => setView("timeline")}>
+            <Ic n="list" s={17}/>
+          </button>
+        </div>
       </div>
 
-      {/* chips de filtro */}
-      <div className="chip-row" style={{ marginTop: 12 }}>
-        {[["all", "Tudo"], ["movie", "Filmes"], ["tv", "Séries"], ["top", "★ 9+"]].map(([v, l]) => (
-          <button key={v} className={`chip ${chip === v ? "chip--active" : ""}`} onClick={() => setChip(v)}>{l}</button>
+      {/* filtros numa linha só, que rola de lado */}
+      <div className="filtros-linha" role="group" aria-label="Filtrar o acervo">
+        {filtros.map(([v, l]) => (
+          <button key={v} className={`chip ${chip === v ? "chip--active" : ""}`} aria-pressed={chip === v}
+            onClick={ev => { setChip(chip === v ? "all" : v); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
+            {v === "top" && <Ic n="star" s={12}/>}{l}
+          </button>
         ))}
-        {years.map(y => (
-          <button key={y} className={`chip ${chip === y ? "chip--active" : ""}`} onClick={() => setChip(chip === y ? "all" : y)}>{y}</button>
-        ))}
-        <button className={`chip ${chip === "cinema" ? "chip--active" : ""}`} onClick={() => setChip(chip === "cinema" ? "all" : "cinema")}>no cinema</button>
-        <button className={`chip ${view === "timeline" ? "chip--active" : ""}`} style={{ marginLeft: "auto" }}
-          onClick={() => setView(v => v === "grid" ? "timeline" : "grid")}
-          aria-label={view === "grid" ? "Ver como linha do tempo" : "Ver como cartazes"} aria-pressed={view === "timeline"}>
-          <Ic n={view === "grid" ? "list" : "grid4"} s={13}/>
-        </button>
       </div>
 
       {items.length === 0 ? (
@@ -3659,66 +3625,118 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
             onCta={() => { setChip("all"); setSearch(""); }}
           />
         )
-      ) : view === "timeline" ? (
-        <TimelineView items={items} onSelect={setSel} onDelete={onDelete}/>
       ) : (
         <>
-          {/* destaque: memória mais recente em formato paisagem (canvas v3) */}
+          {/* destaque: a sessão mais recente, num fotograma */}
           {featured && (() => {
             const avg = mediaEntry(featured);
-            const d = featured.date || (featured.createdAt || "").slice(0, 10);
+            const notas = notasDoCasal(featured, users);
             return (
               <button className="acervo-featured fotograma" onClick={() => setSel(featured)}>
                 {featured.backdrop && <img src={`${TMDB_BG}${featured.backdrop}`} alt="" className="acervo-featured__bg"/>}
-                <div className="acervo-featured__fade"/>
+                <span className="acervo-featured__fade"/>
                 {avg > 0 && <span className="acervo-featured__nota">★ {nota10(avg)}</span>}
-                <div className="acervo-featured__eyebrow">A sessão mais recente{featured.where === "cinema" ? ", no cinema" : ""}</div>
-                <div className="acervo-featured__title">{featured.title}</div>
+                <span className="acervo-featured__title">{featured.title}</span>
                 {featuredQuote && (
-                  <div className="acervo-featured__quote">
-                    "{featuredQuote.length > 44 ? `${featuredQuote.slice(0, 44).trimEnd()}...` : featuredQuote}"
-                  </div>
+                  <span className="acervo-featured__quote">
+                    <q>{featuredQuote.text}</q>
+                    {users.length > 1 && <span className="acervo-featured__autor">{featuredQuote.who}</span>}
+                  </span>
                 )}
-                <div className="acervo-featured__meta">
-                  {[fmtShortDate(d), featuredRatings.map(x => `${x.name} ${nota10(x.r)}`).join(" · ") || null].filter(Boolean).join(" · ")}
-                </div>
+                <span className="acervo-featured__rodape">
+                  <span className="acervo-featured__quando">
+                    Última sessão, {fmtShortDate(diaDaSessao(featured))}{featured.where === "cinema" ? ", no cinema" : ""}
+                  </span>
+                  {notas.length > 0 && (
+                    <span className="acervo-featured__notas">
+                      {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> {nota10(x.r)}</span>)}
+                    </span>
+                  )}
+                </span>
               </button>
             );
           })()}
 
-          {/* cada mês abre com uma lata de rolo de filme, no meio dos cartazes */}
-          <div className="acervo-grid">
+          {/* cada mês é um rolo: o cabeçalho fica preso no topo enquanto se passa por ele */}
           {reels.map(r => (
-            <Fragment key={r.key}>
-              <h2 className="rolo-tile">
-                <span className="rolo-tile__lata" aria-hidden="true"/>
-                <span className="rolo-tile__mes">{r.month}</span>
-                <span className="rolo-tile__info">{[r.year, `${r.items.length} ${r.items.length === 1 ? "sessão" : "sessões"}`].filter(Boolean).join(", ")}</span>
+            <section key={r.key} className="faixa" aria-labelledby={`rolo-${r.key}`}>
+              <h2 className="faixa__head" id={`rolo-${r.key}`}>
+                <span className="rolo__lata" aria-hidden="true"/>
+                <span className="faixa__titulo">{r.month}{r.year && <span className="faixa__ano"> {r.year}</span>}</span>
+                <span className="faixa__conta">{r.items.length} {r.items.length === 1 ? "sessão" : "sessões"}</span>
               </h2>
-                {r.items.map(e => {
-                  const avg = mediaEntry(e);
-                  return (
-                    <button key={e.id} className="acervo-item" onClick={() => setSel(e)}>
-                      <div className="acervo-item__poster">
-                        {e.poster
-                          ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
-                          : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
-                        {avg > 0 && <span className="acervo-item__nota">★ {nota10(avg)}</span>}
-                        {e.type === "tv" && e.status === "watching"
-                          ? <span className="acervo-item__selo">assistindo</span>
-                          : e.where === "cinema" && <span className="acervo-item__selo acervo-item__selo--cine">cinema</span>}
-                      </div>
-                      <span className="acervo-item__title">{e.title}</span>
-                    </button>
-                  );
-                })}
-            </Fragment>
+              {view === "grid" ? (
+                <div className="acervo-grid">
+                  {r.items.map(e => {
+                    const avg = mediaEntry(e);
+                    return (
+                      <button key={e.id} className="acervo-item" onClick={() => setSel(e)}>
+                        <span className="acervo-item__poster">
+                          {e.poster
+                            ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
+                            : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
+                          {avg > 0 && <span className="acervo-item__nota">★ {nota10(avg)}</span>}
+                          {e.type === "tv" && e.status === "watching" && <span className="acervo-item__selo">assistindo</span>}
+                          {e.where === "cinema" && (
+                            <span className="acervo-item__cine" title="Visto no cinema">
+                              <Ic n="ticket" s={14}/><span className="sr-only">, visto no cinema</span>
+                            </span>
+                          )}
+                        </span>
+                        <span className="acervo-item__title">{e.title}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              ) : (
+                <ol className="programa">
+                  {r.items.map(e => {
+                    const avg = mediaEntry(e);
+                    const dia = diaDaSessao(e);
+                    const notas = notasDoCasal(e, users);
+                    const semana = dia ? new Date(dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") : "";
+                    const sobre = e.type === "tv"
+                      ? (e.status === "watching" ? "série, assistindo" : "série")
+                      : (e.genres || []).slice(0, 2).join(", ").toLowerCase();
+                    return (
+                      <li key={e.id}>
+                        <button className="programa__item" onClick={() => setSel(e)}>
+                          <span className="programa__dia">
+                            <span className="programa__num">{dia ? parseInt(dia.slice(8, 10), 10) : "–"}</span>
+                            <span className="programa__semana">{semana}</span>
+                          </span>
+                          <span className="programa__poster">
+                            {e.poster
+                              ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
+                              : <Ic n={e.type === "tv" ? "tv" : "film"} s={16}/>}
+                          </span>
+                          <span className="programa__corpo">
+                            <span className="programa__titulo">{e.title}</span>
+                            <span className="programa__meta">
+                              {e.where === "cinema" && <Ic n="ticket" s={13}/>}
+                              {[e.where === "cinema" ? "No cinema" : "Em casa", sobre].filter(Boolean).join(" · ")}
+                            </span>
+                            {notas.length > 1 && (
+                              <span className="programa__notas">
+                                {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> {nota10(x.r)}</span>)}
+                              </span>
+                            )}
+                          </span>
+                          {avg > 0 && <span className="programa__nota">★ {nota10(avg)}</span>}
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ol>
+              )}
+            </section>
           ))}
-          </div>
-          <div className="acervo-curador">
-            <LumiCompanion mood="curious" size={64} className="lumi-co--inline" talk={prefs?.lumiComments !== false}
-              line="Toque num pôster para rever a crítica de vocês."/>
-          </div>
+          {view === "grid" && (
+            <div className="acervo-curador">
+              <LumiCompanion mood="curious" size={64} className="lumi-co--inline" talk={prefs?.lumiComments !== false}
+                line="Toque num pôster para rever a crítica de vocês."/>
+            </div>
+          )}
         </>
       )}
     </div>
@@ -3938,7 +3956,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
   }, [open]); // eslint-disable-line react-hooks/exhaustive-deps
 
   return (
-    <div className={`wl-card ${both && !planned ? "wl-card--perfect" : ""} ${planned ? `wl-card--planned wl-card--${state}` : ""} ${open ? "wl-card--open" : ""}`}>
+    <div className={`wl-card ${planned ? `wl-card--planned wl-card--${state}` : ""} ${open ? "wl-card--open" : ""}`}>
       <button className="wl-card__main" onClick={() => setOpen(o => !o)}>
         <div className="wl-card__poster-wrap">
           {e.poster
@@ -3947,24 +3965,22 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
         </div>
 
         <div className="wl-card__body">
-          {/* selo do estado na jornada */}
-          {planned && <div className={`wl-state wl-state--${state}`}>{stateMeta.label}</div>}
+          {/* selo do estado: só quando diz algo que a seção e o canhoto não dizem */}
+          {(state === "hoje" || state === "passou") && <div className={`wl-state wl-state--${state}`}>{stateMeta.label}</div>}
 
           <div className="wl-card__title">{e.title}</div>
 
           {planned ? (
             <div className="wl-plan-meta">
               {plan.venue && <div className="wl-plan-meta__line">{plan.venue}</div>}
-              <div className={`wl-plan-meta__count ${state === "passou" ? "wl-plan-meta__count--late" : ""}`}>{countdownCopy(plan.date).replace(/\s*(❤️|🍿)$/u, "")}</div>
+              {state !== "hoje" && <div className={`wl-plan-meta__count ${state === "passou" ? "wl-plan-meta__count--late" : ""}`}>{countdownCopy(plan.date).replace(/\s*(❤️|🍿)$/u, "")}</div>}
             </div>
           ) : (
             <>
-              <div className="wl-card__badges">
-                {e.priority === "alta" && <span className="wl-badge wl-badge--prioridade">prioridade</span>}
-                {rating != null && <span className="wl-badge wl-badge--imdb">★ {rating.toFixed(1).replace(".", ",")}</span>}
-                {e.runtime ? <span className="wl-badge">{fmtDur(e.runtime)}</span> : e.type === "tv" && <span className="wl-badge">série</span>}
-                {genre && <span className="wl-badge">{genre}</span>}
-                {e.year && <span className="wl-badge wl-badge--muted">{e.year}</span>}
+              <div className="wl-card__meta">
+                {e.priority === "alta" && <span className="wl-card__prio">Prioridade</span>}
+                {rating != null && <span className="wl-card__tmdb" title="Nota no TMDB">★ {rating.toFixed(1).replace(".", ",")}</span>}
+                <span>{[e.runtime ? fmtDur(e.runtime) : e.type === "tv" ? "série" : null, genre, e.year].filter(Boolean).join(" · ")}</span>
               </div>
 
               {/* quem quer ver: as poltronas do casal acendem */}
@@ -3976,7 +3992,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
                   </span>
                 ))}
                 <span className="wl-poltronas__txt">
-                  {both ? "os dois querem ver" : `${wanted.map(u => u.split(" ")[0]).join(" e ")} quer ver, ${waitingCopy(days)}`}
+                  {both ? waitingCopy(days) : `${wanted.map(u => u.split(" ")[0]).join(" e ")} quer ver, ${waitingCopy(days)}`}
                 </span>
               </div>
             </>
@@ -4118,10 +4134,8 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
           {col.poster
             ? <img src={`${TMDB_IMG}${col.poster}`} alt="" className="wl-card__poster"/>
             : <div className="wl-card__poster wl-card__poster--fallback"><Ic n="film" s={22}/></div>}
-          <span className="wl-card__saga-badge">🍿</span>
         </div>
         <div className="wl-card__body">
-          <div className="wl-card__who">Saga · franquia</div>
           <div className="wl-card__title">{name}</div>
           <div className="wl-compat" style={{ gridTemplateColumns: "1fr auto" }}>
             <div className="saga-bar" style={{ marginTop: 0 }}><span style={{ width: `${pct}%` }}/></div>
@@ -4173,50 +4187,100 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
 };
 
 const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, onMarkWatched, onEscolher, onAlsoWant, onPlan, onOpenTicket, onCheckin, prefs }) => {
-  const [who, setWho] = useState("all"); // all | both | <nome>
-  const [refine, setRefine] = useState("all"); // all | high | imdb | recent | <genre>
+  // um filtro só: quem quer, tipo, prioridade, nota do TMDB ou gênero
+  const [filtro, setFiltro] = useState("all");
+  const [search, setSearch] = useState("");
+  const casal = users.length === 2;
 
-  const bothWant = e => users.length === 2 && users.every(u => wantedByOf(e).includes(u));
+  const bothWant = e => casal && users.every(u => wantedByOf(e).includes(u));
 
-  // gêneros presentes na watchlist (para filtros inteligentes)
+  // gêneros presentes na lista (para filtros inteligentes)
   const genrePool = [...new Set(watchlist.flatMap(w => (w.genres || []).slice(0, 1)))].slice(0, 3);
 
-  let items = [...watchlist];
-  if (who === "both") items = items.filter(bothWant);
-  else if (who !== "all") items = items.filter(w => wantedByOf(w).includes(who));
-  if (refine === "high") items = items.filter(w => w.priority === "alta");
-  else if (refine === "imdb") items = items.filter(w => parseFloat(w.tmdbRating) >= 8);
-  else if (refine === "recent") items.sort((a, b) => new Date(b.addedAt || 0) - new Date(a.addedAt || 0));
-  else if (genrePool.includes(refine)) items = items.filter(w => (w.genres || []).includes(refine));
+  let items = watchlist;
+  if (search.trim()) items = items.filter(w => buscaCombina([w.title, w.originalTitle, w.overview, w.note, ...(w.genres || [])], search));
+  if (filtro === "both") items = items.filter(bothWant);
+  else if (users.includes(filtro)) items = items.filter(w => wantedByOf(w).includes(filtro));
+  else if (filtro === "movie") items = items.filter(w => w.type === "movie");
+  else if (filtro === "tv") items = items.filter(w => w.type === "tv");
+  else if (filtro === "high") items = items.filter(w => w.priority === "alta");
+  else if (filtro === "top") items = items.filter(w => parseFloat(w.tmdbRating) >= 8);
+  else if (genrePool.includes(filtro)) items = items.filter(w => (w.genres || []).includes(filtro));
 
-  if (refine !== "recent") {
-    const priOrder = { alta: 0, normal: 1, baixa: 2 };
-    // os "dois querem" primeiro, depois prioridade, depois mais antigos no topo (já passou da hora)
-    items.sort((a, b) =>
-      (bothWant(b) - bothWant(a)) ||
-      ((priOrder[a.priority] ?? 1) - (priOrder[b.priority] ?? 1)) ||
-      (new Date(a.addedAt || 0) - new Date(b.addedAt || 0))
-    );
+  // a lista se arruma pela jornada: o que tem data vem primeiro, depois o desejo do casal
+  const priOrder = { alta: 0, normal: 1, baixa: 2 };
+  const porDesejo = (a, b) =>
+    ((priOrder[a.priority] ?? 1) - (priOrder[b.priority] ?? 1)) ||
+    (new Date(a.addedAt || 0) - new Date(b.addedAt || 0)); // os mais antigos no topo
+  const ordemEstado = { hoje: 0, passou: 1, marcada: 2 };
+  const marcadas = items.filter(w => wlState(w) !== "quero")
+    .sort((a, b) => (ordemEstado[wlState(a)] - ordemEstado[wlState(b)]) || a.plan.date.localeCompare(b.plan.date));
+  const livres = items.filter(w => wlState(w) === "quero");
+  const soltos = livres.filter(w => !w.collection?.id);
+  const osDois = soltos.filter(bothWant).sort(porDesejo);
+  const umQuer = soltos.filter(w => !bothWant(w)).sort(porDesejo);
+  // os filmes de uma mesma saga viram um cartão só
+  const sagas = [];
+  for (const w of [...livres].sort(porDesejo)) {
+    if (!w.collection?.id) continue;
+    const s = sagas.find(x => x.collection.id === w.collection.id);
+    if (s) s.group.push(w); else sagas.push({ collection: w.collection, group: [w] });
   }
 
   const bothCount = watchlist.filter(bothWant).length;
-
-  const filters = [
+  const filtros = [
     { key: "all", label: "Todos", count: watchlist.length },
-    { key: "both", label: "Os dois", count: bothCount },
-    ...users.map(u => ({ key: u, avatar: u, label: u.split(" ")[0], count: watchlist.filter(w => wantedByOf(w).includes(u)).length })),
+    ...(casal ? [{ key: "both", label: "Os dois", count: bothCount }] : []),
+    ...(casal ? users.map(u => ({ key: u, avatar: u, label: u.split(" ")[0], count: watchlist.filter(w => wantedByOf(w).includes(u)).length })) : []),
+    { key: "movie", label: "Filmes" },
+    { key: "tv", label: "Séries" },
+    { key: "high", label: "Prioridade" },
+    { key: "top", label: "TMDB 8+", star: true },
+    ...genrePool.map(g => ({ key: g, label: g })),
   ];
+
+  const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
+  const card = e => (
+    <WatchlistCard key={e.id} e={e} users={users} currentUser={currentUser}
+      both={bothWant(e)}
+      onAlsoWant={onAlsoWant} onMarkWatched={onMarkWatched} onDelete={onDelete}
+      onPlan={onPlan} onOpenTicket={onOpenTicket} onCheckin={onCheckin}/>
+  );
+  const secoes = [
+    marcadas.length > 0 && {
+      key: "marcadas", titulo: "Sessões marcadas", conta: plural(marcadas.length, "sessão", "sessões"),
+      icone: <span className="faixa__icone" aria-hidden="true"><Ic n="ticket" s={15}/></span>,
+      cards: marcadas.map(card),
+    },
+    osDois.length > 0 && {
+      key: "osdois", titulo: "Os dois querem", conta: plural(osDois.length, "título", "títulos"),
+      icone: <span className="faixa__icone faixa__icone--poltronas" aria-hidden="true"><i className="on"/><i className="on"/></span>,
+      cards: osDois.map(card),
+    },
+    umQuer.length > 0 && {
+      key: "umquer", titulo: casal ? "Um de vocês quer" : "Na fila", conta: plural(umQuer.length, "título", "títulos"),
+      icone: <span className="faixa__icone faixa__icone--poltronas" aria-hidden="true"><i className="on"/><i/></span>,
+      cards: umQuer.map(card),
+    },
+    sagas.length > 0 && {
+      key: "sagas", titulo: "Maratonas", conta: plural(sagas.length, "saga", "sagas"),
+      icone: <span className="rolo__lata" aria-hidden="true"/>,
+      cards: sagas.map(s => (
+        <SagaWatchlistCard key={`saga-${s.collection.id}`} collection={s.collection} group={s.group}
+          watched={watched} onMarkWatched={onMarkWatched} onDelete={onDelete}/>
+      )),
+    },
+  ].filter(Boolean);
 
   return (
     <div>
       {/* próximas atrações do casal */}
       <header className="tela-head">
-        <p className="tela-head__kicker">Lista a dois</p>
         <h1 className="tela-head__title">Próximas atrações</h1>
         <p className="tela-head__sub">
           {watchlist.length === 0
             ? "Nada em cartaz por enquanto."
-            : `${watchlist.length} ${watchlist.length === 1 ? "título esperando" : "títulos esperando"} por vocês${bothCount ? `, ${bothCount} que os dois querem` : ""}.`}
+            : `${plural(watchlist.length, "título", "títulos")} na lista a dois${bothCount ? `, ${bothCount} que os dois querem` : ""}.`}
         </p>
       </header>
 
@@ -4231,59 +4295,44 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
         />
       ) : (
         <>
-          {/* filtros quem quer — chips estilo Apple Music */}
-          <div className="wl-chiprow">
-            {filters.map(f => (
-              <button key={f.key} className={`wl-chip ${who === f.key ? "wl-chip--active" : ""}`} onClick={() => setWho(f.key)}>
+          <div className="search-pill lista-busca">
+            <span className="search-pill__icon"><Ic n="search" s={16}/></span>
+            <input value={search} onChange={e => setSearch(e.target.value)} placeholder="Buscar na lista" aria-label="Buscar na lista por título, gênero ou sinopse"/>
+            {search && (
+              <button className="search-pill__clear" onClick={() => setSearch("")} aria-label="Limpar busca">
+                <Ic n="x" s={14}/>
+              </button>
+            )}
+          </div>
+
+          {/* filtros numa linha só, que rola de lado */}
+          <div className="filtros-linha" role="group" aria-label="Filtrar a lista">
+            {filtros.map(f => (
+              <button key={f.key} className={`chip ${filtro === f.key ? "chip--active" : ""}`} aria-pressed={filtro === f.key}
+                onClick={ev => { setFiltro(filtro === f.key ? "all" : f.key); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
                 {f.avatar && <AvaGrad name={f.avatar} users={users} size={18}/>}
-                <span>{f.label}</span>
-                <b>{f.count}</b>
+                {f.star && <Ic n="star" s={12}/>}
+                {f.label}
+                {f.count != null && <b className="chip__conta">{f.count}</b>}
               </button>
             ))}
           </div>
 
-          {/* filtros inteligentes */}
-          <div className="wl-chiprow wl-chiprow--refine">
-            {[["all", "Tudo"], ["high", "Prioridade"], ["imdb", "★ 8+"], ["recent", "Recentes"]].map(([k, l]) => (
-              <button key={k} className={`wl-chip wl-chip--sm ${refine === k ? "wl-chip--active" : ""}`}
-                onClick={() => setRefine(refine === k ? "all" : k)}>{l}</button>
-            ))}
-            {genrePool.map(g => (
-              <button key={g} className={`wl-chip wl-chip--sm ${refine === g ? "wl-chip--active" : ""}`}
-                onClick={() => setRefine(refine === g ? "all" : g)}>{g}</button>
-            ))}
-          </div>
-
-          {items.length === 0 ? (
-            <LumiState lumi="confuso" title="Nada por aqui" text="Nenhum título com esse filtro." />
-          ) : (
-            <div className="wl-cards">
-              {(() => {
-                // agrupa itens de uma mesma saga num card único
-                const rendered = [];
-                const seen = new Set();
-                items.forEach(e => {
-                  if (e.collection?.id) {
-                    if (seen.has(e.collection.id)) return;
-                    seen.add(e.collection.id);
-                    rendered.push(
-                      <SagaWatchlistCard key={`saga-${e.collection.id}`} collection={e.collection}
-                        group={items.filter(x => x.collection?.id === e.collection.id)}
-                        watched={watched} onMarkWatched={onMarkWatched} onDelete={onDelete}/>
-                    );
-                  } else {
-                    rendered.push(
-                      <WatchlistCard key={e.id} e={e} users={users} currentUser={currentUser}
-                        both={bothWant(e)}
-                        onAlsoWant={onAlsoWant} onMarkWatched={onMarkWatched} onDelete={onDelete}
-                        onPlan={onPlan} onOpenTicket={onOpenTicket} onCheckin={onCheckin}/>
-                    );
-                  }
-                });
-                return rendered;
-              })()}
-            </div>
-          )}
+          {secoes.length === 0 ? (
+            <LumiState lumi="confuso" title="Nada por aqui"
+              text={search.trim() ? <>Nada na lista com "{search}".</> : "Nenhum título com esse filtro."}
+              cta="Limpar filtros" ctaVariant="outline"
+              onCta={() => { setFiltro("all"); setSearch(""); }}/>
+          ) : secoes.map(s => (
+            <section key={s.key} className="faixa" aria-labelledby={`lista-${s.key}`}>
+              <h2 className="faixa__head" id={`lista-${s.key}`}>
+                {s.icone}
+                <span className="faixa__titulo">{s.titulo}</span>
+                <span className="faixa__conta">{s.conta}</span>
+              </h2>
+              <div className="wl-cards">{s.cards}</div>
+            </section>
+          ))}
 
           {/* Lumi sugere o mais antigo */}
           {(() => {

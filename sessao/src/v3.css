@@ -1060,30 +1060,6 @@
 .wl-who__chip--on { background: rgba(210, 58, 63, 0.08); border-color: rgba(210, 58, 63, 0.3); }
 
 /* chips estilo Apple Music */
-.wl-chiprow { display: flex; gap: 8px; overflow-x: auto; flex-wrap: nowrap; padding: 4px 0; -webkit-overflow-scrolling: touch; }
-.wl-chiprow::-webkit-scrollbar { display: none; }
-.wl-chiprow--refine { margin-top: 2px; }
-.wl-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
-  height: 34px;
-  padding: 0 12px;
-  border-radius: var(--radius-full);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-  color: var(--text-secondary);
-  font-size: 13px;
-  font-weight: 600;
-  cursor: pointer;
-  transition: background 0.18s ease, color 0.18s ease, border-color 0.18s ease, transform 0.15s var(--ease-out-soft);
-}
-.wl-chip:active { transform: scale(0.95); }
-.wl-chip b { font-size: 12px; color: var(--text-tertiary); font-weight: 700; }
-.wl-chip--active { background: var(--text-primary); color: #1d1215; border-color: var(--text-primary); }
-.wl-chip--active b { color: rgba(13, 10, 23, 0.6); }
-.wl-chip--sm { height: 30px; padding: 0 11px; font-size: 12px; }
 
 /* cartões ricos */
 .wl-cards { display: flex; flex-direction: column; gap: 12px; margin-top: 14px; }
@@ -1106,21 +1082,7 @@
 .wl-card__poster--fallback { display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.35); }
 
 .wl-card__body { flex: 1; min-width: 0; }
-.wl-card__who { font-size: 12px; color: var(--text-secondary); }
 .wl-card__title { font-family: var(--font-display); font-size: 21px; font-weight: 600; line-height: 1.08; margin-top: 2px; }
-.wl-card__badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
-.wl-badge {
-  display: inline-flex; align-items: center;
-  padding: 3px 9px;
-  border-radius: var(--radius-full);
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid var(--border-subtle);
-  font-size: 11px;
-  font-weight: 600;
-  color: #d8d2cc;
-}
-.wl-badge--imdb { background: rgba(255, 181, 74, 0.14); border-color: rgba(255, 181, 74, 0.3); color: var(--gold-soft); }
-.wl-badge--muted { color: var(--text-tertiary); }
 .wl-card__wait { font-size: 12px; color: var(--text-tertiary); margin-top: 8px; }
 .wl-card__chevron { color: var(--text-tertiary); flex-shrink: 0; transition: transform 0.25s var(--ease-out-soft); }
 .wl-card__chevron--open { transform: rotate(180deg); }
@@ -1477,7 +1439,6 @@
 
 /* card de saga na watchlist */
 .wl-card--saga.wl-card--perfect { border-color: rgba(255, 181, 74, 0.45); }
-.wl-card__saga-badge { position: absolute; top: -6px; right: -6px; font-size: 16px; filter: drop-shadow(0 2px 4px rgba(0,0,0,.5)); }
 
 /* lista de filmes da saga (detalhe / expansão) */
 .saga-films { display: flex; flex-direction: column; gap: 8px; }
@@ -1811,10 +1772,8 @@
   backdrop-filter: blur(4px);
   z-index: 1;
 }
-.acervo-featured__eyebrow { position: relative; font-size: 10px; letter-spacing: 1.5px; text-transform: uppercase; color: #8aa8d0; font-weight: 700; }
 .acervo-featured__title { position: relative; font-family: var(--font-display); font-size: 28px; font-weight: 600; margin-top: 6px; line-height: 1; }
 .acervo-featured__quote { position: relative; font-family: var(--font-display); font-style: italic; font-size: 14px; color: #b8c4d8; margin-top: 6px; line-height: 1.3; }
-.acervo-featured__meta { position: relative; font-size: 11px; color: #5a6a86; margin-top: 6px; }
 
 /* Perfil: nosso cinema — uma seção só */
 .pf-cinema-card {

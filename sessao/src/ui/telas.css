@@ -609,14 +609,16 @@
 .casal-hero {
   position: relative;
   display: flex;
+  flex-direction: column;
   align-items: center;
-  gap: 22px;
-  padding: 30px 0 8px;
+  text-align: center;
+  padding: 22px 0 4px;
 }
 .casal-hero__gear {
   position: absolute;
   top: 18px;
   right: 0;
+  z-index: 2;
   width: 44px;
   height: 44px;
   border-radius: 50%;
@@ -625,21 +627,35 @@
   color: var(--text-secondary);
   display: grid;
   place-items: center;
+  transition: color 0.2s ease, transform 0.6s var(--ease-out-soft);
 }
+.casal-hero__gear:hover { color: var(--text-primary); transform: rotate(60deg); }
+
+/* a tira é um botão: cada toque tira uma foto nova */
+.cabine {
+  position: relative;
+  padding: 10px 24px 14px;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.cabine:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; border-radius: 14px; }
 /* a tira da cabine de fotos: papel creme, três quadros, levemente torta */
 .fotocabine {
-  flex: none;
+  position: relative;
   display: flex;
   flex-direction: column;
-  gap: 5px;
-  width: 92px;
-  padding: 6px 6px 20px;
+  gap: 6px;
+  width: 100px;
+  padding: 6px 6px 22px;
   background: #fbefdf;
   border-radius: 3px;
   transform: rotate(-4deg);
-  box-shadow: 0 18px 30px -12px rgba(0, 0, 0, 0.7);
-  position: relative;
+  box-shadow: 0 20px 34px -14px rgba(0, 0, 0, 0.75);
+  transition: transform 0.45s var(--ease-out-soft);
 }
+.cabine:hover .fotocabine { transform: rotate(-2deg) translateY(-3px); }
 .fotocabine__quadro {
   display: grid;
   place-items: center;
@@ -660,24 +676,143 @@
   position: absolute;
   left: 0;
   right: 0;
-  bottom: 4px;
-  text-align: center;
+  bottom: 5px;
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 11px;
+  font-size: 12px;
   color: #6b4a3a;
 }
-.casal-hero__txt { min-width: 0; flex: 1; padding-top: 16px; }
-.casal-hero__dias { font-size: 14px; color: var(--lente); font-weight: 650; }
-.casal-hero__nomes { font-family: var(--font-display); font-size: 30px; font-weight: 700; line-height: 1.05; margin-top: 4px; overflow-wrap: anywhere; }
-/* a carteirinha do cineclube: três números, sem cartão em volta */
-.carteirinha { display: grid; gap: 6px; margin-top: 14px; }
-.carteirinha div { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding-bottom: 6px; border-bottom: 1px dashed var(--border-default); }
-.carteirinha dt { font-size: 13px; color: var(--text-secondary); }
-.carteirinha dd { font-family: var(--font-display); font-size: 19px; font-weight: 700; color: var(--pipoca); }
+/* o clique: a tira dá um tranco, o flash quente acende e a foto revela */
+.fotocabine--clique { animation: cabine-tranco 520ms var(--ease-out-soft); }
+.fotocabine--clique .fotocabine__quadro { animation: cabine-revela 900ms ease-out; }
+.cabine__flash {
+  position: absolute;
+  inset: -40px -70px;
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(255, 246, 232, 0.95), rgba(255, 214, 150, 0.4) 55%, transparent);
+  pointer-events: none;
+  opacity: 0;
+  animation: cabine-flash 600ms ease-out;
+}
+@keyframes cabine-tranco {
+  0% { transform: rotate(-4deg); }
+  18% { transform: rotate(-7deg) translateY(4px) scale(0.97); }
+  55% { transform: rotate(-2.5deg) translateY(-2px); }
+  100% { transform: rotate(-4deg); }
+}
+@keyframes cabine-revela {
+  0% { filter: brightness(2.2) saturate(0) sepia(0.15); }
+  100% { filter: brightness(1) saturate(1) sepia(0.15); }
+}
+@keyframes cabine-flash {
+  0% { opacity: 0; }
+  12% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+.casal-hero__nomes {
+  margin-top: 10px;
+  font-family: var(--font-display);
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 1.05;
+  overflow-wrap: anywhere;
+  text-wrap: balance;
+}
+.casal-hero__amp { font-style: italic; font-weight: 500; color: var(--bochecha); }
+.casal-hero__juntos { margin-top: 8px; font-size: 15px; font-weight: 650; color: var(--lente); }
+.casal-hero__dias { margin-top: 2px; font-size: 13px; color: var(--text-tertiary); }
+.casal-hero__mesversario {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 12px;
+  padding: 7px 13px;
+  border-radius: var(--radius-full);
+  background: rgba(242, 167, 160, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(242, 167, 160, 0.3);
+  color: var(--bochecha);
+  font-size: 13px;
+  font-weight: 650;
+}
+.casal-hero__mesversario svg { fill: currentColor; stroke: none; flex: none; }
+.casal-hero__mesversario--hoje { background: var(--bochecha); color: #4a1f25; box-shadow: 0 10px 24px -10px rgba(242, 167, 160, 0.7); }
+.casal-hero__mesversario--hoje svg { animation: coracao-bate 1.2s ease-in-out infinite; }
+@keyframes coracao-bate {
+  0%, 100% { transform: scale(1); }
+  15% { transform: scale(1.25); }
+  30% { transform: scale(1); }
+  45% { transform: scale(1.15); }
+}
+/* no dia do mesversário, corações sobem da cabine */
+.casal-hero__coracoes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.casal-hero__coracoes i {
+  position: absolute;
+  bottom: 38%;
+  left: calc(50% + var(--x));
+  width: var(--s, 14px);
+  height: var(--s, 14px);
+  background: var(--bochecha);
+  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z'/></svg>") center / contain no-repeat;
+  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z'/></svg>") center / contain no-repeat;
+  opacity: 0;
+  animation: coracao-sobe 4s ease-in infinite;
+}
+.casal-hero__coracoes i:nth-child(1) { --x: -110px; --s: 12px; animation-delay: 0s; }
+.casal-hero__coracoes i:nth-child(2) { --x: 84px; --s: 16px; animation-delay: 0.7s; }
+.casal-hero__coracoes i:nth-child(3) { --x: -70px; --s: 18px; animation-delay: 1.5s; }
+.casal-hero__coracoes i:nth-child(4) { --x: 110px; --s: 11px; animation-delay: 2.1s; }
+.casal-hero__coracoes i:nth-child(5) { --x: -130px; --s: 15px; animation-delay: 2.8s; }
+.casal-hero__coracoes i:nth-child(6) { --x: 64px; --s: 13px; animation-delay: 3.4s; }
+@keyframes coracao-sobe {
+  0% { transform: translateY(0) scale(0.6); opacity: 0; }
+  15% { opacity: 0.85; }
+  100% { transform: translateY(-170px) scale(1.1) rotate(14deg); opacity: 0; }
+}
+
+/* a carteirinha do cineclube: três números num ingresso creme */
+.carteirinha {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 18px 0 0;
+  border-radius: 10px;
+  background: linear-gradient(170deg, #fbefdf, #f0d8b4);
+  color: #2b1716;
+  box-shadow: 0 14px 30px -18px rgba(255, 181, 74, 0.55);
+  -webkit-mask:
+    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+  mask:
+    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
+    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
+}
+.carteirinha div { display: flex; flex-direction: column-reverse; align-items: center; padding: 14px 6px 12px; min-width: 0; }
+.carteirinha div + div { border-left: 2px dashed rgba(43, 23, 22, 0.22); }
+.carteirinha dt { margin-top: 2px; font-size: 12px; font-weight: 650; color: rgba(43, 23, 22, 0.68); }
+.carteirinha dd { margin: 0; font-family: var(--font-display); font-size: 26px; font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
+
+/* as seções do perfil usam o cabeçalho das abas, sem prender no topo */
+.faixa--solta { margin-top: 30px; }
+.faixa--solta .faixa__head { position: static; margin: 0; padding: 0 0 12px; background: none; }
+.faixa__acao {
+  order: 3;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--lente);
+  font-size: 13px;
+  font-weight: 650;
+  white-space: nowrap;
+}
+.faixa__icone--coracao { color: var(--bochecha); }
+.faixa__icone--coracao svg { fill: currentColor; stroke: none; }
 
 /* conquistas viram selos postais, com a borda picotada */
-.pf-medals--selos { gap: 12px; padding: 4px 2px; }
+.pf-medals--selos { gap: 12px; padding: 4px 2px; margin-top: 0; }
 .pf-medals--selos .medal {
   --furo: 3.5px;
   border: 0;
@@ -685,6 +820,8 @@
   padding: 14px 8px 12px;
   background: #fbefdf;
   color: #2b1716;
+  font: inherit;
+  cursor: pointer;
   -webkit-mask:
     linear-gradient(#000 0 0) content-box,
     radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
@@ -692,17 +829,164 @@
     linear-gradient(#000 0 0) content-box,
     radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
   filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
+  transition: transform 0.3s var(--ease-out-soft);
 }
+.pf-medals--selos .medal:nth-child(1) { transform: rotate(-1deg); }
 .pf-medals--selos .medal:nth-child(2) { transform: rotate(2deg); }
 .pf-medals--selos .medal:nth-child(3) { transform: rotate(-1.5deg); }
+.pf-medals--selos .medal:hover { transform: rotate(0) translateY(-4px); }
+.pf-medals--selos .medal:focus-visible { outline: 2px solid var(--lente); outline-offset: 3px; }
 .pf-medals--selos .medal img { width: 56px; height: 56px; border-radius: 2px; background: radial-gradient(circle at 50% 40%, #fff7ea, #efd9b8); }
 .pf-medals--selos .medal span { color: #2b1716; font-size: 12px; font-weight: 650; line-height: 1.25; }
 .pf-medals--selos .medal--locked { opacity: 1; background: #3a2a2c; }
 .pf-medals--selos .medal--locked span { color: var(--text-secondary); }
 .pf-medals--selos .medal--locked img { opacity: 0.4; background: transparent; }
 
+/* nossa história: a porta para a linha do tempo e a retrospectiva */
+.historia {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  margin-top: 22px;
+  padding: 12px 16px 12px 12px;
+  border-radius: 18px;
+  border: 1px solid var(--border-default);
+  background: linear-gradient(120deg, rgba(242, 167, 160, 0.1), var(--bg-surface) 62%);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: transform 0.25s var(--ease-out-soft), border-color 0.25s ease;
+}
+.historia:hover { transform: translateY(-2px); border-color: rgba(242, 167, 160, 0.38); }
+.historia:focus-visible { outline: 2px solid var(--lente); outline-offset: 3px; }
+.historia__lumi { flex: none; width: 56px; height: 56px; object-fit: contain; }
+.historia__txt { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.historia__t { font-family: var(--font-display); font-size: 19px; font-weight: 700; }
+.historia__s { font-size: 13px; line-height: 1.35; color: var(--text-secondary); }
+.historia > svg { flex: none; color: var(--text-tertiary); }
+
 .pf-cinema-card__eyebrow { color: var(--lente); }
-.pf-links__glyph { display: grid; place-items: center; color: var(--lente); }
+.pf-cinema-card__nota {
+  flex: none;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: var(--lente);
+  color: #2b1716;
+  font-size: 13px;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a ficha técnica: cada linha com o rótulo, o pontilhado e o valor */
+.ficha {
+  margin: 0;
+  padding: 6px 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+.ficha__linha { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; }
+.ficha__linha::after {
+  content: "";
+  order: 2;
+  flex: 1;
+  min-width: 14px;
+  border-bottom: 1.5px dotted var(--border-strong);
+  transform: translateY(-4px);
+}
+.ficha__linha dt { order: 1; flex: none; font-size: 13px; color: var(--text-secondary); }
+.ficha__linha dd {
+  order: 3;
+  margin: 0;
+  max-width: 64%;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 650;
+  color: var(--pipoca);
+  font-variant-numeric: tabular-nums;
+}
+.ficha__linha dd small { font-family: var(--font-body); font-size: 12px; font-weight: 500; color: var(--text-tertiary); }
+
+/* o ano de vocês: barras que crescem quando a pessoa chega nelas */
+.ano {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(0, 1fr);
+  gap: 6px;
+  height: 160px;
+  padding: 14px 14px 12px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+.ano__mes { display: grid; grid-template-rows: auto 1fr auto; justify-items: center; gap: 4px; min-height: 0; }
+.ano__mes i {
+  align-self: end;
+  width: 100%;
+  max-width: 22px;
+  height: var(--h);
+  border-radius: 6px 6px 3px 3px;
+  background: linear-gradient(#6a4339, #3d2629);
+  transform-origin: bottom;
+  transform: scaleY(0);
+  transition: transform 0.8s var(--ease-out-soft) calc(var(--i) * 45ms);
+}
+.ano--visto .ano__mes i { transform: scaleY(1); }
+.ano__mes--agora i { background: linear-gradient(var(--lente), #c47f2e); box-shadow: 0 8px 18px -8px rgba(255, 181, 74, 0.7); }
+.ano__mes--zero i { background: var(--border-default); }
+.ano__n {
+  min-height: 14px;
+  font-size: 11px;
+  font-weight: 750;
+  color: var(--text-secondary);
+  font-variant-numeric: tabular-nums;
+  opacity: 0;
+  transition: opacity 0.4s ease calc(0.45s + var(--i) * 45ms);
+}
+.ano--visto .ano__n { opacity: 1; }
+.ano__letra { font-size: 11px; font-weight: 650; color: var(--text-tertiary); }
+.ano__mes--agora .ano__n,
+.ano__mes--agora .ano__letra { color: var(--lente); }
+
+/* o que vocês sentiram */
+.emocoes {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding: 16px;
+  border-radius: 16px;
+  background: var(--bg-surface);
+  border: 1px solid var(--border-subtle);
+}
+.emocoes__linha { display: grid; grid-template-columns: 22px minmax(0, 104px) minmax(0, 1fr) 22px; align-items: center; gap: 8px; }
+.emocoes__cara { font-size: 17px; line-height: 1; }
+.emocoes__nome { font-size: 13px; font-weight: 650; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.emocoes__trilho { height: 8px; border-radius: var(--radius-full); background: rgba(255, 236, 220, 0.08); overflow: hidden; }
+.emocoes__trilho span {
+  display: block;
+  width: var(--w);
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--bochecha), var(--lente));
+  transform-origin: left;
+  transform: scaleX(0);
+  transition: transform 0.9s var(--ease-out-soft) calc(var(--i) * 80ms);
+}
+.emocoes--vistas .emocoes__trilho span { transform: scaleX(1); }
+.emocoes__n { text-align: right; font-size: 13px; font-weight: 750; color: var(--pipoca); font-variant-numeric: tabular-nums; }
+
+@media (prefers-reduced-motion: reduce) {
+  .casal-hero__coracoes { display: none; }
+  .fotocabine--clique,
+  .fotocabine--clique .fotocabine__quadro,
+  .cabine__flash,
+  .casal-hero__mesversario--hoje svg { animation: none; }
+  .ano__mes i,
+  .emocoes__trilho span { transition: none; transform: none; }
+  .ano__n { transition: none; opacity: 1; }
+}
 
 /* ============================================================
    DETALHE DA MEMÓRIA
@@ -789,6 +1073,70 @@
   font-weight: 700;
 }
 .cfg-lumi { margin: 12px 0 4px; }
+.cfg-ingresso__desde { margin-top: -4px; font-size: 12px; font-weight: 600; color: rgba(43, 23, 22, 0.66); }
+.cfg-ingresso__canhoto { position: relative; }
+.cfg-ingresso__copiar { display: inline-flex; align-items: center; gap: 6px; }
+.cfg-ingresso__copiar--leve { background: transparent; color: #2b1716; box-shadow: inset 0 0 0 1.5px rgba(43, 23, 22, 0.3); }
+/* copiar carimba o ingresso */
+.cfg-ingresso__carimbo {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 3px 10px 4px;
+  border: 2.5px solid #9e2a2d;
+  border-radius: 8px;
+  background: rgba(251, 239, 223, 0.9);
+  color: #9e2a2d;
+  font-family: var(--font-display);
+  font-style: italic;
+  font-size: 19px;
+  font-weight: 700;
+  white-space: nowrap;
+  pointer-events: none;
+  transform: translate(-50%, -50%) rotate(-12deg);
+  animation: carimbo 1.8s var(--ease-out-soft) forwards;
+}
+@keyframes carimbo {
+  0% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1.9); }
+  14% { opacity: 1; transform: translate(-50%, -50%) rotate(-12deg) scale(0.94); }
+  22% { transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+  80% { opacity: 1; }
+  100% { opacity: 0; transform: translate(-50%, -50%) rotate(-12deg) scale(1); }
+}
+
+/* cada linha com o seu ícone num quadradinho */
+.cfg-row { min-height: 58px; transition: background 0.2s ease; }
+.cfg-row:hover { background: rgba(255, 236, 220, 0.03); }
+.cfg-row:active { background: rgba(255, 236, 220, 0.06); }
+.cfg-row img { width: 32px; height: 32px; flex: none; }
+.cfg-row__icone {
+  flex: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--bombom);
+  color: var(--lente);
+  box-shadow: inset 0 0 0 1px var(--border-default);
+}
+.cfg-row__icone--perigo { background: rgba(210, 58, 63, 0.12); color: var(--perigo-texto); box-shadow: inset 0 0 0 1px rgba(239, 107, 111, 0.25); }
+.cfg-row__chev { display: grid; place-items: center; flex: none; color: var(--text-tertiary); }
+.cfg-row__chev svg { transform: rotate(-90deg); transition: transform 0.3s var(--ease-out-soft); }
+.cfg-row__chev--aberto svg { transform: rotate(0deg); }
+.cfg-row__chev--fora svg { transform: rotate(135deg); }
+.cfg-row:hover .cfg-row__chev--fora svg { transform: rotate(135deg) translateX(-2px); }
+
+/* o rodapé: o Lumi pequeno, a frase e a versão */
+.cfg-footer { flex-direction: column; gap: 2px; margin: 36px 0 12px; text-align: center; }
+.cfg-footer .lumi-co { justify-content: center; }
+.cfg-footer .lumi-co__img { width: 100%; height: auto; opacity: 1; }
+.cfg-footer__frase { margin-top: 8px; font-family: var(--font-display); font-style: italic; font-size: 15px; color: var(--text-secondary); }
+.cfg-footer__versao { font-size: 12px; color: var(--text-tertiary); }
+@media (prefers-reduced-motion: reduce) {
+  .cfg-ingresso__carimbo { animation: none; }
+  .cfg-row__chev svg { transition: none; }
+}
 
 /* ============================================================
    RETROSPECTIVA — uma sessão especial, com cortina de veludo
@@ -831,7 +1179,9 @@
    cada tempo: o canhoto usado (já viram), o ingresso de hoje
    (vão ao cinema, o único aceso) e o cartaz de "em breve".
    ============================================================ */
-.add-sheet { padding-top: 14px; }
+.bilheteria-gaveta { padding-top: 4px; }
+/* o título não encosta no botão de fechar da gaveta */
+.bilheteria-gaveta .add-sheet__titulo { padding: 0 44px; text-wrap: balance; }
 .add-sheet__titulo { margin: 0 0 18px; font-family: var(--font-display); font-size: 23px; font-weight: 700; text-align: center; }
 
 .bilheteria { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }

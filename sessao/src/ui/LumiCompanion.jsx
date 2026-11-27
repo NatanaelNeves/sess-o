@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
 import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, moodPoses } from "./lumiMood.js";
+import { hapticMedium, hapticSuccess, hapticTap } from "../nativeDevice.js";
 
 const REACTION_MS = 1700;
 const TRIPLE_TAP_MS = 900;
 const LONG_PRESS_MS = 550;
+// de vez em quando, parado na tela, ele pisca ou espia: sinal de vida, sem falar nada
+const IDLE_MOODS = ["winking", "curious", "winking", "proud"];
+const IDLE_MIN_MS = 11000;
+const IDLE_VAR_MS = 9000;
 
 const reducedMotion = () =>
   typeof window !== "undefined" && window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
@@ -36,6 +41,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
   const [reaction, setReaction] = useState(null);
   const [awake, setAwake] = useState(!sleepy);
   const [burst, setBurst] = useState(0);
+  const [apertado, setApertado] = useState(false);
   const bodyRef = useRef(null);
   const timer = useRef(null);
   const taps = useRef([]);
@@ -57,7 +63,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
 
   const onTap = () => {
     if (press.current.fired) { press.current.fired = false; return; }
-    navigator.vibrate?.(8);
+    hapticTap();
     hop(bodyRef.current);
     if (!awake) {
       react(WAKE_REACTION, 1900, () => { setAwake(true); onWake?.(); });
@@ -68,6 +74,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     if (taps.current.length >= 3) {
       taps.current = [];
       setBurst(b => b + 1);
+      hapticSuccess();
       react(LOVE_REACTION, 2200);
       return;
     }
@@ -75,24 +82,52 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
   };
 
   const onPressStart = () => {
+    setApertado(true);
     clearTimeout(press.current.t);
     press.current.fired = false;
     press.current.t = setTimeout(() => {
       if (!awake) return;
       press.current.fired = true;
-      navigator.vibrate?.([6, 40, 6]);
+      hapticMedium();
       react(SHY_REACTION, 2000);
     }, LONG_PRESS_MS);
   };
-  const onPressEnd = () => clearTimeout(press.current.t);
+  const onPressEnd = () => { setApertado(false); clearTimeout(press.current.t); };
 
   const sleeping = !awake && !reaction;
   const shownMood = reaction?.mood || (sleeping ? "sleepy" : mood);
   const pose = MOOD_POSE[shownMood] || shownMood;
   const shownLine = reaction?.line || (sleeping ? null : line);
 
+  const [poseVista, setPoseVista] = useState(pose);
+  const [poseSaindo, setPoseSaindo] = useState(null);
+  if (pose !== poseVista) { setPoseSaindo(poseVista); setPoseVista(pose); }
+  useEffect(() => {
+    if (!poseSaindo) return;
+    const t = setTimeout(() => setPoseSaindo(null), 240);
+    return () => clearTimeout(t);
+  }, [poseSaindo]);
+
+  // parado na tela, ele dá sinais de vida de tempos em tempos
+  useEffect(() => {
+    if (!awake || reducedMotion()) return;
+    let proximo, volta;
+    const agendar = () => {
+      proximo = setTimeout(() => {
+        if (document.visibilityState === "visible") {
+          const idle = { mood: IDLE_MOODS[Math.floor(Math.random() * IDLE_MOODS.length)], idle: true };
+          setReaction(r => r || idle);
+          volta = setTimeout(() => setReaction(r => (r?.idle ? null : r)), 900);
+        }
+        agendar();
+      }, IDLE_MIN_MS + Math.random() * IDLE_VAR_MS);
+    };
+    agendar();
+    return () => { clearTimeout(proximo); clearTimeout(volta); };
+  }, [awake]);
+
   return (
-    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
+    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${apertado ? "lumi-co--apertado" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
       <button
         type="button"
         className="lumi-co__hit"
@@ -106,7 +141,10 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
       >
         <span className="lumi-co__floor" aria-hidden="true"/>
         <span ref={bodyRef} className="lumi-co__body">
-          <img key={pose} src={lumiSrc(pose)} alt="" className="lumi-co__img" draggable={false}/>
+          <span className="lumi-co__aperto">
+            {poseSaindo && <img key={`sai-${poseSaindo}`} src={lumiSrc(poseSaindo)} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
+            <img key={pose} src={lumiSrc(pose)} alt="" className="lumi-co__img" draggable={false}/>
+          </span>
         </span>
         {burst > 0 && (
           <span key={burst} className="lumi-co__hearts" aria-hidden="true">

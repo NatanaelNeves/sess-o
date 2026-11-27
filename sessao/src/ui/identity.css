@@ -150,7 +150,6 @@
 .canhoto__cinema,
 .acervo-item__selo { font-size: 11px; }
 .critica-row__date { font-size: 11px; }
-.pf-cinema-card__count-l { font-size: 11px; }
 .stats-bar span { font-size: 11px; }
 .emotion-chip__label { font-size: 12px; }
 .field-sub { font-size: 13px; color: var(--text-secondary); }
@@ -198,4 +197,61 @@ a.cfg-row { text-decoration: none; }
   clip: rect(0, 0, 0, 0);
   white-space: nowrap;
   border: 0;
+}
+
+/* ============================================================
+   Janelas no celular: não pulam, não dão zoom, não saem da tela
+   ============================================================ */
+
+/* nenhum campo abaixo de 16px no toque: o iPhone dá zoom ao focar */
+@media (max-width: 720px), (pointer: coarse) {
+  .note-textarea,
+  .review-inline__textarea,
+  .review-card__textarea,
+  .text-input,
+  .auth-input,
+  .search-pill input { font-size: 16px; }
+}
+
+/* rolar até o fim da janela não arrasta a página de trás */
+.modal-panel__body { overscroll-behavior: contain; }
+
+/* a busca tem altura fixa: só os resultados mudam, o campo fica no lugar */
+.modal-panel--busca { height: min(680px, calc(100dvh - 160px)); }
+.modal-panel--busca .modal-panel__body { padding-top: 0; }
+.ns-topo {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  margin: 0 -28px;
+  padding: 26px 28px 12px;
+  background: #1e1316;
+}
+/* uma sombra curta embaixo do topo, para os cartazes sumirem sob ele */
+.ns-topo::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 100%;
+  height: 14px;
+  background: linear-gradient(#1e1316, rgba(30, 19, 22, 0));
+  pointer-events: none;
+}
+.ns-topo .ns-head { padding-right: 44px; }
+
+@media (max-width: 480px) {
+  /* o desfoque do fundo pesa enquanto o teclado anima, e o fundo já é quase preto */
+  .modal-backdrop { backdrop-filter: none; -webkit-backdrop-filter: none; }
+  /* a janela sobe junto com o teclado em vez de ficar atrás dele */
+  .modal-backdrop:not(.modal-backdrop--confirm) { padding-bottom: var(--teclado, 0px); }
+  .modal-backdrop:not(.modal-backdrop--confirm) .modal-panel {
+    max-height: 92vh;
+    max-height: min(92dvh, calc(var(--visivel, 100dvh) - 12px));
+  }
+  .modal-backdrop:not(.modal-backdrop--confirm) .modal-panel--busca {
+    height: 92vh;
+    height: min(92dvh, calc(var(--visivel, 100dvh) - 12px));
+  }
+  .ns-topo { margin: 0 -18px; padding: 14px 18px 12px; }
 }

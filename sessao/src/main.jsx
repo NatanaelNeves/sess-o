@@ -16,6 +16,10 @@ if (Capacitor.isNativePlatform()) {
   registerSW({ immediate: true })
 }
 
+// o Safari do iPhone só acende o :active (o "afundar" do toque) se a página
+// escuta toques; um ouvinte vazio e passivo basta
+document.addEventListener('touchstart', () => {}, { passive: true })
+
 createRoot(document.getElementById('root')).render(
   <StrictMode>
     <ErrorBoundary>

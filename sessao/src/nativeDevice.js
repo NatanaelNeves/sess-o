@@ -14,9 +14,16 @@ const isNative = () => Capacitor.isNativePlatform();
 const quiet = promise => promise.catch(() => {});
 
 // ── háptica ────────────────────────────────────────────────────────────────
-export const hapticTap = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); };
-export const hapticSuccess = () => { if (isNative()) quiet(Haptics.notification({ type: NotificationType.Success })); };
-export const hapticError = () => { if (isNative()) quiet(Haptics.notification({ type: NotificationType.Error })); };
+// No app: o motor de vibração do sistema. No navegador do Android: uma vibração
+// curtíssima (o iPhone no navegador não vibra, e tudo bem).
+const vibrar = padrao => { try { navigator.vibrate?.(padrao); } catch { /* sem vibração */ } };
+// trocar de aba, filtro ou interruptor: um "clique" quase imperceptível
+export const hapticSelect = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(4); };
+export const hapticTap = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(8); };
+// um toque com corpo: a foto da cabine, o Lumi pulando
+export const hapticMedium = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Medium })); else vibrar(14); };
+export const hapticSuccess = () => { if (isNative()) quiet(Haptics.notification({ type: NotificationType.Success })); else vibrar([10, 50, 16]); };
+export const hapticError = () => { if (isNative()) quiet(Haptics.notification({ type: NotificationType.Error })); else vibrar([20, 40, 20]); };
 
 // ── lembretes ──────────────────────────────────────────────────────────────
 export const remindersAvailable = isNative;

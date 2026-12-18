@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import useBackClose from "./useBackClose.js";
 import { travarRolagem } from "./janela.js";
 import { ehDesktop } from "./desktop.js";
-import { decidirInicio, decidirSoltura, elastico, velocidadeRecente } from "./gaveta.js";
+import { decidirInicio, decidirSoltura, elastico, velocidadeRecente, decidirTab } from "./gaveta.js";
 import "./gaveta.css";
 
 // A gaveta: no celular sobe de baixo e se fecha puxando a alça (ou o conteúdo,
@@ -97,15 +97,19 @@ export default function Gaveta({ onClose, label, banner, children }) {
 
     const aoTeclar = e => {
       if (e.key === "Escape") { e.preventDefault(); pedirFechar(); return; }
-      if (e.key !== "Tab" || lateral) return;
+      if (e.key !== "Tab" || lateral) return; // painel lateral: o Tab sai livre
       const itens = [...folha.querySelectorAll(FOCAVEIS)].filter(el => el.getClientRects().length > 0);
-      if (!itens.length) { e.preventDefault(); folha.focus(); return; }
       const primeiro = itens[0];
       const ultimo = itens[itens.length - 1];
       const atual = document.activeElement;
-      const dentro = folha.contains(atual);
-      if (e.shiftKey && (!dentro || atual === primeiro || atual === folha)) { e.preventDefault(); ultimo.focus(); }
-      else if (!e.shiftKey && (!dentro || atual === ultimo)) { e.preventDefault(); primeiro.focus(); }
+      const acao = decidirTab({
+        lateral, temItens: itens.length > 0, shift: e.shiftKey,
+        dentro: folha.contains(atual), noPrimeiro: atual === primeiro || atual === folha, noUltimo: atual === ultimo,
+      });
+      if (acao === "livre") return;
+      e.preventDefault();
+      if (acao === "folha") folha.focus();
+      else (acao === "primeiro" ? primeiro : ultimo).focus();
     };
     document.addEventListener("keydown", aoTeclar);
     return () => {
@@ -237,7 +241,8 @@ export default function Gaveta({ onClose, label, banner, children }) {
             <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
           </svg>
         </button>
-        <div className="gaveta__corpo">
+        <div className="gaveta__corpo"
+          onScroll={e => folhaRef.current?.toggleAttribute("data-rolou", e.currentTarget.scrollTop > 48)}>
           {banner}
           <div className="gaveta__conteudo">{children}</div>
         </div>

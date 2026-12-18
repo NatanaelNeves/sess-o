@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { decidirInicio, decidirSoltura, elastico, velocidadeRecente } from "./gaveta.js";
+import { decidirInicio, decidirSoltura, elastico, velocidadeRecente, decidirTab } from "./gaveta.js";
 
 test("a tiny movement waits before choosing between drawer and scroll", () => {
   assert.equal(decidirInicio({ dx: 1, dy: 3, naAlca: false, noTopo: true }), "esperar");
@@ -53,4 +53,32 @@ test("the release speed only looks at the end of the gesture", () => {
   // segurou parado antes de soltar: sem peteleco
   assert.equal(velocidadeRecente(amostras, 900), 0);
   assert.equal(velocidadeRecente([{ t: 0, y: 0 }], 0), 0);
+});
+
+test("modal drawer (phone) traps Tab: last wraps to first, first+Shift wraps to last", () => {
+  const base = { lateral: false, temItens: true };
+  assert.equal(decidirTab({ ...base, shift: false, dentro: true, noPrimeiro: false, noUltimo: true }), "primeiro");
+  assert.equal(decidirTab({ ...base, shift: true, dentro: true, noPrimeiro: true, noUltimo: false }), "ultimo");
+  // no meio da gaveta o Tab segue o caminho normal do navegador
+  assert.equal(decidirTab({ ...base, shift: false, dentro: true, noPrimeiro: false, noUltimo: false }), "livre");
+  // foco que escapou para fora volta para dentro
+  assert.equal(decidirTab({ ...base, shift: false, dentro: false, noPrimeiro: false, noUltimo: false }), "primeiro");
+  assert.equal(decidirTab({ ...base, shift: true, dentro: false, noPrimeiro: false, noUltimo: false }), "ultimo");
+});
+
+test("modal drawer with nothing focusable keeps focus on the panel", () => {
+  assert.equal(decidirTab({ lateral: false, temItens: false, shift: false, dentro: true, noPrimeiro: false, noUltimo: false }), "folha");
+});
+
+test("side panel (desktop) never traps Tab: it can leave from either end", () => {
+  for (const shift of [false, true]) {
+    for (const noPrimeiro of [false, true]) {
+      for (const noUltimo of [false, true]) {
+        for (const dentro of [false, true]) {
+          assert.equal(decidirTab({ lateral: true, temItens: true, shift, dentro, noPrimeiro, noUltimo }), "livre");
+        }
+      }
+    }
+  }
+  assert.equal(decidirTab({ lateral: true, temItens: false, shift: false, dentro: true, noPrimeiro: false, noUltimo: false }), "livre");
 });

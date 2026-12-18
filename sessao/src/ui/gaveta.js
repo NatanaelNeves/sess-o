@@ -50,3 +50,17 @@ export function velocidadeRecente(amostras, agora, janela = 100) {
   const dt = b.t - a.t;
   return dt > 0 ? (b.y - a.y) / dt : 0;
 }
+
+/**
+ * O que fazer com a tecla Tab dentro da gaveta.
+ * - "livre": deixa o navegador andar (no painel lateral do computador o Tab pode sair)
+ * - "primeiro" / "ultimo": prende o foco na gaveta (só no modo modal, no celular)
+ * - "folha": não há nada focável, o foco fica no próprio painel
+ */
+export function decidirTab({ lateral, temItens, shift, dentro, noPrimeiro, noUltimo }) {
+  if (lateral) return "livre";
+  if (!temItens) return "folha";
+  if (shift && (!dentro || noPrimeiro)) return "ultimo";
+  if (!shift && (!dentro || noUltimo)) return "primeiro";
+  return "livre";
+}

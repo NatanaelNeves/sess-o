@@ -102,6 +102,25 @@
   color: var(--pipoca);
 }
 
+/* ao rolar, o que passa por baixo do X some numa faixa lisa: nada de coração ou nota atrás do botão.
+   Só aparece depois de rolar, para não esconder o banner do filme no topo. */
+.gaveta__folha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  z-index: 2;
+  border-radius: var(--raio-l) var(--raio-l) 0 0;
+  background: linear-gradient(var(--gaveta-cor) 0 60px, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease);
+}
+.gaveta__folha[data-rolou]::before { opacity: 1; }
+@media (min-width: 1024px) { .gaveta__folha::before { border-radius: 0; } }
+
 .gaveta__corpo {
   flex: 1;
   min-height: 0;

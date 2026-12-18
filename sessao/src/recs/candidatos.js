@@ -74,26 +74,30 @@ export async function buscarCandidatos({ request, gosto, streamings, watchlist =
   const favoritos = generosFavoritos(gosto, 3).map(g => generos.idsDeFilme.get(g)).filter(Boolean);
   const comuns = { language: LANG, watch_region: REGIAO, with_watch_providers: provedores, with_watch_monetization_types: "flatrate" };
 
+  // uma fonte fora do ar não derruba as outras; mas se todas caírem é rede cortada, não "nada achei"
+  const falhas = [];
+  const semRede = e => { falhas.push(e); return []; };
   const pedidos = [
     // parecidos com o que os dois amaram
     ...gosto.sementes.slice(0, 3).map(s =>
       request(`/${s.type}/${s.tmdbId}/recommendations`, { language: LANG })
         .then(d => (d.results || []).slice(0, 12).map(r => doTmdb(r, s.type, "semente", generos, { semente: s.title })))
-        .catch(() => [])),
+        .catch(semRede)),
     // o gosto do casal no que está nos streamings deles
     request("/discover/movie", {
       ...comuns, with_genres: favoritos.join("|"), sort_by: "popularity.desc",
       "vote_average.gte": 6.5, "vote_count.gte": 150,
-    }).then(d => (d.results || []).map(r => doTmdb(r, "movie", "descoberta", generos))).catch(() => []),
+    }).then(d => (d.results || []).map(r => doTmdb(r, "movie", "descoberta", generos))).catch(semRede),
     // o que acabou de chegar
     request("/discover/movie", {
       ...comuns, sort_by: "popularity.desc", "primary_release_date.gte": isoDiasAtras(hoje, 120),
       "primary_release_date.lte": hoje.toISOString().slice(0, 10), "vote_count.gte": 20,
-    }).then(d => (d.results || []).map(r => doTmdb(r, "movie", "lancamento", generos))).catch(() => []),
+    }).then(d => (d.results || []).map(r => doTmdb(r, "movie", "lancamento", generos))).catch(semRede),
   ];
 
   const mapa = new Map();
   (await Promise.all(pedidos)).flat().forEach(c => juntar(mapa, c));
+  if (falhas.length === pedidos.length) throw falhas[0];
   proximosDaLista(watchlist).forEach(w => juntar(mapa, daLista(w)));
   return [...mapa.values()];
 }
@@ -129,8 +133,8 @@ async function ondeAssistir(request, c, streamings) {
     return nossos.length
       ? { provedores: nossos.map(p => nomeCurto(p.provider_name)), logos: nossos.map(p => p.logo_path || null), link: br.link || null }
       : null;
-  } catch {
-    return null;
+  } catch (erro) {
+    return { erro };
   }
 }
 
@@ -142,9 +146,9 @@ async function ondeAssistir(request, c, streamings) {
 export async function montarProgramacao({ request, gosto, streamings, watchlist, excluir = new Set(), users = [], hoje = new Date(), conferir = 24 }) {
   const candidatos = await buscarCandidatos({ request, gosto, streamings, watchlist, hoje });
   const previa = ranquear(candidatos, gosto, { excluir, users, hoje, limite: conferir });
-  const conferidos = await Promise.all(previa.map(async c => {
-    const onde = await ondeAssistir(request, c, streamings);
-    return onde ? { ...c, ...onde } : null;
-  }));
+  const respostas = await Promise.all(previa.map(async c => ({ c, onde: await ondeAssistir(request, c, streamings) })));
+  // todas as conferências falharam: foi a rede, não a falta de opção
+  if (respostas.length && respostas.every(r => r.onde?.erro)) throw respostas[0].onde.erro;
+  const conferidos = respostas.map(({ c, onde }) => (onde && !onde.erro ? { ...c, ...onde } : null));
   return ranquear(conferidos.filter(Boolean), gosto, { excluir, users, hoje });
 }

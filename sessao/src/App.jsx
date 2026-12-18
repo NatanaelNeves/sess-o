@@ -2806,6 +2806,16 @@ const DEMO_WATCHLIST = [
 ];
 const noop = () => {};
 
+// &rede=lenta|travada|cortada nos jogos (match, adivinha, sugestoes): o catálogo demora 2,5 s,
+// nunca responde (rede travada) ou falha na hora. Serve para ver o esqueleto e o erro dos 8 s.
+const redeDoDemo = () => {
+  const modo = new URLSearchParams(window.location.search).get("rede");
+  if (modo === "travada") return () => new Promise(() => {});
+  if (modo === "cortada") return () => Promise.reject(new Error("offline"));
+  if (modo === "lenta") return (...a) => new Promise(ok => setTimeout(ok, 1000)).then(() => tmdbCached(...a));
+  return undefined; // sem o parâmetro, vale o padrão do componente
+};
+
 // ?v3demo&p=avisos dispara avisos de verdade na pilha; com &auto os três saem ao abrir
 const DemoAvisos = ({ avisar }) => {
   const tres = useCallback(() => {
@@ -2934,12 +2944,12 @@ const V3Demo = () => {
       planocinema: <CinemaPlanSheet item={DEMO_WATCHLIST[0]} initial={null} novo onSave={noop} onClose={noop}/>,
       escolher: <Escolher users={DEMO_USERS} watchlist={DEMO_WATCHLIST} streamings={[]} prefs={demoPrefs}
         onSessao={noop} onAdivinha={noop} onMatch={noop} onRoleta={noop} onClose={noop}/>,
-      adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs}
+      adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
-      match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs}
+      match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
       sugestoes: <Programacao users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST}
-        streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={demoPrefs}
+        streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onAddWatchlist={noop} onAlsoWant={noop}
         onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
       delete: <DeleteAccountModal kind="handover" staying="Léo" onExport={noop} deleting={false} error="" onCancel={noop} onConfirm={noop}/>,

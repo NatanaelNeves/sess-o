@@ -8,6 +8,8 @@ import { openExternal } from "../nativeShare.js";
 import LumiCompanion from "./LumiCompanion.jsx";
 import Streamings from "./Streamings.jsx";
 import Baralho from "./Baralho.jsx";
+import Esqueleto from "./Esqueleto.jsx";
+import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import useBackClose from "./useBackClose.js";
 import "./programacao.css";
 import "./match.css";
@@ -48,10 +50,13 @@ export default function Match({
     let vivo = true;
     (async () => {
       try {
-        const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
-        const lista = await montarProgramacao({
-          request, gosto, streamings: meusStreamings, watchlist, excluir, users,
-          hoje: now || new Date(), conferir: TAMANHO_DO_BARALHO * 3,
+        // 8 s sem resposta (rede travada) viram erro com "Tentar de novo"
+        const lista = await comLimite(async () => {
+          const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
+          return montarProgramacao({
+            request, gosto, streamings: meusStreamings, watchlist, excluir, users,
+            hoje: now || new Date(), conferir: TAMANHO_DO_BARALHO * 3,
+          });
         });
         if (!vivo) return;
         setOrdenados(lista);
@@ -59,7 +64,7 @@ export default function Match({
       } catch (e) {
         if (!vivo) return;
         console.error(e);
-        setErro("Não consegui montar o baralho. Confira a internet e tente de novo.");
+        setErro(erroDoCarregamento(e, "Não consegui montar o baralho. Confira a internet e tente de novo."));
         setFase("erro");
       }
     })();
@@ -157,9 +162,7 @@ export default function Match({
       )}
 
       {fase === "carregando" && (
-        <div className="match__centro" aria-busy="true">
-          <LumiCompanion mood="popcorn" size={120} talk={talk} line="Embaralhando os cartazes…"/>
-        </div>
+        <Esqueleto jogo="match" talk={talk}/>
       )}
 
       {fase === "erro" && (

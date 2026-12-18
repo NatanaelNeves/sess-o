@@ -7,6 +7,8 @@ import { proximaPergunta, responder, horaDoPalpite, resumoDoPedido } from "../re
 import { openExternal } from "../nativeShare.js";
 import NotaExterna from "./NotaExterna.jsx";
 import LumiCompanion from "./LumiCompanion.jsx";
+import Esqueleto from "./Esqueleto.jsx";
+import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import Streamings from "./Streamings.jsx";
 import useBackClose from "./useBackClose.js";
 import "./programacao.css";
@@ -48,8 +50,11 @@ export default function Adivinha({
     let vivo = true;
     (async () => {
       try {
-        const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
-        const lista = await montarProgramacao({ request, gosto, streamings: meusStreamings, watchlist, excluir, users, hoje, conferir: 40 });
+        // 8 s sem resposta (rede travada) viram erro com "Tentar de novo"
+        const lista = await comLimite(async () => {
+          const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
+          return montarProgramacao({ request, gosto, streamings: meusStreamings, watchlist, excluir, users, hoje, conferir: 40 });
+        });
         if (!vivo) return;
         // a parede fecha em fileiras inteiras
         const cabem = lista.length >= POR_FILEIRA * 2
@@ -64,7 +69,7 @@ export default function Adivinha({
       } catch (e) {
         if (!vivo) return;
         console.error(e);
-        setErro("Não consegui montar a parede de cartazes. Confira a internet e tente de novo.");
+        setErro(erroDoCarregamento(e, "Não consegui montar a parede de cartazes. Confira a internet e tente de novo."));
         setFase("erro");
       }
     })();
@@ -152,9 +157,7 @@ export default function Adivinha({
         )}
 
         {fase === "carregando" && (
-          <div className="adv__centro" aria-busy="true">
-            <LumiCompanion mood="thinking" size={120} talk={talk} line="Acendendo os cartazes…"/>
-          </div>
+          <Esqueleto jogo="adivinha" talk={talk}/>
         )}
 
         {fase === "erro" && (

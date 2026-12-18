@@ -46,6 +46,7 @@
     --cor-luz-fundo: rgb(255 181 74 / 0.14);
     --cor-luz-borda: rgb(255 181 74 / 0.30);
     --cor-luz-forte: rgb(255 181 74 / 0.50);
+    --cor-luz-brilho: rgb(255 181 74 / 0.06);   /* brilho do projetor no esqueleto */
     --cor-acao-fundo: rgb(210 58 63 / 0.15);
     --veu-1: rgb(255 236 220 / 0.05);       /* véu mais leve: hover e preenchimentos */
     --cor-afeto: var(--bochecha-300);       /* corações, "juntos" */

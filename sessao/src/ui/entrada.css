@@ -1,13 +1,9 @@
 /* A entrada do Sessão — a fachada de um cinema de rua à noite.
-   Céu azul-violeta sobre a rua cacau; letreiro de painel iluminado com letras
+   Rua cacau (o mesmo fundo do app, sem roxo) com o halo âmbar do letreiro; letreiro de painel iluminado com letras
    de encaixe e lâmpadas que correm; a bilheteria entrega um ingresso creme com
    canhoto (o login); a programação mostra cenas do app em cartazes coloridos. */
 
 .ent {
-  /* rua e céu */
-  --ceu: #1d1733;
-  --ceu-fundo: #2a1f47;
-  --neon: #ff7aa8;
   /* papel */
   --creme: #f6ecd9;
   --creme-escuro: #e9dabd;
@@ -22,9 +18,11 @@
 
   min-height: 100dvh;
   color: var(--pipoca);
+  /* fundo-base igual ao do Início (--cor-fundo); só o halo âmbar do letreiro por cima */
   background:
-    radial-gradient(ellipse 80% 30% at 50% 0%, var(--cor-luz-fundo), transparent 70%),
-    linear-gradient(180deg, var(--ceu) 0px, var(--ceu-fundo) 260px, #2a1a2a 520px, var(--cacau) 860px);
+    radial-gradient(ellipse 42% 150px at 50% 150px, var(--cor-luz-borda), transparent 100%),
+    radial-gradient(ellipse 80% 340px at 50% 150px, var(--cor-luz-fundo), transparent 100%),
+    var(--cor-fundo);
   overflow-x: clip;
 }
 .ent ::selection { background: var(--cor-luz-borda); color: var(--pipoca); }

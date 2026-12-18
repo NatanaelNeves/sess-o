@@ -44,6 +44,20 @@ test("temporadaDoWrapped é dezembro", () => {
   assert.equal(temporadaDoWrapped(dia("2027-01-01")), false);
 });
 
+test("dezembro inteiro fica disponível, todo ano, do dia 1 ao dia 31, e continua depois", () => {
+  for (const ano of [2026, 2027, 2028, 2029, 2030]) {
+    for (let d = 1; d <= 31; d++) {
+      const iso = `${ano}-12-${String(d).padStart(2, "0")}`;
+      assert.equal(anoLiberado(String(ano), dia(iso)), true, `${iso} deveria liberar ${ano}`);
+      assert.equal(temporadaDoWrapped(dia(iso)), true, `${iso} deveria estar na temporada`);
+    }
+    // depois de 31/12 o ano que acabou segue aberto, e novembro ainda não libera o ano novo
+    assert.equal(anoLiberado(String(ano), dia(`${ano + 1}-01-01`)), true);
+    assert.equal(anoLiberado(String(ano), dia(`${ano + 1}-11-30`)), true);
+    assert.equal(anoLiberado(String(ano + 1), dia(`${ano + 1}-11-30`)), false);
+  }
+});
+
 test("a surpresa aparece uma vez por ano, só na temporada e se o ano atual tem sessões", () => {
   const anos = ["2026", "2025"];
   assert.equal(deveOferecerSurpresa({ agora: dia("2026-12-18"), anos, jaVista: false }), true);

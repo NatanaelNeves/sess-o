@@ -1,8 +1,11 @@
 /* Sessão Wrapped v2: "sessão de gala". Sempre escuro.
    Só tokens (design/tokens.css, bloco --wr-*). Nenhuma cor crua aqui.
-   Movimento: uma curva só (--curva-saida) e nenhuma entrada passa de 450 ms,
-   contando o atraso. Com movimento reduzido nada anima: cada tela abre
-   no estado final (as keyframes só têm "from"). */
+   Movimento ("modo filme"): cada tela é uma cena de 2,5 a 3,5 s que toca sozinha e para no fim
+   (tempos em src/wrapped-cena.js). A cena tem duas classes: wr-cena--tocando e wr-cena--fim.
+   Tudo o que anima está no bloco "modo filme" no fim deste arquivo, dentro de
+   prefers-reduced-motion: no-preference; as regras de cima são o estado final, que é também
+   a tela estática do movimento reduzido. Só transform, opacity, filter, clip-path e as
+   propriedades translate/rotate/scale são animadas. */
 
 .wr {
   --wr-topo: calc(88px + env(safe-area-inset-top, 0px));
@@ -38,9 +41,7 @@
 .wr__tela {
   position: absolute; inset: 0;
   display: block;
-  transition: opacity var(--wr-dur-troca) var(--curva-saida);
 }
-.wr__tela--saindo { opacity: 0; }
 
 /* o corpo de cada tela: a área entre o topo (barra + ano + fechar) e o rodapé */
 .wr__corpo {
@@ -162,8 +163,8 @@
     linear-gradient(180deg, var(--wr-veu-1), transparent 22%, transparent 78%, var(--wr-veu-2)),
     repeating-linear-gradient(90deg, var(--wr-veludo-900) 0 6px, var(--wr-veludo-500) 16px, var(--wr-veludo-700) 26px, var(--wr-veludo-900) 34px);
 }
-.wr-cortina--e { left: 0; transform: translateX(-80.8%); animation: wr-abre-e var(--wr-dur-cortina) cubic-bezier(0.7, 0, 0.3, 1) both; }
-.wr-cortina--d { right: 0; transform: translateX(80.8%); animation: wr-abre-d var(--wr-dur-cortina) cubic-bezier(0.7, 0, 0.3, 1) both; }
+.wr-cortina--e { left: 0; transform: translateX(-80.8%); --fecha: 80.8%; }
+.wr-cortina--d { right: 0; transform: translateX(80.8%); --fecha: -80.8%; }
 .wr-sanefa {
   position: absolute; top: 0; left: 0; right: 0; height: 40px; z-index: 4; pointer-events: none;
   background:
@@ -183,7 +184,6 @@
     var(--cacau-900);
   border: 1px solid var(--wr-dourado); border-radius: var(--raio-s);
   box-shadow: var(--sombra-3);
-  animation: wr-cartaz 300ms var(--curva-saida) 150ms backwards;
 }
 .wr-estreia__cartaz::before {
   content: ""; position: absolute; inset: 8px; border: 1px solid var(--wr-dourado); border-radius: var(--raio-s); opacity: 0.55; pointer-events: none;
@@ -206,14 +206,13 @@
 }
 .wr-estreia__lumi img {
   width: 96px; height: auto; flex: none;
-  animation: wr-sobe-pouco 280ms var(--curva-saida) 160ms backwards;
 }
+.wr-lumi-balanco { display: block; flex: none; }
 .wr-balao {
   position: relative; flex: 1; margin-bottom: 8px;
   padding: 12px 16px; background: var(--cacau-700); border-radius: var(--raio-l); box-shadow: var(--sombra-2);
   font-family: var(--fonte-titulo); font-style: italic; font-weight: 450; font-size: var(--tipo-16); line-height: 1.3;
   color: var(--cor-texto);
-  animation: wr-sobe-pouco 280ms var(--curva-saida) 160ms backwards;
 }
 .wr-balao::before {
   content: ""; position: absolute; left: -5px; bottom: 16px; width: 10px; height: 10px;
@@ -232,7 +231,6 @@
 }
 .wr-colagem__grade img {
   width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--raio-s);
-  animation: wr-fade 200ms var(--curva-saida) calc(var(--i) * 20ms) backwards;
 }
 .wr-colagem__veu { position: absolute; inset: 0; background: linear-gradient(180deg, var(--wr-veu-1), var(--wr-veu-2)); }
 .wr-numeros .wr__corpo { justify-content: center; }
@@ -243,7 +241,6 @@
   padding: 28px 24px;
   background: var(--wr-letreiro); border: 1px solid var(--wr-pipoca-18); border-radius: var(--raio-l);
   box-shadow: var(--sombra-3);
-  animation: wr-escala 300ms var(--curva-saida) backwards;
 }
 .wr-letreiro::before {
   content: ""; position: absolute; inset: 8px; border-radius: var(--raio-m); pointer-events: none;
@@ -263,7 +260,6 @@
   max-width: 300px; margin-top: 28px; text-align: center; text-wrap: balance;
   font-family: var(--fonte-titulo); font-style: italic; font-weight: 450; font-size: var(--tipo-20); line-height: 1.25;
   color: var(--cor-texto);
-  animation: wr-fade 200ms var(--curva-saida) 220ms backwards;
 }
 
 /* ---------- 3. o clima do ano ---------- */
@@ -284,13 +280,11 @@
 .wr-clima__nome {
   font-family: var(--fonte-titulo); font-weight: 700; line-height: 0.95; color: var(--g-tinta);
   letter-spacing: -0.02em; text-wrap: balance;
-  animation: wr-mascara var(--wr-dur-entrada) var(--curva-saida) backwards;
 }
 .wr-clima__qtd {
   font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--tipo-20); color: var(--cor-texto); margin-top: 16px;
-  animation: wr-fade 200ms var(--curva-saida) 200ms backwards;
 }
-.wr-clima__empate { font-size: var(--tipo-16); color: var(--cor-texto-2); margin-top: 8px; animation: wr-fade 200ms var(--curva-saida) 200ms backwards; }
+.wr-clima__empate { font-size: var(--tipo-16); color: var(--cor-texto-2); margin-top: 8px; }
 .wr-barras { margin-top: auto; display: flex; flex-direction: column; }
 .wr-barra { display: grid; grid-template-columns: 120px 1fr auto; align-items: center; gap: 12px; min-height: 40px; }
 .wr-barra__nome { font-size: var(--tipo-14); line-height: 1.15; color: var(--cor-texto); overflow-wrap: anywhere; }
@@ -298,7 +292,6 @@
 .wr-barra__preenchimento {
   display: block; height: 100%; min-width: 12%; border-radius: var(--raio-pilula); background: var(--wr-pipoca-25);
   transform-origin: left center;
-  animation: wr-barra 300ms var(--curva-saida) calc(100ms + var(--i) * 15ms) backwards;
 }
 .wr-barra--topo .wr-barra__preenchimento { background: var(--g-tinta); }
 .wr-barra__qtd { font-size: var(--tipo-14); color: var(--cor-texto-2); font-variant-numeric: tabular-nums; min-width: 2ch; text-align: right; }
@@ -316,7 +309,6 @@
   height: min(315px, 44cqh); aspect-ratio: 2 / 3;
   padding: 8px; background: var(--cor-papel); border-radius: var(--raio-s); box-shadow: var(--sombra-3);
   transform: rotate(-2deg);
-  animation: wr-polaroide var(--wr-dur-entrada) var(--curva-saida) backwards;
 }
 .wr-favorito__moldura::after {
   content: ""; position: absolute; inset: 11px; border: 1px solid var(--wr-dourado); border-radius: 4px; opacity: 0.5; pointer-events: none;
@@ -328,7 +320,7 @@
   font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--tipo-25); line-height: 1.1; color: var(--cor-texto);
   overflow: hidden; overflow-wrap: anywhere;
 }
-.wr-favorito__texto { display: flex; flex-direction: column; align-items: center; animation: wr-fade 200ms var(--curva-saida) 220ms backwards; }
+.wr-favorito__texto { display: flex; flex-direction: column; align-items: center; }
 .wr-favorito__titulo {
   font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--tipo-31); line-height: 1.05; color: var(--cor-texto);
   margin-top: min(24px, 3cqh); max-width: 100%; text-wrap: balance; overflow-wrap: anywhere;
@@ -351,11 +343,11 @@
 .wr-estrela--vazia .wr-estrela__cheia { display: none; }
 
 /* ---------- 5. cena da discórdia / em sintonia ---------- */
-.wr-discordia .wr__lado-a { position: absolute; inset: 0; background: var(--wr-lado-a); animation: wr-lado-a 300ms var(--curva-saida) backwards; }
+.wr-discordia .wr__lado-a { position: absolute; inset: 0; background: var(--wr-lado-a); }
 .wr-discordia .wr__lado-b {
   position: absolute; left: 0; right: 0; bottom: 0;
   top: calc(var(--wr-topo) + (100% - var(--wr-topo) - var(--wr-base)) / 2);
-  background: var(--wr-lado-b); animation: wr-lado-b 300ms var(--curva-saida) backwards;
+  background: var(--wr-lado-b);
 }
 .wr-discordia .wr__corpo { display: grid; grid-template-rows: 1fr auto 1fr; justify-items: center; text-align: center; }
 .wr-lado { display: flex; flex-direction: column; align-items: center; width: 100%; min-height: 0; }
@@ -375,7 +367,6 @@
   position: relative; z-index: 1;
   height: min(180px, 25cqh); aspect-ratio: 2 / 3;
   padding: 6px; background: var(--cor-papel); border-radius: var(--raio-s); box-shadow: var(--sombra-3);
-  animation: wr-escala-92 300ms var(--curva-saida) 120ms backwards;
 }
 .wr-discordia__poster img, .wr-discordia__poster span { width: 100%; height: 100%; border-radius: 4px; }
 .wr-discordia__poster img { object-fit: cover; }
@@ -396,14 +387,13 @@
   position: absolute; width: 200px; height: 200px; top: 200px; border-radius: 50%;
   mix-blend-mode: screen; opacity: 0.9;
 }
-.wr-sintonia__circulo--a { left: calc(50% - 130px); background: var(--wr-lado-a); animation: wr-entra-e var(--wr-dur-entrada) var(--curva-saida) backwards; }
-.wr-sintonia__circulo--b { left: calc(50% - 70px); background: var(--wr-lado-b); animation: wr-entra-d var(--wr-dur-entrada) var(--curva-saida) backwards; }
+.wr-sintonia__circulo--a { left: calc(50% - 130px); background: var(--wr-lado-a); }
+.wr-sintonia__circulo--b { left: calc(50% - 70px); background: var(--wr-lado-b); }
 .wr-sintonia__texto { position: relative; margin-top: 16cqh; display: flex; flex-direction: column; align-items: center; }
-.wr-sintonia__numero { font-size: min(var(--tipo-95), 16cqh); color: var(--cor-luz); animation: wr-fade 200ms var(--curva-saida) 200ms backwards; }
+.wr-sintonia__numero { font-size: min(var(--tipo-95), 16cqh); color: var(--cor-luz); }
 .wr-sintonia__frase {
   font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--tipo-20); line-height: 1.25; color: var(--cor-texto);
   max-width: 280px; margin-top: 12px; text-wrap: balance;
-  animation: wr-fade 200ms var(--curva-saida) 200ms backwards;
 }
 .wr-sintonia .wr-eyebrow { position: absolute; top: 22px; }
 
@@ -414,7 +404,7 @@
   display: flex; flex-direction: column; align-items: center;
 }
 .wr-momento__grupo { flex: 1; width: 100%; min-height: 0; display: flex; flex-direction: column; justify-content: center; align-items: center; gap: min(28px, 4cqh); }
-.wr-momento__texto { padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; animation: wr-fade 200ms var(--curva-saida) backwards; }
+.wr-momento__texto { padding: 0 20px; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .wr-momento__numero { font-size: min(var(--tipo-119), 17cqh); color: var(--cor-texto); }
 .wr-momento__mes { font-size: min(var(--tipo-61), 11cqh); color: var(--cor-luz); text-wrap: balance; }
 .wr-momento__legenda { font-family: var(--fonte-titulo); font-weight: 600; font-size: var(--tipo-25); line-height: 1.15; color: var(--cor-texto); margin-top: 8px; text-wrap: balance; }
@@ -426,7 +416,6 @@
   position: relative; flex: none; width: 100%; height: 152px;
   background: var(--wr-pelicula);
   display: flex; align-items: center; gap: 12px; padding: 0 20px; overflow: hidden;
-  animation: wr-pelicula var(--wr-dur-entrada) var(--curva-saida) backwards;
 }
 .wr-pelicula::before, .wr-pelicula::after {
   content: ""; position: absolute; left: 0; right: 0; height: 6px; border-radius: 2px;
@@ -453,19 +442,14 @@
 }
 
 /* ---------- 7. o cartaz final (o ingresso) ---------- */
-.wr-cartaz .wr-fundo--palco { background:
-    radial-gradient(55% 40% at 50% 46%, var(--cor-luz-fundo), transparent 70%),
-    var(--wr-palco); }
 .wr-cartaz__vao { position: relative; flex: 1; width: 100%; min-height: 0; }
 .wr-cartaz__escala {
   position: absolute; left: 50%; top: var(--topo, 0px); width: 360px; height: 640px; margin-left: -180px;
   transform-origin: top center; transform: scale(var(--escala, 1));
-  animation: wr-ingresso var(--wr-dur-entrada) var(--curva-saida) backwards;
 }
 .wr-cartaz__lumi {
   position: absolute; z-index: 2; right: 12px; width: 88px; height: auto; pointer-events: none;
   top: calc(var(--topo, 0px) + 40px * var(--escala, 1) - 44px);
-  animation: wr-sobe-pouco 280ms var(--curva-saida) 150ms backwards;
 }
 
 /* o nó exportado: 360×640, sem fotos de fora, sem crítica */
@@ -509,23 +493,8 @@
 .wr-ingresso__marca { display: flex; align-items: center; gap: 8px; font-family: var(--fonte-titulo); font-weight: 700; font-size: var(--tipo-20); }
 .wr-ingresso__marca img { width: 32px; height: 32px; object-fit: contain; }
 
-/* ---------- movimento (todas só com "from": sem animação, o estado final já vale) ---------- */
+/* ---------- movimento: a abertura do diálogo; o resto está no bloco "modo filme" no fim ---------- */
 @keyframes wr-fade { from { opacity: 0; } }
-@keyframes wr-abre-e { from { transform: translateX(0); } to { transform: translateX(-100%); } }
-@keyframes wr-abre-d { from { transform: translateX(0); } to { transform: translateX(100%); } }
-@keyframes wr-cartaz { from { opacity: 0; transform: scale(0.96); } }
-@keyframes wr-escala { from { opacity: 0; transform: scale(0.96); } }
-@keyframes wr-escala-92 { from { opacity: 0; transform: scale(0.92); } }
-@keyframes wr-sobe-pouco { from { opacity: 0; transform: translateY(12px); } }
-@keyframes wr-mascara { from { transform: translateY(100%); } }
-@keyframes wr-barra { from { transform: scaleX(0); } }
-@keyframes wr-polaroide { from { opacity: 0; transform: translateY(24px) rotate(0); } }
-@keyframes wr-lado-a { from { transform: translateY(-16px); } }
-@keyframes wr-lado-b { from { transform: translateY(16px); } }
-@keyframes wr-entra-e { from { opacity: 0; transform: translateX(-40px); } }
-@keyframes wr-entra-d { from { opacity: 0; transform: translateX(40px); } }
-@keyframes wr-pelicula { from { opacity: 0; transform: translateX(48px); } }
-@keyframes wr-ingresso { from { opacity: 0; transform: translateY(32px) rotate(1.5deg) scale(var(--escala, 1)); } }
 
 @media (prefers-reduced-motion: reduce) {
   .wr, .wr *, .wr *::before, .wr *::after { animation: none !important; transition: none !important; }
@@ -555,11 +524,422 @@
   .wr__seta { position: relative; z-index: 4; }
   .wr__dica { position: relative; z-index: 4; }
   .wr__sala .wr-cortina { width: 50vw; }
-  .wr__sala .wr-cortina--e { transform: translateX(calc(-100% + (100vw - var(--wr-palco-l)) / 2)); }
-  .wr__sala .wr-cortina--d { transform: translateX(calc(100% - (100vw - var(--wr-palco-l)) / 2)); }
+  .wr__sala .wr-cortina--e { transform: translateX(calc(-100% + (100vw - var(--wr-palco-l)) / 2)); --fecha: calc(100% - (100vw - var(--wr-palco-l)) / 2); }
+  .wr__sala .wr-cortina--d { transform: translateX(calc(100% - (100vw - var(--wr-palco-l)) / 2)); --fecha: calc(-100% + (100vw - var(--wr-palco-l)) / 2); }
   .wr__palco .wr-cortina, .wr__palco .wr-sanefa { display: none; }
   .wr__palco { z-index: 2; }
   .wr__progresso { left: 20px; right: 20px; }
   .wr__rodape { left: 20px; right: 20px; }
   .wr__rodape--estreia .wr__pilula--creme { max-width: 350px; }
+}
+
+/* =====================================================================
+   MODO FILME (direcao-movimento.md). Só com movimento permitido: com movimento reduzido nada
+   daqui existe e a tela é a estática, no estado final.
+   Regra de ouro: o estado final é a regra normal (acima); aqui as animações só têm "from"
+   e valem só em .wr-cena--tocando (a cena que ainda toca). Os laços de fundo (respirar,
+   deriva, poeira) ficam na regra normal e também são listados na regra "tocando", para
+   continuar de onde estavam quando a cena é pulada. Animam só transform, opacity, filter,
+   clip-path e as propriedades translate/rotate/scale.
+   ===================================================================== */
+@media (prefers-reduced-motion: no-preference) {
+
+  /* ---------- a camada de cinema: grão, vinheta, tela que respira ---------- */
+  .wr__palco { isolation: isolate; }
+  .wr__palco::before {
+    content: ""; position: absolute; inset: 0; z-index: 4; pointer-events: none;
+    background: radial-gradient(ellipse at center, transparent 55%, color-mix(in srgb, var(--wr-palco) 55%, transparent));
+  }
+  .wr__palco::after {
+    content: ""; position: absolute; inset: -20%; z-index: 5; pointer-events: none;
+    opacity: 0.07;
+    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E") 0 0 / 200px 200px;
+    animation: wr-gra 500ms steps(4) infinite alternate;
+  }
+  @keyframes wr-gra { to { translate: -37px 23px; } }
+
+  /* aba em segundo plano e tela que está saindo: os laços param */
+  .wr--oculto *, .wr--oculto *::before, .wr--oculto *::after,
+  .wr__tela--sai *, .wr__tela--sai *::before, .wr__tela--sai *::after { animation-play-state: paused !important; }
+
+  /* o foco de luz do projetor respira; nas telas de estreia e cartaz ele acende */
+  .wr-fundo--palco { background: var(--wr-palco); }
+  .wr-fundo--palco::after {
+    content: ""; position: absolute; inset: 0;
+    background: radial-gradient(55% 40% at 50% 46%, var(--cor-luz-fundo), transparent 70%);
+    animation: wr-respira 3200ms ease-in-out infinite;
+  }
+  .wr-cena--tocando.wr-estreia .wr-fundo--palco,
+  .wr-cena--tocando.wr-cartaz .wr-fundo--palco { animation: wr-luz-acende 400ms var(--wr-curva-filme) backwards; }
+  @keyframes wr-respira { 50% { opacity: 0.92; } }
+  @keyframes wr-luz-acende { from { opacity: 0; transform: scale(0.6); } }
+
+  /* ---------- o corte: a tira de filme sobe (ou desce, ao voltar) ---------- */
+  .wr__tela--sai { z-index: 1; pointer-events: none; will-change: transform; }
+  .wr__tela--sai-avanca { animation: wr-sai-av var(--wr-dur-corte) var(--wr-curva-filme) both; }
+  .wr__tela--sai-volta { animation: wr-sai-vo var(--wr-dur-corte) var(--wr-curva-filme) both; }
+  .wr__tela--entra-avanca { z-index: 2; will-change: transform; animation: wr-entra-av var(--wr-dur-corte) var(--wr-curva-filme) both; }
+  .wr__tela--entra-volta { z-index: 2; will-change: transform; animation: wr-entra-vo var(--wr-dur-corte) var(--wr-curva-filme) both; }
+  @keyframes wr-sai-av { to { transform: translateY(-100%); } }
+  @keyframes wr-sai-vo { to { transform: translateY(100%); } }
+  @keyframes wr-entra-av { from { transform: translateY(100%); } }
+  @keyframes wr-entra-vo { from { transform: translateY(-100%); } }
+  /* a faixa de 18 px com furinhos entre uma tela e outra */
+  .wr__tela--entra-avanca::before, .wr__tela--entra-volta::before {
+    content: ""; position: absolute; left: 0; right: 0; height: 18px; z-index: 8; pointer-events: none;
+    background:
+      repeating-linear-gradient(90deg, transparent 0 6px, var(--wr-pipoca-25) 6px 14px, transparent 14px 20px) 0 50% / 100% 7px no-repeat,
+      var(--wr-pelicula);
+    animation: wr-tira var(--wr-dur-corte) linear both;
+  }
+  .wr__tela--entra-avanca::before { top: 0; }
+  .wr__tela--entra-volta::before { bottom: 0; }
+  @keyframes wr-tira { 0%, 65% { opacity: 1; } 100% { opacity: 0; } }
+  /* um véu de luz a 8% por 80 ms no instante do corte */
+  .wr__veu-corte {
+    position: absolute; inset: 0; z-index: 7; pointer-events: none;
+    background: var(--cor-luz); opacity: 0;
+    animation: wr-veu 80ms linear;
+  }
+  @keyframes wr-veu { from { opacity: 0.08; } to { opacity: 0; } }
+  .wr__sala--sai { animation: wr-sala-sai var(--wr-dur-corte) var(--curva-saida) both; }
+  @keyframes wr-sala-sai { to { opacity: 0; } }
+
+  /* ---------- a barra de progresso enche durante a cena ---------- */
+  .wr__segmento { position: relative; overflow: hidden; }
+  .wr__segmento-enche {
+    position: absolute; inset: 0; background: var(--cor-texto); transform-origin: left center;
+    animation: wr-enche var(--dur) linear both;
+  }
+  @keyframes wr-enche { from { transform: scaleX(0); } }
+
+  /* o botão de avançar acorda quando a cena acaba (uma vez por tela) */
+  .wr__acorda { animation: wr-acorda 600ms ease-in-out 2; }
+  @keyframes wr-acorda { 50% { scale: 1.08; } }
+
+  /* ---------- peças que várias cenas usam ---------- */
+  @keyframes wr-sobe { from { opacity: 0; transform: translateY(16px); } }
+  @keyframes wr-sobe-pouco { from { opacity: 0; transform: translateY(12px); } }
+  @keyframes wr-punch { from { transform: scale(1.12); } }
+  @keyframes wr-letra { from { transform: translateY(105%); } }
+  @keyframes wr-pal { from { opacity: 0; transform: translateY(6px); } }
+  @keyframes wr-revela { from { clip-path: inset(0 100% 0 0); } }
+  @keyframes wr-revela-baixo { from { clip-path: inset(100% 0 0 0); } }
+
+  .wr-pal { display: inline-block; }
+  .wr-letras__palavra { display: inline-block; white-space: nowrap; }
+  .wr-cena--tocando .wr-pal { animation: wr-pal var(--dur, 260ms) var(--wr-curva-filme) var(--d, 0ms) backwards; }
+  .wr-cena--tocando .wr-letras__palavra { clip-path: inset(-0.3em -0.3em -0.05em -0.3em); }
+  .wr-cena--tocando .wr-letra { display: inline-block; animation: wr-letra var(--dur, 320ms) var(--wr-curva-filme) var(--d, 0ms) backwards; }
+
+  /* ---------- as partículas (no máximo 12 por tela; o clima de cada gênero) ---------- */
+  .wr-particulas { position: absolute; inset: 0; overflow: hidden; pointer-events: none; container-type: size; }
+  .wr-particulas i {
+    position: absolute; left: var(--x); top: var(--y); display: block;
+    width: var(--t); height: var(--t); opacity: 0; background: var(--cor);
+  }
+  .wr-particulas--outros { --cor: color-mix(in srgb, var(--wr-lampada) 40%, transparent); }
+  .wr-clima .wr-particulas { --cor: color-mix(in srgb, var(--g-tinta) 35%, transparent); }
+  .wr-particulas--outros i { border-radius: 50%; animation: wr-po var(--dur) linear var(--atraso) infinite; }
+  @keyframes wr-po {
+    0% { opacity: 0; transform: translateY(0); }
+    15%, 85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-120px); }
+  }
+  .wr-particulas--romance i {
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.7-8 11-8 11z'/%3E%3C/svg%3E") center / contain no-repeat;
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M12 21s-8-5.3-8-11a4.6 4.6 0 0 1 8-3 4.6 4.6 0 0 1 8 3c0 5.7-8 11-8 11z'/%3E%3C/svg%3E") center / contain no-repeat;
+    animation: wr-coracao var(--dur) linear var(--atraso) infinite, wr-sway 3500ms ease-in-out var(--atraso) infinite alternate;
+  }
+  @keyframes wr-coracao {
+    0% { opacity: 0; transform: translateY(0); }
+    15%, 80% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-140px); }
+  }
+  @keyframes wr-sway {
+    from { translate: calc(var(--lado) * -12px) 0; }
+    to { translate: calc(var(--lado) * 12px) 0; }
+  }
+  .wr-particulas--drama i {
+    width: 2px; height: var(--t); border-radius: 1px; rotate: 15deg;
+    animation: wr-chuva var(--dur) linear var(--atraso) infinite;
+  }
+  @keyframes wr-chuva {
+    0% { opacity: 0; transform: translateY(0); }
+    10%, 85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(70cqh); }
+  }
+  .wr-particulas--comedia i {
+    width: 6px; height: var(--t); border-radius: 1px;
+    animation: wr-confete var(--dur) linear var(--atraso) infinite;
+  }
+  @keyframes wr-confete {
+    0% { opacity: 0; transform: translateY(0) rotate(0deg); }
+    10%, 85% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(75cqh) rotate(calc(var(--lado) * 540deg)); }
+  }
+  .wr-particulas--acao i {
+    width: 3px; height: 9px; border-radius: 2px;
+    animation: wr-fagulha var(--dur) linear var(--atraso) infinite;
+  }
+  @keyframes wr-fagulha {
+    0% { opacity: 0; transform: translateY(0); }
+    10% { opacity: 1; }
+    100% { opacity: 0; transform: translateY(-60cqh); }
+  }
+  .wr-particulas--terror i {
+    border-radius: 50%;
+    background: radial-gradient(circle, var(--cor), transparent 70%);
+    animation: wr-nevoa var(--dur) linear var(--atraso) infinite;
+  }
+  @keyframes wr-nevoa {
+    0% { opacity: 0; transform: translateX(-30cqw); }
+    20%, 80% { opacity: 1; }
+    100% { opacity: 0; transform: translateX(40cqw); }
+  }
+  .wr-particulas--ficcao i { border-radius: 50%; animation: wr-cintila var(--dur) ease-in-out var(--atraso) infinite; }
+  @keyframes wr-cintila {
+    0%, 100% { opacity: 0.15; transform: scale(0.6); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+  .wr-cena--tocando.wr-clima .wr-particulas { animation: wr-fade 400ms linear 800ms backwards; }
+
+  /* ---------- 1. a estreia ---------- */
+  .wr-cena--tocando .wr-cortina { will-change: transform; }
+  .wr-cena--tocando .wr-cortina--e { animation: wr-cortina-e 1900ms ease-in-out both; }
+  .wr-cena--tocando .wr-cortina--d { animation: wr-cortina-d 1900ms ease-in-out both; }
+  /* fechada, balança 6 px duas vezes (200 a 700 ms), abre com a curva da cortina e passa 2% */
+  @keyframes wr-cortina-e {
+    0%, 10.5% { translate: var(--fecha) 0; }
+    17.1% { translate: calc(var(--fecha) + 6px) 0; }
+    23.7% { translate: calc(var(--fecha) - 6px) 0; }
+    30.3% { translate: calc(var(--fecha) + 6px) 0; }
+    36.8% { translate: var(--fecha) 0; animation-timing-function: var(--wr-curva-cortina); }
+    89.5% { translate: -2% 0; animation-timing-function: ease-out; }
+    100% { translate: 0 0; }
+  }
+  @keyframes wr-cortina-d {
+    0%, 10.5% { translate: var(--fecha) 0; }
+    17.1% { translate: calc(var(--fecha) - 6px) 0; }
+    23.7% { translate: calc(var(--fecha) + 6px) 0; }
+    30.3% { translate: calc(var(--fecha) - 6px) 0; }
+    36.8% { translate: var(--fecha) 0; animation-timing-function: var(--wr-curva-cortina); }
+    89.5% { translate: 2% 0; animation-timing-function: ease-out; }
+    100% { translate: 0 0; }
+  }
+  .wr-cena--tocando .wr-estreia__cartaz { will-change: transform, opacity, filter; animation: wr-cartaz-filme 700ms var(--wr-curva-filme) 1300ms backwards; }
+  @keyframes wr-cartaz-filme { from { opacity: 0; transform: scale(1.08); filter: blur(8px); } }
+  .wr-cena--tocando .wr-estreia__casal { animation: wr-revela 500ms var(--wr-curva-filme) 2000ms backwards; }
+  .wr-cena--tocando .wr-estreia__lumi img { animation: wr-lumi-sobe 400ms var(--wr-curva-peso) 2400ms backwards; }
+  @keyframes wr-lumi-sobe { from { opacity: 0; transform: translateY(40px); } }
+  .wr-lumi-balanco { transform-origin: 50% 100%; animation: wr-balanca 4s ease-in-out 3400ms infinite; }
+  @keyframes wr-balanca { 25% { rotate: 2deg; } 75% { rotate: -2deg; } }
+  .wr-cena--tocando .wr-balao { transform-origin: 0 100%; animation: wr-balao 700ms var(--wr-curva-peso) 2700ms backwards; }
+  @keyframes wr-balao { from { opacity: 0; transform: scale(0.8); } }
+  .wr__rodape--estreia.wr-cena--tocando { animation: wr-sobe 400ms var(--wr-curva-filme) 3000ms backwards; }
+
+  /* ---------- 2. o ano em números ---------- */
+  .wr-colagem__grade { animation: wr-deriva 18s ease-in-out 1000ms infinite alternate; }
+  @keyframes wr-deriva { to { translate: -3% -2%; } }
+  .wr-cena--tocando .wr-colagem__grade img {
+    will-change: transform, opacity;
+    animation: wr-poster-chega 700ms var(--wr-curva-peso) var(--d, 0ms) backwards;
+  }
+  @keyframes wr-poster-chega { from { opacity: 0; transform: translate(var(--dx), var(--dy)) rotate(var(--rx)); } }
+  .wr-letreiro::before { display: none; }
+  .wr-letreiro > p { position: relative; }
+  .wr-cena--tocando .wr-letreiro { animation: wr-letreiro-entra 500ms var(--wr-curva-filme) 900ms backwards; }
+  @keyframes wr-letreiro-entra { from { opacity: 0; transform: scale(0.94); } }
+  .wr-lampadas { position: absolute; inset: 8px; pointer-events: none; }
+  .wr-lampadas > span { position: absolute; display: flex; justify-content: space-between; }
+  .wr-lampadas__topo { top: 0; left: 0; right: 0; height: 6px; }
+  .wr-lampadas__base { bottom: 0; left: 0; right: 0; height: 6px; flex-direction: row-reverse; }
+  .wr-lampadas__direita { right: 0; top: 14px; bottom: 14px; width: 6px; flex-direction: column; }
+  .wr-lampadas__esquerda { left: 0; top: 14px; bottom: 14px; width: 6px; flex-direction: column-reverse; }
+  .wr-lampa { display: block; width: 6px; height: 6px; }
+  .wr-lampa i {
+    display: block; width: 100%; height: 100%; border-radius: 50%; background: var(--wr-lampada);
+    animation: wr-lampa-corre 2400ms ease-in-out calc(3000ms + var(--k) * 40ms) infinite;
+  }
+  .wr-cena--tocando .wr-lampa i {
+    animation: wr-lampa-acende 160ms ease-out var(--d) backwards, wr-lampa-corre 2400ms ease-in-out calc(3000ms + var(--k) * 40ms) infinite;
+  }
+  @keyframes wr-lampa-acende { from { opacity: 0.1; } }
+  @keyframes wr-lampa-corre { 0%, 18%, 100% { opacity: 1; } 6% { opacity: 0.55; } }
+  .wr-letreiro__brilho {
+    position: absolute; left: 50%; top: 44%; width: 220px; height: 220px; margin: -110px 0 0 -110px;
+    border-radius: 50%; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle, color-mix(in srgb, var(--wr-lampada) 60%, transparent), transparent 70%);
+  }
+  .wr-cena--tocando .wr-letreiro__brilho { animation: wr-brilho 200ms ease-out 2900ms; }
+  @keyframes wr-brilho { from { opacity: 0.6; transform: scale(0.8); } to { opacity: 0; transform: scale(1.6); } }
+  .wr-cena--tocando .wr-letreiro__numero { animation: wr-punch 200ms var(--wr-curva-peso) 2900ms; }
+
+  /* ---------- 3. o clima do ano ---------- */
+  .wr-cena--tocando.wr-clima .wr-fundo { animation: wr-inunda 800ms var(--wr-curva-cortina) backwards; }
+  @keyframes wr-inunda { from { clip-path: circle(0% at 50% 40%); } to { clip-path: circle(150% at 50% 40%); } }
+  .wr-cena--tocando .wr-clima__qtd, .wr-cena--tocando .wr-clima__empate { animation: wr-sobe-pouco 400ms var(--wr-curva-filme) 1300ms backwards; }
+  .wr-cena--tocando .wr-barra__preenchimento { animation: wr-barra 500ms var(--wr-curva-peso) var(--d, 1600ms) backwards; }
+  @keyframes wr-barra { from { transform: scaleX(0); } }
+
+  /* ---------- 4. o favorito ---------- */
+  .wr-favorito__desfoque { scale: 1.15; animation: wr-kb 20s ease-in-out 900ms infinite alternate; }
+  @keyframes wr-kb { to { scale: 1.25; } }
+  .wr-cena--tocando .wr-favorito__desfoque {
+    animation: wr-desfoque-entra 900ms var(--wr-curva-filme) backwards, wr-kb 20s ease-in-out 900ms infinite alternate;
+  }
+  @keyframes wr-desfoque-entra { from { opacity: 0; transform: scale(1.13); } }
+  /* a sombra sai do quadro para uma camada própria, para animar só opacidade */
+  .wr-favorito__moldura { isolation: isolate; box-shadow: none; }
+  .wr-favorito__moldura::before {
+    content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; box-shadow: var(--sombra-3);
+  }
+  .wr-cena--tocando .wr-favorito__moldura { will-change: transform, opacity; animation: wr-queda 1000ms var(--wr-curva-peso) 300ms backwards; }
+  @keyframes wr-queda { from { opacity: 0; transform: translateY(-60vh) rotate(8deg); } }
+  .wr-cena--tocando .wr-favorito__moldura::before { animation: wr-fade 400ms linear 800ms backwards; }
+  .wr-favorito__brilho {
+    position: absolute; inset: 0; z-index: 2; overflow: hidden; border-radius: inherit; pointer-events: none;
+  }
+  .wr-favorito__brilho::before {
+    content: ""; position: absolute; top: -20%; bottom: -20%; left: 0; width: 50%;
+    background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--cor-papel) 55%, transparent), transparent);
+    transform: translateX(-120%) skewX(-15deg);
+  }
+  .wr-cena--tocando .wr-favorito__brilho::before { animation: wr-passa-brilho 600ms ease-in-out 1300ms; }
+  @keyframes wr-passa-brilho { to { transform: translateX(320%) skewX(-15deg); } }
+  .wr-cena--tocando.wr-favorito .wr-eyebrow { animation: wr-sobe 400ms var(--wr-curva-filme) 1500ms backwards; }
+  .wr-cena--tocando .wr-favorito__titulo { animation: wr-revela-baixo 400ms var(--wr-curva-filme) 1500ms backwards; }
+  .wr-cena--tocando .wr-favorito__nota { animation: wr-fade 200ms linear 1650ms backwards; }
+  .wr-cena--tocando .wr-estrela__cheia { animation: wr-estrela 260ms var(--curva-saida) calc(1800ms + var(--k) * 120ms) backwards; }
+  @keyframes wr-estrela { from { transform: scale(0); } 60% { transform: scale(1.25); } }
+  .wr-cena--tocando .wr-favorito__autor { animation: wr-fade 300ms linear 3000ms backwards; }
+
+  /* ---------- 5. cena da discórdia / em sintonia ---------- */
+  .wr-discordia .wr__lado-b {
+    top: calc(var(--wr-topo) + (100% - var(--wr-topo) - var(--wr-base)) / 2 - 6px);
+    clip-path: inset(6px 0 0 0);
+    animation: wr-divisa 5s ease-in-out 2800ms infinite;
+  }
+  /* a linha do meio oscila 6 px para cada lado */
+  @keyframes wr-divisa {
+    0%, 100% { clip-path: inset(6px 0 0 0); }
+    25% { clip-path: inset(0 0 0 0); }
+    75% { clip-path: inset(12px 0 0 0); }
+  }
+  .wr-cena--tocando.wr-discordia .wr__lado-a { animation: wr-colide-a 500ms cubic-bezier(0.5, 0, 0.75, 0) backwards, wr-treme 150ms linear 500ms; }
+  .wr-cena--tocando.wr-discordia .wr__lado-b {
+    animation: wr-colide-b 500ms cubic-bezier(0.5, 0, 0.75, 0) backwards, wr-treme 150ms linear 500ms, wr-divisa 5s ease-in-out 2800ms infinite;
+  }
+  .wr-cena--tocando.wr-discordia .wr__corpo { animation: wr-treme 150ms linear 500ms; }
+  .wr-cena--tocando .wr-lado--a { animation: wr-colide-a 500ms cubic-bezier(0.5, 0, 0.75, 0) backwards; }
+  .wr-cena--tocando .wr-lado--b { animation: wr-colide-b 500ms cubic-bezier(0.5, 0, 0.75, 0) backwards; }
+  @keyframes wr-colide-a { from { transform: translateY(-100dvh); } }
+  @keyframes wr-colide-b { from { transform: translateY(100dvh); } }
+  @keyframes wr-treme { 0%, 100% { translate: 0 0; } 25% { translate: 4px 0; } 50% { translate: -4px 0; } 75% { translate: 2px 0; } }
+  .wr-discordia__luz {
+    position: absolute; left: 0; right: 0; height: 2px; opacity: 0; pointer-events: none;
+    top: calc(var(--wr-topo) + (100% - var(--wr-topo) - var(--wr-base)) / 2 - 1px);
+    background: var(--cor-luz); box-shadow: 0 0 12px var(--cor-luz);
+  }
+  .wr-cena--tocando .wr-discordia__luz { animation: wr-linha-luz 200ms ease-out 500ms; }
+  @keyframes wr-linha-luz {
+    0% { opacity: 1; transform: scaleX(0); }
+    60% { opacity: 1; transform: scaleX(1); }
+    100% { opacity: 0; transform: scaleX(1); }
+  }
+  .wr-cena--tocando .wr-discordia__poster { will-change: transform, opacity; animation: wr-poster-cai 700ms var(--wr-curva-peso) 700ms backwards; }
+  @keyframes wr-poster-cai { from { opacity: 0; transform: scale(1.4); } }
+  .wr-cena--tocando .wr-lado__nota--maior b { animation: wr-punch 200ms var(--wr-curva-peso) 2100ms; }
+  .wr-cena--tocando .wr-discordia__titulo { animation: wr-sobe 400ms var(--wr-curva-filme) 2200ms backwards; }
+  .wr-cena--tocando .wr-discordia__dif { animation: wr-sobe-pouco 400ms var(--wr-curva-filme) 2350ms backwards; }
+
+  .wr-sintonia__circulos { transform-origin: 50% 300px; animation: wr-bate 1600ms ease-in-out 2800ms infinite; }
+  @keyframes wr-bate { 50% { transform: scale(1.03); } }
+  .wr-cena--tocando .wr-sintonia__circulo--a { animation: wr-circulo-e 1200ms var(--wr-curva-filme) backwards; }
+  .wr-cena--tocando .wr-sintonia__circulo--b { animation: wr-circulo-d 1200ms var(--wr-curva-filme) backwards; }
+  @keyframes wr-circulo-e { from { opacity: 0; transform: translateX(-120px); } }
+  @keyframes wr-circulo-d { from { opacity: 0; transform: translateX(120px); } }
+  .wr-sintonia__brilho {
+    position: absolute; left: calc(50% - 70px); top: 200px; width: 140px; height: 200px;
+    border-radius: 50%; opacity: 0; mix-blend-mode: screen;
+    background: radial-gradient(closest-side, var(--cor-luz), transparent);
+  }
+  .wr-cena--tocando .wr-sintonia__brilho { animation: wr-sint-brilho 400ms ease-out 1200ms; }
+  @keyframes wr-sint-brilho { 0%, 100% { opacity: 0; } 50% { opacity: 0.45; } }
+  .wr-cena--tocando .wr-sintonia__numero { animation: wr-punch 200ms var(--wr-curva-peso) 2200ms; }
+
+  /* ---------- 6. momento especial ---------- */
+  .wr-pelicula { width: calc(100% + 40px); align-self: flex-start; animation: wr-pelicula-deriva 12s ease-in-out 3000ms infinite alternate; }
+  .wr-pelicula::before, .wr-pelicula::after { left: -20px; right: -20px; }
+  @keyframes wr-pelicula-deriva { to { translate: -40px 0; } }
+  .wr-cena--tocando .wr-pelicula {
+    will-change: transform, opacity, filter;
+    animation: wr-pelicula-entra 1600ms cubic-bezier(0.2, 0.8, 0.2, 1) backwards, wr-pelicula-deriva 12s ease-in-out 3000ms infinite alternate;
+  }
+  @keyframes wr-pelicula-entra { from { opacity: 0; transform: translateX(110%); filter: blur(6px); } 70% { filter: blur(0); } }
+  .wr-cena--tocando .wr-pelicula::before, .wr-cena--tocando .wr-pelicula::after { animation: wr-perfura 400ms linear 4; }
+  @keyframes wr-perfura { to { translate: -20px 0; } }
+  .wr-cena--tocando .wr-quadro { animation: wr-acende-quadro 300ms ease-out var(--d, 1200ms) backwards; }
+  @keyframes wr-acende-quadro { from { filter: brightness(0.4); } }
+
+  /* ---------- 7. o cartaz final (o ingresso é "impresso") ---------- */
+  .wr-cartaz__vao { animation: wr-flutua 4s ease-in-out 3400ms infinite; }
+  @keyframes wr-flutua { 50% { translate: 0 -4px; } }
+  .wr-cena--tocando .wr-cartaz__escala {
+    will-change: transform, clip-path;
+    animation: wr-imprime 1200ms linear 200ms backwards, wr-imprime-vai 1200ms linear 200ms backwards, wr-assenta 300ms var(--wr-curva-peso) 1400ms;
+  }
+  @keyframes wr-imprime { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+  /* de cima para baixo, com a tremida da impressora a cada 80 ms */
+  @keyframes wr-imprime-vai {
+  0% { translate: -1px -12px; }
+  6.67% { translate: 1px -11.2px; }
+  13.33% { translate: -1px -10.4px; }
+  20% { translate: 1px -9.6px; }
+  26.67% { translate: -1px -8.8px; }
+  33.33% { translate: 1px -8px; }
+  40% { translate: -1px -7.2px; }
+  46.67% { translate: 1px -6.4px; }
+  53.33% { translate: -1px -5.6px; }
+  60% { translate: 1px -4.8px; }
+  66.67% { translate: -1px -4px; }
+  73.33% { translate: 1px -3.2px; }
+  80% { translate: -1px -2.4px; }
+  86.67% { translate: 1px -1.6px; }
+  93.33% { translate: -1px -0.8px; }
+  100% { translate: 0px -0px; }
+  }
+  @keyframes wr-assenta {
+    from { scale: 1.02; rotate: 0deg; }
+    50% { rotate: -1.5deg; }
+    to { scale: 1; rotate: 0deg; }
+  }
+  .wr-cartaz__selo {
+    position: absolute; z-index: 3; top: 303px; right: 46px; padding: 2px 8px;
+    border: 2px solid var(--cachecol-600); border-radius: var(--raio-s); color: var(--cachecol-600);
+    font-weight: 800; font-size: var(--tipo-14); letter-spacing: 0.12em; text-transform: uppercase; line-height: 1.1;
+    rotate: -6deg; pointer-events: none;
+  }
+  .wr-cena--tocando .wr-cartaz__selo { animation: wr-carimba 300ms var(--wr-curva-peso) 1600ms backwards; }
+  @keyframes wr-carimba { from { opacity: 0; scale: 1.6; rotate: -12deg; } }
+  .wr-pipocas { position: absolute; inset: 0; pointer-events: none; }
+  .wr-pipoca {
+    position: absolute; z-index: 3; left: var(--x); width: 26px; height: 26px; opacity: 0;
+    top: calc(var(--topo, 0px) + 560px * var(--escala, 1));
+    animation: wr-pipoca-y var(--dur) linear var(--d), wr-pipoca-x var(--dur) linear var(--d), wr-pipoca-giro var(--dur) linear var(--d);
+  }
+  .wr-pipoca svg { display: block; width: 100%; height: 100%; fill: var(--cor-papel); }
+  .wr-pipoca svg .wr-pipoca__miolo { fill: var(--cachecol-600); }
+  @keyframes wr-pipoca-y {
+    0% { opacity: 1; transform: translateY(0); animation-timing-function: cubic-bezier(0.2, 0.7, 0.4, 1); }
+    45% { opacity: 1; transform: translateY(calc(var(--alto) * -1)); animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+    85% { opacity: 1; transform: translateY(var(--queda)); }
+    100% { opacity: 0; transform: translateY(var(--queda)); }
+  }
+  @keyframes wr-pipoca-x { to { translate: var(--dx) 0; } }
+  @keyframes wr-pipoca-giro { to { rotate: var(--rot); } }
+  .wr-cena--tocando .wr-cartaz__lumi { animation: wr-lumi-espia 500ms var(--wr-curva-peso) 2000ms backwards, wr-aplaude 400ms ease-in-out 2500ms 2; }
+  @keyframes wr-lumi-espia { from { opacity: 0; transform: translateY(30px); } }
+  @keyframes wr-aplaude { 25% { rotate: 4deg; } 75% { rotate: -4deg; } }
+  .wr__rodape--cartaz.wr-cena--tocando { animation: wr-sobe 600ms var(--wr-curva-filme) 2800ms backwards; }
 }

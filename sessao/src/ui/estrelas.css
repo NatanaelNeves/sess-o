@@ -1,0 +1,74 @@
+/* Estrelas: a única definição de .stars e .stars__icon do app.
+   Leitura (14 a 24 px) e "avaliar" (40 px, alvo de toque 44×44 por estrela). */
+.stars {
+  --star-size: 20px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.stars__trilho { display: inline-flex; gap: 2px; }
+.stars__icon {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  cursor: default;
+  /* o contorno da estrela vazia: 3,5:1 sobre o cartão */
+  color: var(--cor-estrela-vazia);
+}
+.stars__icon svg { display: block; }
+.stars__icon--active { color: var(--gold); }
+.stars__icon--active svg { fill: var(--gold); }
+
+/* meia estrela: a estrela vazia por baixo e a metade esquerda cheia por cima */
+.stars__forma { position: relative; display: inline-flex; line-height: 0; }
+.stars__metade {
+  position: absolute;
+  top: 0; bottom: 0; left: 0;
+  width: 50%;
+  overflow: hidden;
+  color: var(--gold);
+  pointer-events: none;
+}
+.stars__metade svg { fill: var(--gold); }
+
+.stars__valor {
+  font-size: 14px;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+  color: var(--gold);
+}
+
+/* avaliar: 5 alvos de 44×44 lado a lado, sem folga, para o dedo arrastar de uma ponta à outra */
+.stars--avaliar { gap: 8px; }
+.stars--avaliar .stars__trilho {
+  gap: 0;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: pointer;
+}
+.stars--avaliar .stars__icon { width: 44px; height: 44px; cursor: pointer; }
+.stars[role="slider"] { border-radius: 8px; }
+.stars[role="slider"]:focus-visible { outline: 2px solid var(--gold); outline-offset: 4px; }
+
+/* ao mudar a nota, a estrela cresce 1,25× e volta com mola; dois nomes de animação
+   alternam para a mesma estrela poder repetir o pulso */
+.stars__icon--pulso-a .stars__forma { animation: estrela-pulso-a var(--dur-curta) var(--curva-mola); }
+.stars__icon--pulso-b .stars__forma { animation: estrela-pulso-b var(--dur-curta) var(--curva-mola); }
+@keyframes estrela-pulso-a { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@keyframes estrela-pulso-b { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1); } }
+@media (prefers-reduced-motion: reduce) {
+  .stars__icon--pulso-a .stars__forma, .stars__icon--pulso-b .stars__forma { animation: none; }
+}
+
+/* nota de fora (TMDB, 0 a 10): texto, nunca estrela */
+.nota-externa {
+  color: var(--cor-nota-externa);
+  font-size: var(--tipo-12);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}

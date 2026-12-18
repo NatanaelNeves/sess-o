@@ -187,7 +187,7 @@
   overflow-wrap: anywhere;
 }
 .prog__meta { margin-top: 6px; font-size: 13px; color: var(--text-secondary); }
-.prog__nota { margin-left: 10px; color: var(--lente); font-weight: 700; }
+.prog__nota { margin-left: 10px; }
 .prog__motivo {
   margin-top: 14px;
   max-width: 30ch;

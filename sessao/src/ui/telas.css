@@ -440,7 +440,7 @@
   color: var(--text-secondary);
 }
 .wl-card__prio { color: var(--perigo-texto); font-weight: 700; }
-.wl-card__tmdb { color: var(--lente); font-weight: 700; font-variant-numeric: tabular-nums; }
+.wl-card__tmdb { font-weight: 500; }
 .wl-card--saga .saga-bar > span { background: var(--lente); }
 
 /* quem quer ver: as poltronas do casal acendem */
@@ -1027,13 +1027,9 @@
 .critica-row__date { margin-left: 0; font-size: 12px; color: var(--text-tertiary); }
 .critica-row__nota {
   margin-left: auto;
-  padding: 3px 8px;
-  border-radius: 4px;
-  background: var(--lente);
-  color: #2b1716;
-  font-size: 13px;
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
+  display: inline-flex;
+  align-items: center;
+  color: var(--lente);
 }
 .critica-row__text { margin-top: 6px; font-family: var(--font-display); font-style: italic; font-size: 16px; line-height: 1.4; color: var(--pipoca); }
 .critica-row__text q { quotes: "“" "”"; }
@@ -1781,3 +1777,4 @@
 .cine-photo__icone { display: grid; place-items: center; color: var(--lente); }
 /* entre "Onde assistimos?" e as fotos, o respiro de uma seção nova */
 .ns-where { margin-bottom: 28px; }
+

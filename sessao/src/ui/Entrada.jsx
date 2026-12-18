@@ -302,7 +302,7 @@ const ProvaDaNota = () => {
       <span className={`ent-prova__nome ent-prova__nome--${tipo}`}>{nome}</span>
       <span className="ent-prova__coracoes">
         {NOTAS.map(v => (
-          <button key={v} type="button" aria-pressed={valor === v} aria-label={`${nome} dá ${v * 2}`}
+          <button key={v} type="button" aria-pressed={valor === v} aria-label={`${nome} dá ${v} ${v === 1 ? "estrela" : "estrelas"}`}
             className={`ent-prova__coracao ent-prova__coracao--${tipo} ${v <= valor ? "is-on" : ""}`}
             onClick={() => setValor(v)}>
             <Coracao/>

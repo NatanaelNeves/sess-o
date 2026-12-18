@@ -180,25 +180,6 @@
 
 /* Nav item */
 
-.stars {
-  display: flex;
-  gap: 3px;
-}
-
-.stars__icon {
-  line-height: 1;
-  color: rgba(255, 255, 255, 0.15);
-  transition: color 150ms var(--ease), transform 150ms var(--ease);
-}
-
-.stars__icon--active {
-  color: var(--gold);
-}
-
-.stars__icon--active svg {
-  fill: var(--gold);
-}
-
 
 .icon-button,
 .button {
@@ -391,13 +372,6 @@
   border-color: rgba(201,57,74,0.5);
 }
 /* positioning handled by .poster-delete rule below */
-
-/* stars interactive */
-.stars { --star-size: 20px; display:inline-flex; gap:6px; align-items:center; }
-.stars__icon { color: rgba(255,255,255,0.15); cursor: default; font-size: var(--star-size); line-height:1; display:inline-block; transition: transform 140ms var(--ease), color 140ms var(--ease); }
-.stars__icon.clickable { cursor:pointer; }
-.stars__icon.clickable:hover { transform: scale(1.12); color: var(--gold); }
-.stars__icon--active { color: var(--gold); }
 
 /* safe area already handled in main .app-shell__nav definition */
 

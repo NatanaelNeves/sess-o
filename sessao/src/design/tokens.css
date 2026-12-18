@@ -1,0 +1,18 @@
+/* Tokens da revisão de design (docs/revisao-design-premium.md, seção 4.2).
+   Por enquanto só os que o pacote P0 (T1 a T5) usa; a T6 completa este arquivo. */
+:root {
+  /* estrela vazia: 3,5:1 sobre o cartão (antes 1,76:1), para a meia estrela não parecer quebrada */
+  --cor-estrela-vazia: #806a6e;
+  /* nota de fora do app (TMDB): texto cinza-quente, 8,4:1 sobre o cartão */
+  --cor-nota-externa: #c4b0a6;
+  --tipo-12: 0.75rem;
+  /* "mola": só em coisas pequenas (estrela, coração, selo) */
+  --curva-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --dur-curta: 180ms;
+  /* barra de envio: o âmbar da lente */
+  --cor-envio: #ffb54a;
+  --cor-chegou: #7fd19a;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-curta: 0ms; }
+}

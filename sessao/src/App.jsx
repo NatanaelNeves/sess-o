@@ -1,4 +1,4 @@
-﻿import { useState, useEffect, useRef, useMemo, Component, Fragment } from "react";
+﻿import { useState, useEffect, useRef, useMemo, useContext, Component, Fragment } from "react";
 import { createPortal } from "react-dom";
 import { useCallback } from "react";
 import { auth, db } from "./firebase";
@@ -15,7 +15,7 @@ import {
 } from "firebase/auth";
 import {
   collection, doc, addDoc, setDoc, updateDoc, deleteDoc, deleteField,
-  onSnapshot, query, where, getDocs, getDoc, writeBatch, FieldPath,
+  onSnapshot, query, where, getDocs, getDoc, writeBatch, FieldPath, enableNetwork, disableNetwork,
 } from "firebase/firestore";
 import { toPng } from "html-to-image";
 import "./App.css";
@@ -41,12 +41,18 @@ import Gaveta from "./ui/Gaveta.jsx";
 import Avisos from "./ui/Avisos.jsx";
 import useAvisos from "./ui/useAvisos.js";
 import "./ui/telas.css";
+import "./ui/estrelas.css";
+import NotaExterna from "./ui/NotaExterna.jsx";
 import "./ui/identity.css";
 import "./ui/nativo.css";
 import { buildReviewPayload, canWriteReview } from "./reviewPermissions.js";
 import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoUpload";
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
 import { chunkItems } from "./accountDeletion.js";
+import { notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
+import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
+import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
+import BarraEnvio from "./ui/BarraEnvio.jsx";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
@@ -194,7 +200,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
   const ratings = users.map(u => entry.reviews?.[u]?.rating || 0).filter(Boolean);
   const hasRating = ratings.length > 0;
   const avg = hasRating ? ratings.reduce((a, b) => a + b, 0) / ratings.length : 0;
-  const starsFilled = Math.round(avg);
+  const starsFilled = Math.round(avg * 2) / 2; // de meia em meia estrela
   // Lumi ganha personalidade conforme o contexto: comemora um 10, se assusta no terror,
   // abraça um coração no romance, segura pipoca no cinema ou aponta pra nota por padrão
   const genresLower = (entry.genres || []).map(g => g.toLowerCase());
@@ -451,14 +457,24 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
       let sx = W / 2 - rowW / 2;
       const starY = top + starSize;
       for (let i = 0; i < 5; i++) {
-        ctx.fillStyle = i < starsFilled ? "#e8b84b" : "rgba(255,255,255,0.16)";
+        ctx.fillStyle = i < starsFilled - 0.5 ? "#e8b84b" : "rgba(255,255,255,0.16)";
         ctx.fillText("★", sx, starY);
+        if (starsFilled === i + 0.5) {
+          // meia estrela: só a metade esquerda em dourado
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(sx, starY - starSize, glyphW / 2, starSize * 1.3);
+          ctx.clip();
+          ctx.fillStyle = "#e8b84b";
+          ctx.fillText("★", sx, starY);
+          ctx.restore();
+        }
         sx += glyphW + starGap;
       }
       ctx.textAlign = "center";
 
       ctx.font = `700 ${ratingFs}px 'Inter', Arial, sans-serif`;
-      const numText = nota10(avg);
+      const numText = notaEstrelas(avg);
       const numW = ctx.measureText(numText).width;
       const numY = starY + (isStory ? 26 : 18) + ratingFs * 0.82;
       const numGrad = ctx.createLinearGradient(0, numY - ratingFs, 0, numY + 8);
@@ -723,16 +739,82 @@ const Ic = ({ n, s=20, style={} }) => {
   );
 };
 
-const Stars = ({ val=0, onChange, size=20 }) => (
-  <div className="stars" style={{ ['--star-size']: `${size}px` }}>
-    {[1,2,3,4,5].map(i => (
-      <span key={i} onClick={() => onChange?.(i===val?0:i)}
-        className={`stars__icon ${i<=val ? "stars__icon--active" : ""} ${onChange ? "clickable" : ""}`}>
-        <Ic n="star" s={Math.max(10, size-4)} />
-      </span>
-    ))}
-  </div>
-);
+// Estrelas de 0 a 5, de meia em meia. Sem `onChange` é só leitura (mostra a nota dada, com a
+// meia estrela desenhada). Com `onChange` é o tamanho "avaliar": estrelas de 40 px, cada uma
+// com alvo de toque de 44×44 (a meia estrela tem 22 px de largura). Dá para tocar, arrastar
+// o dedo (a nota muda ao vivo) ou usar as setas do teclado; cada mudança vibra de leve.
+const Stars = ({ val=0, onChange, size=20, label }) => {
+  const formas = estrelasDaNota(val);
+  const trilho = useRef(null);
+  const gesto = useRef(null);
+  const [pulso, setPulso] = useState({ i: -1, n: 0 });
+  const mudar = v => {
+    onChange(v);
+    hapticSelect();
+    setPulso(p => ({ i: Math.ceil(v) - 1, n: p.n + 1 }));
+  };
+  const valorDoPonto = e => {
+    const r = trilho.current.getBoundingClientRect();
+    return valorDaPosicao(e.clientX - r.left, r.width);
+  };
+  // No mouse a nota muda assim que aperta. No dedo só quando ele solta ou desliza para o
+  // lado: se começou a rolar a página para cima ou para baixo, o toque é cancelado e a nota fica.
+  const aoApertar = e => {
+    if (e.pointerType === "mouse" && e.button !== 0) return;
+    e.currentTarget.setPointerCapture?.(e.pointerId);
+    const v = valorDoPonto(e);
+    gesto.current = { inicio: val, ultimo: v, mudou: false };
+    if (e.pointerType !== "touch" && v !== val) { gesto.current.mudou = true; mudar(v); }
+  };
+  const aoArrastar = e => {
+    const g = gesto.current;
+    if (!g) return;
+    const v = valorDoPonto(e);
+    if (v !== g.ultimo || (!g.mudou && v !== g.inicio)) {
+      g.ultimo = v;
+      g.mudou = true;
+      mudar(v);
+    }
+  };
+  const aoSoltar = e => {
+    const g = gesto.current;
+    gesto.current = null;
+    if (!g || e.type === "pointercancel") return;
+    if (!g.mudou) {
+      const v = valorDoPonto(e);
+      mudar(v === g.inicio ? 0 : v); // tocar de novo na nota que já está dada tira a nota
+    }
+  };
+  const teclado = e => {
+    const dir = e.key === "ArrowRight" || e.key === "ArrowUp" ? 1 : e.key === "ArrowLeft" || e.key === "ArrowDown" ? -1 : 0;
+    if (!dir) return;
+    e.preventDefault();
+    const v = passoDaNota(val, dir);
+    if (v !== val) mudar(v);
+  };
+  const tamanho = onChange ? 40 : size;
+  const icone = onChange ? 40 : Math.max(10, size - 4);
+  const eixo = onChange
+    ? { role: "slider", tabIndex: 0, "aria-label": label || "Sua nota em estrelas", "aria-valuemin": 0, "aria-valuemax": 5, "aria-valuenow": val || 0, "aria-valuetext": textoDaNota(val), onKeyDown: teclado }
+    : { role: "img", "aria-label": textoDaNota(val) };
+  const gestos = onChange ? { onPointerDown: aoApertar, onPointerMove: aoArrastar, onPointerUp: aoSoltar, onPointerCancel: aoSoltar } : {};
+  return (
+    <div className={`stars ${onChange ? "stars--avaliar" : ""}`} style={{ ['--star-size']: `${tamanho}px` }} {...eixo}>
+      <div ref={trilho} className="stars__trilho" {...gestos}>
+        {formas.map((forma, k) => (
+          <span key={k}
+            className={`stars__icon ${forma === "cheia" ? "stars__icon--active" : ""} ${pulso.n > 0 && pulso.i === k ? (pulso.n % 2 ? "stars__icon--pulso-a" : "stars__icon--pulso-b") : ""}`}>
+            <span className="stars__forma">
+              <Ic n="star" s={icone} />
+              {forma === "meia" && <span className="stars__metade" aria-hidden="true"><Ic n="star" s={icone} /></span>}
+            </span>
+          </span>
+        ))}
+      </div>
+      {onChange && val > 0 && <span className="stars__valor" aria-hidden="true">{notaEstrelas(val)}</span>}
+    </div>
+  );
+};
 
 // confirm modal
 const ConfirmModal = ({ message, onConfirm, onCancel }) => (
@@ -1330,7 +1412,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
                 <div className="ns-hero__title">{movie.title}</div>
                 <div className="ns-hero__meta">
                   {[movie.year, movie.genres?.slice(0, 2).join(" · "), runtimeLabel].filter(Boolean).join(" · ")}
-                  {movie.tmdbRating && <> · <b>★ {movie.tmdbRating}</b></>}
+                  {notaExterna(movie.tmdbRating) && <> · <NotaExterna valor={movie.tmdbRating}/></>}
                 </div>
               </div>
             </div>
@@ -1484,7 +1566,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
           <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua avaliação</div>
           <div className="ns-rate__row">
             <AvaGrad name={currentUser} users={users}/>
-            <Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)} size={28}/>
+            <Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)}/>
           </div>
 
           {myRating > 0 && (
@@ -1507,7 +1589,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
             verdict={myRating && partnerRating ? coupleVerdict(Math.abs(myRating - partnerRating)).label : null}/>
 
           <button onClick={handleSave} disabled={saving} className="pill pill--primary pill--block" style={{ marginTop: 16 }}>
-            {saving ? "Guardando…" : "Guardar essa memória"}
+            {saving ? "Enviando…" : "Guardar essa memória"}
           </button>
           <div className="ns-cta-sub">Ela fará parte da história de vocês.</div>
         </div>
@@ -1628,8 +1710,6 @@ const AddWatchlistModal = ({ currentUser, onSave, onSaveSaga, onClose }) => {
 };
 
 // ---------- helpers do design v3 ----------
-// Notas exibidas na escala 0–10 do design (média das estrelas ×2, vírgula pt-BR)
-const nota10 = v => (v * 2).toFixed(1).replace(".", ",");
 // Saudação contextual do header da Home ("Quarta à noite ✦")
 const contextGreeting = () => {
   const d = new Date();
@@ -1654,25 +1734,25 @@ const mediaEntry = e => {
   return rs.length ? rs.reduce((a, b) => a + b, 0) / rs.length : 0;
 };
 // Frase dinâmica do card de compartilhamento — varia conforme os dados reais da sessão
-// (10/10 do ano > favorito do casal > recomendação forte > cinema > número da sessão)
+// (5 estrelas do ano > favorito do casal > recomendação forte > cinema > número da sessão)
 const specialInfoFor = (entry, watched, users) => {
   const ratings = users.map(u => entry.reviews?.[u]?.rating || 0);
   const rated = ratings.filter(Boolean);
   if (!rated.length) return null;
   const bothRated = users.length === 2 && ratings.every(r => r > 0);
   const avg = rated.reduce((a, b) => a + b, 0) / rated.length;
-  const perfect10 = bothRated && ratings.every(r => r === 5);
+  const notaMaxima = bothRated && ratings.every(r => r === 5);
   const entryYear = (entry.date || entry.createdAt || "").slice(0, 4);
   const entryMonth = (entry.date || entry.createdAt || "").slice(0, 7);
   const list = watched || [];
 
-  if (perfect10) {
+  if (notaMaxima) {
     const yearPerfects = list
       .filter(w => (w.date || w.createdAt || "").slice(0, 4) === entryYear
         && users.every(u => (w.reviews?.[u]?.rating) === 5))
       .sort((a, b) => new Date(a.date || a.createdAt) - new Date(b.date || b.createdAt));
     const isFirst = yearPerfects[0]?.id === entry.id;
-    return { emoji: "🏆", text: isFirst ? "Nosso primeiro 10/10 do ano" : "Nota máxima do casal" };
+    return { emoji: "🏆", text: isFirst ? "Nosso primeiro 5 estrelas do ano" : "Nota máxima do casal" };
   }
   if (entry.emotions?.includes("choramos")) return { emoji: "🥹", text: "Ainda estamos pensando nesse final" };
   if ((bothRated && ratings.every(r => r >= 4)) || entry.emotions?.includes("favorita")) {
@@ -1714,12 +1794,15 @@ const COUPLE_VERDICTS = [
   { emoji:"🎭", label:"Opiniões opostas" },
   { emoji:"🙃", label:"Polos opostos" },
 ];
-const coupleVerdict = diff => COUPLE_VERDICTS[Math.min(diff,4)];
+const coupleVerdict = diff => COUPLE_VERDICTS[Math.min(Math.ceil(diff),4)];
 // detail modal — "Detalhe do filme · crítica do casal" + série (v3)
 const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveReview, currentUser, fromWatchlist, onUpdateStatus, onContinueEpisode, onToggleTogether, onDelete, onAlsoWant, prefs, watched = [], coupleId }) => {
   const [inlineRating, setInlineRating] = useState(0);
   const [inlineText, setInlineText] = useState("");
-  const [savingReview, setSavingReview] = useState(false);
+  const [envio, setEnvio] = useState("parado"); // parado | enviando | chegou | guardada
+  const fechaEnvio = useRef(null);
+  useEffect(() => () => clearTimeout(fechaEnvio.current), []);
+  const pendentes = useContext(PendentesCtx);
   const [editingMine, setEditingMine] = useState(false);
   const [statusDropdown, setStatusDropdown] = useState(false);
   const statusRef = useRef(null);
@@ -1786,13 +1869,19 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
     setEditingMine(true);
   };
 
+  // Botão: Enviando… → Chegou para {parceiro} ✓ → o formulário fecha. Se o servidor não
+  // responde em 4 s, diz que ficou guardada neste aparelho. Se recusa, volta ao normal e o
+  // texto continua ali para tentar de novo.
+  const parceiro = users.find(u => u !== currentUser) || "";
   const handleInlineSave = async () => {
-    setSavingReview(true);
-    try {
-      await onSaveReview(entry.id, currentUser, { rating: inlineRating, text: inlineText });
-    } finally {
-      setSavingReview(false);
-      setEditingMine(false);
+    if (envio !== "parado") return;
+    // a nota entra no cache do aparelho na hora; o formulário fica até o botão contar o fim
+    setEditingMine(true);
+    const fim = await onSaveReview(entry.id, currentUser, { rating: inlineRating, text: inlineText }, setEnvio);
+    if (fim === "chegou" || fim === "guardada") {
+      fechaEnvio.current = setTimeout(() => { setEnvio("parado"); setEditingMine(false); }, 1200);
+    } else {
+      setEnvio("parado");
     }
   };
 
@@ -2046,9 +2135,10 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                       <div className="critica-row__head">
                         <span className="critica-row__name">{u}</span>
                         {fmtRevDate() && <span className="critica-row__date">{fmtRevDate()}</span>}
-                        {rev.rating > 0 && <span className="critica-row__nota">{nota10(rev.rating)}</span>}
+                        {rev.rating > 0 && <span className="critica-row__nota"><Stars val={rev.rating} size={20}/></span>}
                       </div>
                       {rev.text && <p className="critica-row__text"><q>{rev.text}</q></p>}
+                      {u === currentUser && pendentes.has(entry.id) && <div className="critica-row__envio" role="status">Enviando…</div>}
                       {u === currentUser && onSaveReview && (
                         <button className="critica-row__editar" onClick={startEditMine}><Ic n="edit" s={13}/> Editar minha crítica</button>
                       )}
@@ -2084,20 +2174,20 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Vocês assistiram — qual foi a sua nota?"}</div>
             <div className="inline-review__rating-row">
               <AvaGrad name={currentUser} users={users} size={24}/>
-              <Stars val={inlineRating} onChange={setInlineRating} size={22}/>
+              <Stars val={inlineRating} onChange={setInlineRating}/>
             </div>
             <textarea value={inlineText} onChange={e => setInlineText(e.target.value)}
               placeholder="Sua crítica..." rows={2}
               className="review-inline__textarea"/>
             <div className="inline-review__actions">
-              {editingMine && (
+              {editingMine && hasMyReview && envio === "parado" && (
                 <button onClick={() => setEditingMine(false)} className="review-inline__button review-inline__button--ghost">
                   Cancelar
                 </button>
               )}
-              <button onClick={handleInlineSave} disabled={savingReview || !inlineRating}
-                className="review-inline__button">
-                {savingReview ? "Salvando..." : (editingMine ? "Salvar alterações" : "Salvar crítica")}
+              <button onClick={handleInlineSave} disabled={!inlineRating && envio === "parado"}
+                className={"review-inline__button" + (envio === "chegou" ? " review-inline__button--chegou" : "")} aria-live="polite">
+                {rotuloDoEnvio(envio, parceiro, hasMyReview ? "Salvar alterações" : "Salvar crítica")}
               </button>
             </div>
           </div>
@@ -2155,7 +2245,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               href={entry.imdbId
                 ? `https://www.imdb.com/title/${entry.imdbId}`
                 : `https://www.themoviedb.org/${entry.type === "tv" ? "tv" : "movie"}/${entry.tmdbId}`}>
-              {entry.imdbId ? "IMDB · TMDB" : "TMDB"}{entry.tmdbRating ? ` ★ ${entry.tmdbRating}` : ""} ↗
+              {entry.imdbId ? "IMDB · " : ""}{textoNotaExterna("TMDB", entry.tmdbRating) || "TMDB"} ↗
             </a>
           </div>
         )}
@@ -2747,21 +2837,33 @@ const DemoAvisos = ({ avisar }) => {
 
 // ?v3demo&p=app: o app inteiro com dados de exemplo, para testar abas, o +,
 // a memória de rolagem e o voltar deslizando sem precisar entrar
+// &envio=lento: o "servidor" demora 7 s para responder (como com a rede travada no iPhone);
+// sem isso, responde em 0,7 s. Serve para ver o botão, a linha "Enviando…" e a barra de envio.
 const DemoApp = () => {
   const { page, irPara, navRef } = useAbas();
+  const lento = new URLSearchParams(window.location.search).get("envio") === "lento";
+  const [pendentes, setPendentes] = useState(() => new Set());
+  const faseDoEnvio = useFaseDaBarra(pendentes.size > 0);
+  const salvarDemo = async (id, user, review, aoMudar) => {
+    setPendentes(p => new Set(p).add(id));
+    const escrita = new Promise(ok => setTimeout(ok, lento ? 7000 : 700));
+    escrita.then(() => setPendentes(p => { const n = new Set(p); n.delete(id); return n; }));
+    return acompanharEnvio(escrita, { aoMudar });
+  };
   const [mais, setMais] = useState(false);
   const [ajustes, setAjustes] = useState(false);
   const demoPrefs = { lumiComments: true, fridayReminders: false, onThisDay: true };
   return (
+    <PendentesCtx.Provider value={pendentes}>
     <div className="v3-shell">
       <div className="app-shell__content">
         <div key={page} className="v3-page">
           {page === "home" && <HomePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} currentUser="Ana" users={DEMO_USERS}
-            onEscolher={noop} onAdd={noop} onSaveReview={noop} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
+            onEscolher={noop} onAdd={noop} onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
             onOpenSettings={() => setAjustes(true)} onOpenTicket={noop} onOpenCheckin={noop} onGoWatchlist={() => irPara("watchlist")}
             onGoDiary={() => irPara("diary")} onGoProfile={() => irPara("profile")} onEdit={noop} prefs={demoPrefs}/>}
           {page === "diary" && <DiaryPage watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop} onEdit={noop}
-            onSaveReview={noop} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop} onAddToWatchlist={noop} prefs={demoPrefs}/>}
+            onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop} onAddToWatchlist={noop} prefs={demoPrefs}/>}
           {page === "watchlist" && <WatchlistPage watchlist={DEMO_WATCHLIST} watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop}
             onMarkWatched={noop} onEscolher={noop} onAlsoWant={noop} onPlan={noop} onOpenTicket={noop} onCheckin={noop} prefs={demoPrefs}/>}
           {page === "profile" && <ProfilePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} users={DEMO_USERS}
@@ -2772,7 +2874,9 @@ const DemoApp = () => {
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
       <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
+      <BarraEnvio fase={faseDoEnvio}/>
     </div>
+    </PendentesCtx.Provider>
   );
 };
 
@@ -2844,6 +2948,20 @@ const V3Demo = () => {
       erro: <LumiState lumi="error" title="O diário não carregou" text={loadErrorMessage({ code: "resource-exhausted" })}
         cta="Tentar de novo" ctaVariant="outline" onCta={noop}/>,
       avisos: <DemoAvisos avisar={avisar}/>,
+      // as duas barras lado a lado: "Sem internet" e "Enviando" não podem parecer a mesma coisa
+      envio: (
+        <div className="v3-page" style={{ padding: "32px 20px", display: "grid", gap: 16, maxWidth: 420, margin: "0 auto" }}>
+          <div className="v3-eyebrow">Sem internet</div>
+          <div className="offline-bar" style={{ position: "static", transform: "none" }}>
+            <img src={lumiSrc("offline")} alt="" className="offline-bar__lumi"/>
+            <span className="offline-bar__text">"Sem internet. Guardo tudo até vocês voltarem."</span>
+          </div>
+          <div className="v3-eyebrow">Enviando</div>
+          <BarraEnvio fase="enviando" estatica/>
+          <div className="v3-eyebrow">Enviado</div>
+          <BarraEnvio fase="enviado" estatica/>
+        </div>
+      ),
     };
     return (
       <div className="v3-shell">
@@ -3434,7 +3552,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         poster: w.poster ? `${TMDB_IMG}${w.poster}` : null,
         number: memoryNumber.get(w.id),
         date: stubDate(w.date || (w.createdAt || "").slice(0, 10)),
-        nota: avg > 0 ? nota10(avg) : null,
+        nota: avg > 0 ? notaEstrelas(avg) : null,
         cinema: w.where === "cinema",
       };
     });
@@ -3648,7 +3766,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
   }
 
   const filtros = [
-    ["all", "Tudo"], ["movie", "Filmes"], ["tv", "Séries"], ["cinema", "No cinema"], ["top", "Nota 9+"],
+    ["all", "Tudo"], ["movie", "Filmes"], ["tv", "Séries"], ["cinema", "No cinema"], ["top", "★ 4,5+"],
     ...years.map(y => [y, y]),
   ];
 
@@ -3711,8 +3829,9 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
       <div className="filtros-linha" role="group" aria-label="Filtrar o acervo">
         {filtros.map(([v, l]) => (
           <button key={v} className={`chip ${chip === v ? "chip--active" : ""}`} aria-pressed={chip === v}
+            aria-label={v === "top" ? "Nota de 4,5 estrelas ou mais" : undefined}
             onClick={ev => { hapticSelect(); setChip(chip === v ? "all" : v); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
-            {v === "top" && <Ic n="star" s={12}/>}{l}
+            {l}
           </button>
         ))}
       </div>
@@ -3753,7 +3872,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
               <button className="acervo-featured fotograma" onClick={() => setSel(featured)}>
                 {featured.backdrop && <img src={`${TMDB_BG}${featured.backdrop}`} alt="" className="acervo-featured__bg"/>}
                 <span className="acervo-featured__fade"/>
-                {avg > 0 && <span className="acervo-featured__nota">★ {nota10(avg)}</span>}
+                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg)}</span>}
                 <span className="acervo-featured__title">{featured.title}</span>
                 {featuredQuote && (
                   <span className="acervo-featured__quote">
@@ -3767,7 +3886,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                   </span>
                   {notas.length > 0 && (
                     <span className="acervo-featured__notas">
-                      {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> {nota10(x.r)}</span>)}
+                      {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> ★ {notaEstrelas(x.r)}</span>)}
                     </span>
                   )}
                 </span>
@@ -3793,7 +3912,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                           {e.poster
                             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
                             : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
-                          {avg > 0 && <span className="acervo-item__nota">★ {nota10(avg)}</span>}
+                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg)}</span>}
                           {e.type === "tv" && e.status === "watching" && <span className="acervo-item__selo">assistindo</span>}
                           {e.where === "cinema" && (
                             <span className="acervo-item__cine" title="Visto no cinema">
@@ -3836,11 +3955,11 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                             </span>
                             {notas.length > 1 && (
                               <span className="programa__notas">
-                                {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> {nota10(x.r)}</span>)}
+                                {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> ★ {notaEstrelas(x.r)}</span>)}
                               </span>
                             )}
                           </span>
-                          {avg > 0 && <span className="programa__nota">★ {nota10(avg)}</span>}
+                          {avg > 0 && <span className="programa__nota">★ {notaEstrelas(avg)}</span>}
                         </button>
                       </li>
                     );
@@ -4062,7 +4181,6 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
   const wanted = wantedByOf(e);
   const iWant = wanted.includes(currentUser);
   const days = waitingDays(e);
-  const rating = e.tmdbRating ? parseFloat(e.tmdbRating) : null;
   const genre = e.genres?.[0];
   const state = wlState(e);         // quero | marcada | hoje | passou
   const planned = state !== "quero";
@@ -4101,7 +4219,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             <>
               <div className="wl-card__meta">
                 {e.priority === "alta" && <span className="wl-card__prio">Prioridade</span>}
-                {rating != null && <span className="wl-card__tmdb" title="Nota no TMDB">★ {rating.toFixed(1).replace(".", ",")}</span>}
+                <NotaExterna className="wl-card__tmdb" valor={e.tmdbRating}/>
                 <span>{[e.runtime ? fmtDur(e.runtime) : e.type === "tv" ? "série" : null, genre, e.year].filter(Boolean).join(" · ")}</span>
               </div>
 
@@ -4286,7 +4404,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
                     <div className="saga-film__body">
                       <div className="saga-film__title">{i + 1}. {p.title}</div>
                       {w
-                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${nota10(mediaEntry(w))}` : ""}</div>
+                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w))}` : ""}</div>
                         : inList
                           ? <button className="saga-film__watch" onClick={() => onMarkWatched(inList)}>{isNext ? "🍿 Registrar sessão" : "Registrar"}</button>
                           : <div className="saga-film__meta" style={{ color: "var(--text-tertiary)" }}>fora da lista</div>}
@@ -4357,7 +4475,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
     { key: "movie", label: "Filmes" },
     { key: "tv", label: "Séries" },
     { key: "high", label: "Prioridade" },
-    { key: "top", label: "TMDB 8+", star: true },
+    { key: "top", label: "TMDB 8+" },
     ...genrePool.map(g => ({ key: g, label: g })),
   ];
 
@@ -4433,7 +4551,6 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
               <button key={f.key} className={`chip ${filtro === f.key ? "chip--active" : ""}`} aria-pressed={filtro === f.key}
                 onClick={ev => { hapticSelect(); setFiltro(filtro === f.key ? "all" : f.key); ev.currentTarget.scrollIntoView({ behavior: "smooth", inline: "nearest", block: "nearest" }); }}>
                 {f.avatar && <AvaGrad name={f.avatar} users={users} size={18}/>}
-                {f.star && <Ic n="star" s={12}/>}
                 {f.label}
                 {f.count != null && <b className="chip__conta">{f.count}</b>}
               </button>
@@ -4666,9 +4783,9 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
   const fmtMonth = m => m ? MESES[+m.slice(5, 7) - 1] : "";
   const records = [
     marathon && marathon.n >= 2 && { lumi: "popcornFlying", t: "Maior maratona", s: `${marathon.n} episódios numa noite · ${marathon.title}` },
-    discord && { lumi: "bravo_fofo", t: "Maior discordância", s: `${users[0]} ${nota10(discord.reviews[users[0]].rating)} × ${users[1]} ${nota10(discord.reviews[users[1]].rating)} · ${discord.title}` },
+    discord && { lumi: "bravo_fofo", t: "Maior discordância", s: `${users[0]} ${notaEstrelas(discord.reviews[users[0]].rating)} × ${users[1]} ${notaEstrelas(discord.reviews[users[1]].rating)} · ${discord.title}` },
     topMonth && { lumi: "stars", t: "Mês mais cinéfilo", s: `${fmtMonth(topMonth[0])} · ${topMonth[1]} sessõ${topMonth[1] === 1 ? "e" : "es"} juntos` },
-    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${nota10(mediaEntry(best))}` },
+    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best))}` },
   ].filter(Boolean).slice(0, 4);
 
   const slides = [
@@ -4768,7 +4885,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
           <div className="retro-story__title" style={{ fontSize: 44, marginTop: 18 }}>{topGenres[0][0]}</div>
           <p className="retro-story__sub">
-            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${nota10(genreAvg)}` : ""}
+            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg)}` : ""}
           </p>
           <div className="retro-genrebars">
             {topGenres.map(([g, c]) => (
@@ -4789,7 +4906,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             <img src={lumiSrc("holdingStar")} alt="" className="lumi-star"/>
           </div>
           <div className="retro-story__title" style={{ fontSize: 36, marginTop: 24 }}>{best.title}</div>
-          <div style={{ fontSize: 15, color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {nota10(mediaEntry(best))} · a maior nota do ano</div>
+          <div style={{ fontSize: 15, color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best))} · a maior nota do ano</div>
           {bestQuote && <p className="retro-story__sub">“{bestQuote.t.length > 60 ? bestQuote.t.slice(0, 60).trimEnd() + "…" : bestQuote.t}” — {bestQuote.u}</p>}
         </div>
       )}
@@ -4825,7 +4942,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             <div className="retro-share-card__stats">
               <div><div>{count}</div><div>noite{count !== 1 ? "s" : ""}</div></div>
               {totalMins > 0 && <div><div>{Math.round(totalMins / 60)}h</div><div>de sofá</div></div>}
-              {media > 0 && <div><div>{nota10(media)}</div><div>nota média</div></div>}
+              {media > 0 && <div><div>★ {notaEstrelas(media)}</div><div>nota média</div></div>}
             </div>
             {best && <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
             <Lumi name="celebrating" size={130} breathe style={{ margin: "12px auto 0" }}/>
@@ -4862,8 +4979,8 @@ function exportToPdf(watched, users, couple) {
 
   const rows = sorted.map(e => {
     const avg = avgR(e);
-    const stars = avg ? "★".repeat(Math.round(parseFloat(avg)))+"☆".repeat(5-Math.round(parseFloat(avg))) : "";
-    const uRatings = users.map(u=>{ const r=e.reviews?.[u]?.rating; return r?`${escapeHtml(u)}: ${"★".repeat(r)}`:null; }).filter(Boolean).join(" · ");
+    const stars = avg ? estrelasEmTexto(parseFloat(avg)) : "";
+    const uRatings = users.map(u=>{ const r=e.reviews?.[u]?.rating; return r?`${escapeHtml(u)}: ${estrelasEmTexto(r)}`:null; }).filter(Boolean).join(" · ");
     return `<tr>
       <td class="t">${escapeHtml(e.title)}</td>
       <td>${e.type==="tv"?"Série":"Filme"}</td>
@@ -5063,7 +5180,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
                           <span className="pelicula__titulo">{e.title}</span>
                           <span className="pelicula__meta">
                             {e.where === "cinema" ? "No cinema" : "Em casa"} · {e.type === "tv" ? "série" : "filme"}
-                            {nota > 0 && <b className="pelicula__nota">★ {nota10(nota)}</b>}
+                            {nota > 0 && <b className="pelicula__nota">★ {notaEstrelas(nota)}</b>}
                           </span>
                           {critica && (
                             <span className="pelicula__critica">
@@ -5236,8 +5353,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   // a ficha técnica do casal: só as linhas que têm o que dizer
   const ficha = [
     users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
-    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${nota10(favAvg)}` : null].filter(Boolean).join(" · ")],
-    mediaCasal > 0 && ["Nota média", nota10(mediaCasal)],
+    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg)}` : null].filter(Boolean).join(" · ")],
+    mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal)}`],
     totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
     ["Na lista a dois", plural(watchlist.length, "título", "títulos")],
     sagaStats.count > 0 && ["Maratonas", plural(sagaStats.count, "franquia", "franquias"), sagaStats.hours ? `${sagaStats.hours}h` : null],
@@ -5354,7 +5471,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
                   <div className="pf-cinema-card__eyebrow">O favorito na tela grande</div>
                   <div className="pf-cinema-card__title">{cinemaStats.favMovie.title}</div>
                 </div>
-                <span className="pf-cinema-card__nota">★ {nota10(mediaEntry(cinemaStats.favMovie))}</span>
+                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie))}</span>
               </div>
             )}
             {cinemaStats.first && (
@@ -5822,6 +5939,9 @@ export default function App() {
 
   // app state
   const [watchedBanco, setWatchedBanco] = useState([]);
+  const [enviando, setEnviando] = useState(false);       // há escrita deste aparelho esperando o servidor
+  const [pendentes, setPendentes] = useState(() => new Set()); // quais memórias, para a linha "Enviando…"
+  const faseDoEnvio = useFaseDaBarra(enviando);
   // as memórias como a tela usa: as notas de cada um sob o nome dele (veja notas.js).
   // reviewsBanco guarda o formato do banco, que as escritas precisam respeitar.
   const watched = useMemo(() => watchedBanco.map(e => ({ ...e, reviews: notasParaTela(e.reviews, couple), reviewsBanco: e.reviews || {} })),
@@ -6001,8 +6121,15 @@ export default function App() {
     // IMPORTANTE: id:d.id vem DEPOIS do spread pra que o ID real do documento
     // sempre vença um eventual campo "id" antigo salvo nos dados (registros
     // criados com id gerado no cliente). Sem isso, updateDoc aponta pro doc errado.
-    const unW  = onSnapshot(collection(db,"couples",coupleId,"watched"),
-      snap => { setWatchedBanco(snap.docs.map(d=>({...d.data(),id:d.id}))); setDataReadyFor(coupleId); }, onError);
+    // includeMetadataChanges: avisa quando as escritas deste aparelho ainda não
+    // chegaram ao servidor (e quando chegam), para a tela não fingir que já foram.
+    const unW  = onSnapshot(collection(db,"couples",coupleId,"watched"), { includeMetadataChanges: true },
+      snap => {
+        setEnviando(snap.metadata.hasPendingWrites);
+        const ids = snap.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id);
+        setPendentes(antes => (antes.size === ids.length && ids.every(i => antes.has(i)) ? antes : new Set(ids)));
+        setWatchedBanco(snap.docs.map(d=>({...d.data(),id:d.id}))); setDataReadyFor(coupleId);
+      }, onError);
     const unWL = onSnapshot(collection(db,"couples",coupleId,"watchlist"),
       snap => setWatchlistBanco(snap.docs.map(d=>({...d.data(),id:d.id}))), onError);
     return () => { unW(); unWL(); };
@@ -6097,6 +6224,33 @@ export default function App() {
     document.addEventListener("mousedown", close);
     return () => document.removeEventListener("mousedown", close);
   }, [menuOpen]);
+
+  // A escrita parada na fila não sai sozinha quando o app volta do segundo plano no
+  // iPhone: a conexão fica "aberta" mas morta. Ao voltar depois de um tempo, ou ao
+  // voltar a internet, religa a conexão do Firestore para a fila sair e as notas
+  // da outra pessoa chegarem sem precisar fechar e abrir o app.
+  useEffect(() => {
+    let saiuEm = null;
+    let religando = false;
+    const religar = async () => {
+      if (religando) return;
+      religando = true;
+      try { await disableNetwork(db); await enableNetwork(db); }
+      catch (e) { console.error(e); }
+      finally { religando = false; }
+    };
+    const aoMudarVisibilidade = () => {
+      if (document.visibilityState === "hidden") { saiuEm = Date.now(); return; }
+      if (saiuEm && Date.now() - saiuEm > 15000) religar();
+      saiuEm = null;
+    };
+    document.addEventListener("visibilitychange", aoMudarVisibilidade);
+    window.addEventListener("online", religar);
+    return () => {
+      document.removeEventListener("visibilitychange", aoMudarVisibilidade);
+      window.removeEventListener("online", religar);
+    };
+  }, []);
 
   useEffect(() => {
     const handleOffline = () => { setOnline(false); addToast("Você está offline — salvando localmente", "warning"); };
@@ -6339,7 +6493,11 @@ export default function App() {
     data.reviews = notasParaBanco({ tela: entry.reviews || {}, banco: {}, couple, uid: authUser?.uid });
     const veioDaWatchlist = addModal?.fromWatchlist;
     const watchlistId = addModal?.watchlistId;
-    await addDoc(collection(db,"couples",coupleId,"watched"), data);
+    // espera o servidor só 4 s: sem conexão o addDoc nunca resolve e o formulário ficaria
+    // preso em "Enviando…". Passado o prazo a memória já está no aparelho; avisa e segue.
+    const situacao = await esperarServidor(addDoc(collection(db,"couples",coupleId,"watched"), data), 4000,
+      e => { console.error(e); addToast("Não foi possível guardar a memória","error"); });
+    if (situacao === "pendente") addToast(textoDaGuardada,"warning");
     // agora que a sessão foi salva, remove o título da watchlist (se veio de lá)
     if (watchlistId) {
       deleteDoc(doc(db,"couples",coupleId,"watchlist",watchlistId))
@@ -6405,21 +6563,26 @@ export default function App() {
     addToast("Registro atualizado","info");
   };
 
-  // Fire-and-forget: com persistentLocalCache, a escrita aplica no cache local
-  // na hora e o onSnapshot atualiza a UI imediatamente. A Promise só resolve
-  // quando o servidor confirma — então NÃO esperamos por ela (senão a UI trava
-  // "Salvando..." pra sempre quando a conexão oscila).
-  const saveReview = async (id, user, review) => {
+  // Com persistentLocalCache, a escrita aplica no cache local na hora e o onSnapshot
+  // atualiza a UI imediatamente; a Promise só resolve quando o servidor confirma.
+  // Esperamos por ela só alguns segundos (senão a UI trava "Salvando..." quando a
+  // conexão oscila) e, passado o prazo, NÃO dizemos "salva": a crítica está só neste
+  // aparelho e o parceiro não vê até ela sair (era o que acontecia no iPhone).
+  // Devolve em que pé ficou: "chegou", "guardada" (só neste aparelho), "falhou". `aoMudar`
+  // recebe cada passo, para o botão de quem escreveu mostrar Enviando… → Chegou ✓.
+  const saveReview = async (id, user, review, aoMudar) => {
     const allowed = canWriteReview({ currentUserName: user, reviewData: { [user]: review }, previousReviews: watched.find(w => w.id === id)?.reviews || {} });
     if (!allowed || user !== currentUser || !authUser?.uid) {
       addToast("Você só pode salvar sua própria avaliação","error");
-      return;
+      return "falhou";
     }
     const campos = camposDaMinhaNota(couple, authUser.uid, review)
       .flatMap(c => [new FieldPath(...c.caminho), c.apagar ? deleteField() : c.valor]);
-    updateDoc(doc(db,"couples",coupleId,"watched",id), ...campos)
-      .catch(e => { console.error(e); addToast("Não foi possível salvar a avaliação","error"); });
-    addToast("Avaliação salva!","success");
+    const falhou = e => { console.error(e); addToast("Não foi possível salvar a avaliação","error"); };
+    const situacao = await acompanharEnvio(updateDoc(doc(db,"couples",coupleId,"watched",id), ...campos), { aoMudar, aoFalhar: falhou });
+    // "chegou" não ganha aviso: o botão já disse "Chegou para fulano ✓"
+    if (situacao === "guardada") addToast(textoDaGuardada,"warning");
+    return situacao;
   };
 
   const saveStatus = async (id, status) => {
@@ -6687,7 +6850,7 @@ export default function App() {
   </>;
 
   return (
-    <>
+    <PendentesCtx.Provider value={pendentes}>
       <style>{`
         input[type=date]::-webkit-calendar-picker-indicator{filter:invert(1) opacity(.4);}
         select option{background:#2a1c1f;color:#fbefdf;}
@@ -6842,6 +7005,9 @@ export default function App() {
           </div>
         )}
 
+        {/* escrita deste aparelho ainda não chegou ao servidor (com internet) */}
+        {online && <BarraEnvio fase={faseDoEnvio}/>}
+
         {/* Install banner */}
         {showInstallBanner && (
           <div className="install-banner">
@@ -6864,6 +7030,6 @@ export default function App() {
         {/* bottom nav v3 */}
         <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
       </div>
-    </>
+    </PendentesCtx.Provider>
   );
 }

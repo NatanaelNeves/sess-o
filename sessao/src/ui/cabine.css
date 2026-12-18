@@ -12,10 +12,10 @@
   gap: 12px;
   padding-top: 22px;
 }
-.cabine-head__ctx { font-size: 14px; color: var(--text-secondary); }
+.cabine-head__ctx { font-size: var(--tipo-14); color: var(--text-secondary); }
 .cabine-head__names {
   font-family: var(--font-display);
-  font-size: 36px;
+  font-size: var(--tipo-39);
   font-weight: 700;
   line-height: 1.04;
   letter-spacing: -0.01em;
@@ -23,7 +23,7 @@
   overflow-wrap: anywhere;
 }
 .cabine-head__amp { font-style: italic; font-weight: 400; color: var(--text-secondary); }
-.cabine-head__since { font-size: 14px; color: var(--text-secondary); margin-top: 6px; }
+.cabine-head__since { font-size: var(--tipo-14); color: var(--text-secondary); margin-top: 6px; }
 .cabine-head__gear {
   flex: none;
   width: 44px;
@@ -83,10 +83,10 @@
   box-shadow: 0 8px 18px -6px rgba(70, 25, 10, 0.5);
 }
 .tela__body { min-width: 0; flex: 1; }
-.tela__kicker { font-size: 13px; font-weight: 650; color: rgba(43, 23, 22, 0.78); }
+.tela__kicker { font-size: var(--tipo-14); font-weight: 650; color: rgba(43, 23, 22, 0.78); }
 .tela__title {
   font-family: var(--font-display);
-  font-size: 25px;
+  font-size: var(--tipo-25);
   font-weight: 700;
   line-height: 1.08;
   margin-top: 3px;
@@ -96,8 +96,8 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
-.tela__meta { font-size: 14px; line-height: 1.4; color: rgba(43, 23, 22, 0.74); margin-top: 6px; }
-.tela__conta { font-family: var(--font-display); font-style: italic; font-size: 17px; color: #9e2a2d; margin-top: 6px; }
+.tela__meta { font-size: var(--tipo-14); line-height: 1.4; color: rgba(43, 23, 22, 0.74); margin-top: 6px; }
+.tela__conta { font-family: var(--font-display); font-style: italic; font-size: var(--tipo-16); color: #9e2a2d; margin-top: 6px; }
 .tela__barra { height: 6px; border-radius: 99px; background: rgba(43, 23, 22, 0.13); margin-top: 10px; overflow: hidden; }
 .tela__barra span { display: block; height: 100%; border-radius: inherit; background: var(--cachecol); }
 .tela__actions { position: relative; z-index: 1; display: flex; flex-wrap: wrap; gap: 8px; margin-top: 16px; }
@@ -109,7 +109,7 @@
   background: #2b1716;
   color: var(--pipoca);
   font-weight: 700;
-  font-size: 15px;
+  font-size: var(--tipo-16);
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -266,7 +266,7 @@
   box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.5);
   font-family: var(--font-display);
   font-style: italic;
-  font-size: 16px;
+  font-size: var(--tipo-16);
   line-height: 1.35;
   color: var(--pipoca);
   transform-origin: 0 100%;
@@ -315,7 +315,7 @@
   box-shadow: inset 0 2px 0 rgba(255, 196, 160, 0.25);
   font-family: var(--font-display);
   font-weight: 650;
-  font-size: 15px;
+  font-size: var(--tipo-16);
   color: var(--bochecha);
 }
 .poltronas-nossas__badge {
@@ -328,14 +328,14 @@
   border-radius: 999px;
   background: var(--cacau);
   border: 1px solid rgba(242, 167, 160, 0.35);
-  font-size: 11px;
+  font-size: var(--tipo-12);
   font-weight: 700;
   color: var(--bochecha);
 }
 
 /* ---------- seções abaixo da sala ---------- */
 .cabine-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 0 10px; }
-.cabine-sec__title { font-family: var(--font-display); font-size: 21px; font-weight: 650; line-height: 1.2; }
+.cabine-sec__title { font-family: var(--font-display); font-size: var(--tipo-20); font-weight: 650; line-height: 1.2; }
 .cabine-sec__link {
   flex: none;
   min-height: 44px;
@@ -344,13 +344,13 @@
   background: none;
   color: var(--lente);
   font-weight: 650;
-  font-size: 14px;
+  font-size: var(--tipo-14);
 }
 
 /* ---------- canhotos ---------- */
 .canhotos__quote { margin: 0 0 16px; }
-.canhotos__quote p { font-family: var(--font-display); font-style: italic; font-size: 19px; line-height: 1.35; }
-.canhotos__quote footer { font-size: 13px; color: var(--text-secondary); margin-top: 4px; }
+.canhotos__quote p { font-family: var(--font-display); font-style: italic; font-size: var(--tipo-20); line-height: 1.35; }
+.canhotos__quote footer { font-size: var(--tipo-14); color: var(--text-secondary); margin-top: 4px; }
 .canhotos__trilho {
   display: flex;
   gap: 12px;
@@ -393,7 +393,7 @@
   padding: 10px;
   font-family: var(--font-display);
   font-weight: 600;
-  font-size: 14px;
+  font-size: var(--tipo-14);
   line-height: 1.15;
   hyphens: auto;
   overflow-wrap: break-word;
@@ -406,7 +406,7 @@
   border-radius: 999px;
   background: var(--lente);
   color: #2b1716;
-  font-size: 10px;
+  font-size: var(--tipo-12);
   font-weight: 750;
 }
 .canhoto__tira {
@@ -431,9 +431,9 @@
 }
 .canhoto__tira::before { left: -6px; }
 .canhoto__tira::after { right: -6px; }
-.canhoto__num { font-family: var(--font-display); font-weight: 700; font-size: 15px; }
-.canhoto__data { grid-column: 1; font-size: 12px; color: var(--text-secondary); }
-.canhoto__nota { grid-column: 2; grid-row: 1 / 3; font-size: 13px; font-weight: 700; color: var(--lente); }
+.canhoto__num { font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-16); }
+.canhoto__data { grid-column: 1; font-size: var(--tipo-12); color: var(--text-secondary); }
+.canhoto__nota { grid-column: 2; grid-row: 1 / 3; font-size: var(--tipo-14); font-weight: 700; color: var(--lente); }
 
 /* ---------- nesse dia ---------- */
 .lembranca {
@@ -461,8 +461,8 @@
   transform: rotate(-3deg);
   box-shadow: 0 0 0 3px #efe2cc, 0 8px 14px -6px rgba(0, 0, 0, 0.6);
 }
-.lembranca__quando { font-size: 13px; color: var(--text-secondary); }
-.lembranca__titulo { font-family: var(--font-display); font-size: 18px; font-weight: 650; line-height: 1.2; margin-top: 2px; }
+.lembranca__quando { font-size: var(--tipo-14); color: var(--text-secondary); }
+.lembranca__titulo { font-family: var(--font-display); font-size: var(--tipo-20); font-weight: 650; line-height: 1.2; margin-top: 2px; }
 
 /* ---------- a parede ---------- */
 .parede__quadros {
@@ -525,7 +525,7 @@
   background: radial-gradient(circle at 50% 40%, #fbf1e1, #ead3b4);
 }
 .quadro__legenda {
-  font-size: 12px;
+  font-size: var(--tipo-12);
   line-height: 1.3;
   text-align: center;
   color: var(--text-secondary);
@@ -541,7 +541,7 @@
   background: transparent;
   box-shadow: inset 0 0 0 2px rgba(255, 236, 220, 0.16);
 }
-.quadro__progresso { font-family: var(--font-display); font-size: 17px; font-weight: 650; color: var(--text-tertiary); }
+.quadro__progresso { font-family: var(--font-display); font-size: var(--tipo-16); font-weight: 650; color: var(--text-tertiary); }
 
 /* ---------- movimento reduzido: o Lumi troca de pose, mas não se mexe ---------- */
 @media (prefers-reduced-motion: reduce) {

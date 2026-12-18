@@ -34,7 +34,7 @@
 .stars__metade svg { fill: var(--gold); }
 
 .stars__valor {
-  font-size: 14px;
+  font-size: var(--tipo-14);
   font-weight: 700;
   font-variant-numeric: tabular-nums;
   color: var(--gold);

@@ -3,7 +3,7 @@
    A ousadia é a luz correndo pelo aro enquanto a roda gira.
    ============================================================ */
 
-.rol__sub { margin-top: 10px; min-height: 1.5em; font-size: 15px; color: var(--text-secondary); text-align: center; }
+.rol__sub { margin-top: 10px; min-height: 1.5em; font-size: var(--tipo-16); color: var(--text-secondary); text-align: center; }
 .rol__resultado .rol__sub { color: var(--lente); }
 
 .rol__tipos {
@@ -23,7 +23,7 @@
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--tipo-14);
   font-weight: 650;
 }
 .rol__tipo--on { background: var(--pipoca); color: #2b1716; }
@@ -43,7 +43,7 @@
 .rol__roda--girando::before { box-shadow: 0 0 90px 20px rgba(255, 181, 74, 0.32); }
 .rol__svg { display: block; width: 100%; height: auto; overflow: visible; }
 .rol__giro { transform-origin: 0 0; transform-box: view-box; }
-.rol__fatia-texto { font-family: var(--font-body, "Figtree", sans-serif); font-size: 12px; font-weight: 650; }
+.rol__fatia-texto { font-family: var(--font-body, "Figtree", sans-serif); font-size: var(--tipo-12); font-weight: 650; }
 
 .rol__aro { fill: none; stroke: #2b1716; stroke-width: 14; filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.6)); }
 .rol__lampada { fill: #ffd58a; filter: drop-shadow(0 0 3px rgba(255, 181, 74, 0.9)); }
@@ -66,7 +66,7 @@
   background: var(--cor-acao);
   color: var(--cor-acao-texto);
   font: inherit;
-  font-size: 17px;
+  font-size: var(--tipo-16);
   font-weight: 700;
   box-shadow: var(--brilho-acao);
   transition: transform 0.18s var(--spring, ease), opacity 0.2s ease;
@@ -74,8 +74,8 @@
 .rol__girar:active { transform: scale(0.97); }
 .rol__girar:disabled { opacity: 0.6; }
 .rol__girar:focus-visible { outline: 2px solid var(--pipoca); outline-offset: 3px; }
-.rol__nota { margin-top: 10px; font-size: 13px; color: var(--text-tertiary); text-align: center; }
-.rol__vazio { margin-top: 40px; max-width: 32ch; margin-inline: auto; font-size: 15px; line-height: 1.5; color: var(--text-secondary); text-align: center; }
+.rol__nota { margin-top: 10px; font-size: var(--tipo-14); color: var(--text-tertiary); text-align: center; }
+.rol__vazio { margin-top: 40px; max-width: 32ch; margin-inline: auto; font-size: var(--tipo-16); line-height: 1.5; color: var(--text-secondary); text-align: center; }
 
 /* ---------- o sorteado ---------- */
 .rol__resultado { display: flex; flex-direction: column; align-items: center; }

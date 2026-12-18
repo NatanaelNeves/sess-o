@@ -1571,7 +1571,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
 
           {myRating > 0 && (
             <div className="ns-rate__reveal" key="reveal">
-              <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: 17 }}>
+              <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: "var(--tipo-16)" }}>
                 Sua crítica {movie.type === "tv" ? "da série" : "do filme"}
               </div>
               <div className="ns-q__hint" style={{ marginBottom: 8 }}>
@@ -1781,7 +1781,7 @@ const specialInfoFor = (entry, watched, users) => {
 // avatar gradiente do design: 1º nome = vermelho, 2º = azul-petróleo
 const AvaGrad = ({ name, users, size = 26 }) => (
   <div className={`critica-card__ava ${users?.[0] === name ? "critica-card__ava--a" : "critica-card__ava--b"}`}
-    style={{ width: size, height: size, fontSize: Math.max(11, size * 0.46), fontFamily: size >= 40 ? "var(--font-display)" : undefined }}>
+    style={{ width: size, height: size, fontSize: Math.max(12, size * 0.46), fontFamily: size >= 40 ? "var(--font-display)" : undefined }}>
     {name?.[0]?.toUpperCase() || "?"}
   </div>
 );
@@ -2821,7 +2821,7 @@ const DemoAvisos = ({ avisar }) => {
   }, [tres]);
   return (
     <div className="v3-page" style={{ padding: "32px 20px", display: "grid", gap: 12, maxWidth: 420, margin: "0 auto" }}>
-      <h2 style={{ fontFamily: "var(--font-display)", margin: 0 }}>Avisos</h2>
+      <h2 style={{ fontFamily: "var(--font-display)", margin: 0, fontSize: "var(--tipo-25)" }}>Avisos</h2>
       <p style={{ color: "var(--text-secondary)", margin: 0 }}>Toque na pilha para abrir; arraste um aviso para o lado para dispensar.</p>
       <button className="pill pill--primary" onClick={tres}>Disparar 3 avisos</button>
       <button className="pill pill--outline" onClick={() => avisar("Avaliação salva!", "success")}>Sucesso</button>
@@ -3114,7 +3114,7 @@ const V3Demo = () => {
         <div className="ticket__top">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ticket__brand">Sessão · admit two</span>
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 18, color: "var(--accent)" }}>❤</span>
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
           </div>
           <div className="ticket__title">Superman</div>
           <div className="ticket__venue">Cinemark Iguatemi · Sala 6</div>
@@ -3309,7 +3309,7 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
     borderRadius: 12,
     padding: "13px 18px",
     color: "var(--text-primary)",
-    fontSize: 16,
+    fontSize: "var(--tipo-16)",
     outline: "none",
     textAlign: "center",
     width: "100%",
@@ -3374,7 +3374,7 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
               value={code}
               onChange={e => setCode(normalizeInviteCode(e.target.value))}
               placeholder="Código de convite"
-              style={{ ...inp, letterSpacing: 3, fontWeight: 700, fontSize: 20 }}
+              style={{ ...inp, letterSpacing: 3, fontWeight: 700, fontSize: "var(--tipo-20)" }}
               maxLength={INVITE_CODE_LENGTH}
               inputMode="text"
               autoCapitalize="characters"
@@ -3410,7 +3410,7 @@ const InviteScreen = ({ inviteCode, couple, onContinue, onSignOut }) => {
   return <div className="auth-screen">
     <div className="auth-card">
       <Lumi name="celebrating" size={120} breathe style={{ margin: "0 auto 6px" }} alt="Lumi comemorando" />
-      <h2 className="auth-title" style={{ fontSize: "clamp(28px, 4.4vw, 32px)", marginBottom: 8 }}>Diário criado!</h2>
+      <h2 className="auth-title" style={{ fontSize: "var(--tipo-31)", marginBottom: 8 }}>Diário criado!</h2>
       <p className="auth-subtitle auth-callout">
         Compartilhe o código abaixo com {couple.name1 === "?" ? "sua pessoa" : couple.name2 || "sua pessoa"} para ela entrar no diário.
       </p>
@@ -4095,12 +4095,12 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
     <Overlay onClose={onClose}>
       <Modal title="" onClose={onClose} maxW={420}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ fontSize: 13, color: "var(--text-secondary)", textAlign: "center" }}>o ingresso de vocês</div>
+          <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", textAlign: "center" }}>o ingresso de vocês</div>
           <div className="ticket">
             <div className="ticket__top">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span className="ticket__brand">Sessão · admit two</span>
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 18, color: "var(--accent)" }}>❤</span>
+                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
               </div>
               <div className="ticket__title">{item.title}{plan.imax ? " ✦" : ""}</div>
               {plan.venue && <div className="ticket__venue">{plan.venue}</div>}
@@ -4120,7 +4120,7 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
             </div>
             <img src={lumiSrc("peeking")} alt="" className="ticket__lumi"/>
           </div>
-          <p style={{ fontSize: 14, color: state === "passou" ? "var(--gold-soft)" : "var(--text-secondary)", textAlign: "center", margin: "18px 0 0", fontWeight: 600 }}>
+          <p style={{ fontSize: "var(--tipo-14)", color: state === "passou" ? "var(--gold-soft)" : "var(--text-secondary)", textAlign: "center", margin: "18px 0 0", fontWeight: 600 }}>
             {countdownCopy(plan.date)}
           </p>
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
@@ -4817,7 +4817,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
       <button className="retro-story__close" onClick={onClose} aria-label="Fechar"><Ic n="x" s={22}/></button>
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)" }}>Retrospectiva anual</div>
-        <div className="retro-story__title" style={{ fontSize: 38, marginTop: 18 }}>A retrospectiva de {currentYear} ainda não foi liberada</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 18 }}>A retrospectiva de {currentYear} ainda não foi liberada</div>
         <p className="retro-story__sub" style={{ maxWidth: 320 }}>
           O calendário de vocês merece uma abertura especial no fim do ano. Enquanto isso, os anos já concluídos aparecem aqui automaticamente.
         </p>
@@ -4854,7 +4854,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           <div className="retro-story__glow" style={{ background: "radial-gradient(circle,rgba(180,138,208,.2),transparent 65%)" }}/>
           <Lumi name="peeking" size={230} breathe style={{ marginTop: 30, position: "relative" }}/>
           <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)", marginTop: 26 }}>Retrospectiva {year}</div>
-          <div className="retro-story__title" style={{ fontSize: 42, marginTop: 10 }}>O ano de vocês<br/>em cinema</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 10 }}>O ano de vocês<br/>em cinema</div>
           <p className="retro-story__sub" style={{ maxWidth: 320, marginTop: 12 }}>
             Filmes, memórias, noites especiais e aquele gosto de querer repetir tudo de novo.
           </p>
@@ -4868,7 +4868,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="count">
           <Lumi name="retrospective" size={200} breathe style={{ marginTop: 14, position: "relative" }}/>
           <div className="retro-story__giant">{count}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 500, color: "var(--pipoca)", marginTop: 4, position: "relative" }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-25)", fontWeight: 500, color: "var(--pipoca)", marginTop: 4, position: "relative" }}>
             noite{count !== 1 ? "s" : ""} juntos este ano
           </div>
           <p className="retro-story__sub">
@@ -4883,7 +4883,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="genre">
           <div className="retro-story__eyebrow" style={{ color: "var(--pink-genre)" }}>O gênero de vocês</div>
           <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
-          <div className="retro-story__title" style={{ fontSize: 44, marginTop: 18 }}>{topGenres[0][0]}</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{topGenres[0][0]}</div>
           <p className="retro-story__sub">
             {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg)}` : ""}
           </p>
@@ -4905,8 +4905,8 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             {best.poster && <img src={`${TMDB_IMG}${best.poster}`} alt="" className="poster"/>}
             <img src={lumiSrc("holdingStar")} alt="" className="lumi-star"/>
           </div>
-          <div className="retro-story__title" style={{ fontSize: 36, marginTop: 24 }}>{best.title}</div>
-          <div style={{ fontSize: 15, color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best))} · a maior nota do ano</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 24 }}>{best.title}</div>
+          <div style={{ fontSize: "var(--tipo-16)", color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best))} · a maior nota do ano</div>
           {bestQuote && <p className="retro-story__sub">“{bestQuote.t.length > 60 ? bestQuote.t.slice(0, 60).trimEnd() + "…" : bestQuote.t}” — {bestQuote.u}</p>}
         </div>
       )}
@@ -4927,7 +4927,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           </div>
           <div className="retro-story__hint" style={{ gap: 10 }}>
             <img src={lumiSrc("rindo")} alt="" style={{ width: 44, height: 44, objectFit: "contain" }}/>
-            <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16, color: "var(--lente)" }}>“Eu vi tudo. Cada sessão.”</span>
+            <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "var(--tipo-16)", color: "var(--lente)" }}>“Eu vi tudo. Cada sessão.”</span>
           </div>
         </div>
       )}
@@ -4936,7 +4936,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="poster">
           <div ref={cardRef} className="retro-share-card">
             <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)" }}>Retrospectiva {year}</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 600, marginTop: 10, lineHeight: 1.1 }}>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-31)", fontWeight: 600, marginTop: 10, lineHeight: 1.1 }}>
               {coupleLabel(couple)}
             </div>
             <div className="retro-share-card__stats">
@@ -4944,7 +4944,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
               {totalMins > 0 && <div><div>{Math.round(totalMins / 60)}h</div><div>de sofá</div></div>}
               {media > 0 && <div><div>★ {notaEstrelas(media)}</div><div>nota média</div></div>}
             </div>
-            {best && <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
+            {best && <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
             <Lumi name="celebrating" size={130} breathe style={{ margin: "12px auto 0" }}/>
             <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
               <img src={lumiSrc("ui_silhueta")} alt="" style={{ width: 24, height: 24, objectFit: "contain", opacity: 0.7 }}/>
@@ -5054,7 +5054,7 @@ const AnnualWrappedPrompt = ({ couple, onOpen, onClose }) => {
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <Lumi name="celebrating" size={180} breathe style={{ position: "relative" }}/>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)", marginTop: 18 }}>Surpresa anual</div>
-        <div className="retro-story__title" style={{ fontSize: 34, marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês... ✨</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-31)", marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês... ✨</div>
         <p className="retro-story__sub" style={{ maxWidth: 340 }}>
           Hoje é o dia de abrir o Sessão Wrapped {year}. Uma homenagem ao ano de vocês, em filmes, memórias e noites especiais.
         </p>
@@ -5736,8 +5736,8 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         <div className="cfg-ingresso">
           <div className="cfg-ingresso__corpo">
             <div className="pf-avatars" style={{ justifyContent: "flex-start" }}>
-              <div className="pf-ava pf-ava--a" style={{ width: 40, height: 40, fontSize: 17, borderWidth: 2 }}>{couple.name1?.[0]?.toUpperCase()}</div>
-              {couple.name2 && <div className="pf-ava pf-ava--b" style={{ width: 40, height: 40, fontSize: 17, borderWidth: 2, marginLeft: -12 }}>{couple.name2[0]?.toUpperCase()}</div>}
+              <div className="pf-ava pf-ava--a" style={{ width: 40, height: 40, fontSize: "var(--tipo-16)", borderWidth: 2 }}>{couple.name1?.[0]?.toUpperCase()}</div>
+              {couple.name2 && <div className="pf-ava pf-ava--b" style={{ width: 40, height: 40, fontSize: "var(--tipo-16)", borderWidth: 2, marginLeft: -12 }}>{couple.name2[0]?.toUpperCase()}</div>}
             </div>
             <div className="cfg-ingresso__nomes">{coupleLabel(couple)}</div>
             <div className="cfg-ingresso__desde">{desde ? `juntos desde ${desde}` : sessaoDaysLine(couple.createdAt)}</div>

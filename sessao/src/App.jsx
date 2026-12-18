@@ -5646,6 +5646,15 @@ const DeleteAccountModal = ({ kind, staying, deleting, error, onCancel, onConfir
 };
 
 // configurações — "Lumi ajustável" (v3)
+// linha de ajuste liga/desliga: a linha inteira é o interruptor (toque de 44px+)
+const CfgSwitchRow = ({ icon, on, onToggle, disabled, children }) => (
+  <button type="button" role="switch" aria-checked={!!on} className="cfg-row" onClick={onToggle} disabled={disabled}>
+    <img src={icon} alt=""/>
+    <span className="cfg-row__label">{children}</span>
+    <span className={`toggle ${on ? "toggle--on" : ""}`} aria-hidden="true"><i/></span>
+  </button>
+);
+
 // "Lembretes de sexta": notificação local, só no app (a web não agenda notificações)
 const FridayReminderRow = ({ on, onChange }) => {
   const native = remindersAvailable();
@@ -5661,18 +5670,13 @@ const FridayReminderRow = ({ on, onChange }) => {
     onChange(granted);
   };
   return (
-    <div className="cfg-row" style={{ cursor: "default" }}>
-      <img src={lumiSrc("notification")} alt=""/>
-      <span className="cfg-row__label">
-        Lembretes de sexta
-        {!native && <small className="cfg-badge">no app</small>}
-        {native && permission === "denied"
-          ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
-          : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
-      </span>
-      <button className={`toggle ${active ? "toggle--on" : ""}`} onClick={toggle} disabled={!native}
-        aria-label="Lembretes de sexta" aria-pressed={active}><i/></button>
-    </div>
+    <CfgSwitchRow icon={lumiSrc("notification")} on={active} onToggle={toggle} disabled={!native}>
+      Lembretes de sexta
+      {!native && <small className="cfg-badge">no app</small>}
+      {native && permission === "denied"
+        ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
+        : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
+    </CfgSwitchRow>
   );
 };
 
@@ -5768,25 +5772,15 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
             line={reacao?.line || "Eu comento as noites de vocês. Se preferir silêncio, é só desligar aqui embaixo."}/>
         </div>
         <div className="cfg-group">
-          <div className="cfg-row" style={{ cursor: "default" }}>
-            <img src={lumiSrc("headSmiling")} alt=""/>
-            <span className="cfg-row__label">
-              Comentários do Lumi
-              <small className="cfg-row__hint">as frases dele pelas telas do app</small>
-            </span>
-            <button className={`toggle ${prefs.lumiComments ? "toggle--on" : ""}`}
-              onClick={() => mudar("lumiComments", !prefs.lumiComments)} aria-label="Comentários do Lumi" aria-pressed={prefs.lumiComments}><i/></button>
-          </div>
+          <CfgSwitchRow icon={lumiSrc("headSmiling")} on={prefs.lumiComments} onToggle={() => mudar("lumiComments", !prefs.lumiComments)}>
+            Comentários do Lumi
+            <small className="cfg-row__hint">as frases dele pelas telas do app</small>
+          </CfgSwitchRow>
           <FridayReminderRow on={prefs.fridayReminders} onChange={v => mudar("fridayReminders", v)}/>
-          <div className="cfg-row" style={{ cursor: "default" }}>
-            <img src={lumiSrc("milestone365")} alt=""/>
-            <span className="cfg-row__label">
-              Lembranças de “nesse dia”
-              <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
-            </span>
-            <button className={`toggle ${prefs.onThisDay ? "toggle--on" : ""}`}
-              onClick={() => mudar("onThisDay", !prefs.onThisDay)} aria-label="Lembranças de nesse dia" aria-pressed={prefs.onThisDay}><i/></button>
-          </div>
+          <CfgSwitchRow icon={lumiSrc("milestone365")} on={prefs.onThisDay} onToggle={() => mudar("onThisDay", !prefs.onThisDay)}>
+            Lembranças de “nesse dia”
+            <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
+          </CfgSwitchRow>
         </div>
 
         {onSaveStreamings && (

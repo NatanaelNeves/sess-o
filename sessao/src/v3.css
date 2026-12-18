@@ -797,6 +797,7 @@
 .search-pill:focus-within .search-pill__icon { color: var(--gold); }
 .search-pill input {
   flex: 1;
+  align-self: stretch; /* o campo ocupa a pílula inteira: 44px+ de toque */
   background: none;
   border: none;
   outline: none;
@@ -1460,11 +1461,12 @@
   .delete-account__actions { grid-template-columns: 1fr; }
 }
 .cfg-row__chev { color: var(--text-tertiary); }
-.toggle { width: 44px; height: 26px; border-radius: var(--raio-pilula); background: #4a3437; position: relative; flex-shrink: 0; border: none; cursor: pointer; transition: background 0.25s ease; padding: 0; }
+.toggle { width: 51px; height: 31px; border-radius: var(--raio-pilula); background: #4a3437; position: relative; flex-shrink: 0; border: none; cursor: pointer; transition: background 0.25s ease; padding: 0; }
 .toggle--on { background: var(--accent); }
-.toggle i { position: absolute; left: 3px; top: 3px; width: 20px; height: 20px; border-radius: 50%; background: #9b98a3; transition: transform 0.25s var(--ease-out-soft), background 0.25s ease; }
-.toggle--on i { transform: translateX(18px); background: #fff; }
-.toggle:disabled { opacity: .42; cursor: not-allowed; }
+.toggle i { position: absolute; left: 2px; top: 2px; width: 27px; height: 27px; border-radius: 50%; background: #9b98a3; transition: transform 0.25s var(--ease-out-soft), background 0.25s ease; }
+.toggle--on i { transform: translateX(20px); background: #fff; }
+.cfg-row:disabled { cursor: not-allowed; }
+.cfg-row:disabled .toggle { opacity: .42; }
 .cfg-footer { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--tipo-12); color: var(--text-tertiary); margin-top: 26px; }
 .cfg-footer img { width: 18px; height: 18px; object-fit: contain; opacity: 0.6; }
 

@@ -16,7 +16,7 @@
   box-shadow: var(--anel);
 }
 .rol__tipo {
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 16px;
   border: 0;
   border-radius: var(--raio-pilula);
@@ -26,7 +26,7 @@
   font-size: var(--tipo-14);
   font-weight: 650;
 }
-.rol__tipo--on { background: var(--pipoca); color: #2b1716; }
+.rol__tipo--on { background: var(--cor-luz-fundo); box-shadow: var(--anel-luz); color: var(--lente); }
 .rol__tipo:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; }
 
 /* ---------- a roda ---------- */

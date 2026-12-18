@@ -83,7 +83,7 @@
 .v3-nav__fab { background: var(--cachecol); box-shadow: var(--brilho-acao); }
 
 /* ---------- filtros: o que está selecionado fica sob a luz ---------- */
-.chip { min-height: 40px; }
+.chip { min-height: 44px; }
 .chip--active,
 .chip--gold.chip--active {
   background: var(--cor-luz-fundo);
@@ -153,9 +153,10 @@
 .emotion-chip__label { font-size: var(--tipo-12); }
 .field-sub { font-size: var(--tipo-14); color: var(--text-secondary); }
 .ns-where-chip { min-height: 44px; }
-.cfg-ingresso__copiar { min-height: 40px; }
-/* os interruptores ganham uma área de toque invisível de 44px */
-.toggle::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+.cfg-ingresso__copiar { min-height: 44px; }
+/* campos de texto: pelo menos 44px de altura para o toque */
+.text-input, .auth-input { min-height: 44px; }
+.delete-account__label { display: block; min-height: 44px; padding-top: 12px; box-sizing: border-box; }
 
 /* em tablets a navegação acompanha a coluna de 520px do app, sem espalhar os ícones */
 .v3-nav { padding-left: max(12px, calc((100% - 520px) / 2)); padding-right: max(12px, calc((100% - 520px) / 2)); }

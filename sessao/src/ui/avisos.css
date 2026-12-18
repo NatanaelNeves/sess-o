@@ -42,9 +42,12 @@
   height: var(--altura, auto);
   overflow: hidden;
   border-radius: var(--raio-m);
-  background: var(--bombom);
+  /* a barra de 3px na cor do tipo do aviso, sobre o fundo */
+  background: linear-gradient(var(--acento), var(--acento)) left / 3px 100% no-repeat, var(--bombom);
   color: var(--pipoca);
   box-shadow: var(--sombra-2);
+  outline: 1px solid var(--cor-borda);
+  outline-offset: -1px;
   transform-origin: 50% 0;
   transform: translateY(var(--y, 0px)) translateX(var(--arrasto, 0px)) scale(var(--escala, 1));
   opacity: var(--arrasto-opacidade, 1);

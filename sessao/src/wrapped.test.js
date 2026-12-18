@@ -202,6 +202,33 @@ test("maratona: 3 episódios ou mais no mesmo dia, e vence o mês", () => {
   assert.equal(m.dataTexto, "9 de mai");
 });
 
+test("maratona: as etiquetas mostram os episódios de verdade, em ordem", () => {
+  const serie = reg({
+    id: "s1", type: "tv", title: "Série",
+    episodeHistory: [
+      { season: 2, episode: 4, date: "2026-05-09" },
+      { season: 2, episode: 3, date: "2026-05-09" },
+      { season: 1, episode: 10, date: "2026-05-09" },
+      { episode: 7, date: "2026-05-09" },
+    ],
+  });
+  const m = resumoDoAno([serie], U, "2026").momento;
+  assert.deepEqual(m.etiquetas, ["T1·E10", "T2·E3", "T2·E4", "E7"]);
+});
+
+test("maratona: episódio sem número fica sem etiqueta (nada inventado)", () => {
+  const serie = reg({
+    id: "s1", type: "tv", title: "Série",
+    episodeHistory: [
+      { season: 1, episode: 1, date: "2026-05-09" },
+      { season: 1, episode: 2, date: "2026-05-09" },
+      { name: "Especial", date: "2026-05-09" },
+    ],
+  });
+  const m = resumoDoAno([serie], U, "2026").momento;
+  assert.deepEqual(m.etiquetas, ["T1·E1", "T1·E2", null]);
+});
+
 test("episódio repetido no mesmo dia não conta duas vezes", () => {
   const serie = reg({
     id: "s1", type: "tv",

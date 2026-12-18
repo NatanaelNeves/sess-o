@@ -289,7 +289,7 @@ function TelaMomento({ resumo }) {
     const n = m.episodios;
     const visiveis = n > 6 ? 5 : n;
     quadros = Array.from({ length: visiveis }, (_, i) => (
-      <Quadro key={i} poster={m.poster} titulo={m.titulo} etiqueta={`EP ${i + 1}`} />
+      <Quadro key={i} poster={m.poster} titulo={m.titulo} etiqueta={m.etiquetas?.[i] || null} />
     ));
     if (n > 6) quadros.push(<div key="mais" className="wr-quadro wr-quadro--mais" aria-hidden="true">+{n - 5}</div>);
   } else {

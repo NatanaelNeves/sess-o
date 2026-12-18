@@ -133,19 +133,37 @@ function escolherMaratona(watched, ano) {
     for (const h of w?.episodeHistory || []) {
       if (!h?.date || !String(h.date).startsWith(ano)) continue;
       const dia = String(h.date).slice(0, 10);
-      if (!porDia.has(dia)) porDia.set(dia, new Set());
-      porDia.get(dia).add(`${h.season ?? ""}x${h.episode ?? ""}`);
+      if (!porDia.has(dia)) porDia.set(dia, new Map());
+      const eps = porDia.get(dia);
+      const chave = `${h.season ?? ""}x${h.episode ?? ""}`;
+      if (!eps.has(chave)) eps.set(chave, h);
     }
     for (const [dia, eps] of porDia) {
       const n = eps.size;
       if (n < MARATONA_MINIMA) continue;
       if (!melhor || n > melhor.episodios || (n === melhor.episodios && dia > melhor.dia)) {
-        melhor = { tipo: "maratona", episodios: n, dia, titulo: w.title || "", poster: posterOuNulo(w.poster), dataTexto: dataCurta(dia) };
+        melhor = {
+          tipo: "maratona", episodios: n, dia, titulo: w.title || "", poster: posterOuNulo(w.poster), dataTexto: dataCurta(dia),
+          etiquetas: etiquetasDosEpisodios([...eps.values()]),
+        };
       }
     }
   }
   if (!melhor) return null;
-  return { tipo: melhor.tipo, episodios: melhor.episodios, titulo: melhor.titulo, poster: melhor.poster, dataTexto: melhor.dataTexto };
+  return { tipo: melhor.tipo, episodios: melhor.episodios, titulo: melhor.titulo, poster: melhor.poster, dataTexto: melhor.dataTexto, etiquetas: melhor.etiquetas };
+}
+
+// "T2·E3" com os números que a pessoa registrou; sem número, sem etiqueta
+function etiquetasDosEpisodios(eps) {
+  const num = v => (Number.isFinite(Number(v)) && v !== null && v !== "" ? Number(v) : null);
+  return eps
+    .map(h => ({ t: num(h.season), e: num(h.episode) }))
+    .sort((x, y) => {
+      if (x.e === null || y.e === null) return (x.e === null) - (y.e === null);
+      if (x.t === null || y.t === null) return (x.t === null) - (y.t === null) || x.e - y.e;
+      return x.t - y.t || x.e - y.e;
+    })
+    .map(({ t, e }) => (e === null ? null : t === null ? `E${e}` : `T${t}·E${e}`));
 }
 
 function escolherMes(itens) {

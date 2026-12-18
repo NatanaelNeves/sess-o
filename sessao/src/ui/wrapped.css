@@ -362,7 +362,7 @@
 .wr-lado--a { padding: 22px 0 14px; }
 .wr-lado--b { padding: 14px 0 0; }
 .wr-lado__quem { font-weight: 650; font-size: var(--tipo-20); line-height: 1.1; color: var(--cor-texto); overflow-wrap: anywhere; }
-.wr-lado__grupo { margin-top: auto; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.wr-lado__grupo { margin-top: auto; padding-top: 18px; display: flex; flex-direction: column; align-items: center; gap: 4px; }
 .wr-lado--b .wr-lado__grupo { order: 9; }
 .wr-lado__nota { display: flex; align-items: center; gap: 8px; }
 .wr-lado__nota b { font-size: min(var(--tipo-61), 11cqh); }

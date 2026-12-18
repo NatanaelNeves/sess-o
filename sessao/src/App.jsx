@@ -2263,14 +2263,14 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               ))}
             </div>
             {!capturedDataUrl && !shareLoading && (
-              <button onClick={handleShare} className="pill pill--light pill--block" style={{ marginTop: 12 }}>Gerar a arte ✦</button>
+              <button onClick={handleShare} className="pill pill--primary pill--block" style={{ marginTop: 12 }}>Gerar a arte ✦</button>
             )}
             {shareLoading && <div className="share-loading">O Lumi está caprichando na arte...</div>}
             {capturedDataUrl && !shareLoading && (
               <div className="share-done">
                 <img src={capturedDataUrl} alt="" className="share-preview"/>
                 <div className="share-actions">
-                  <button onClick={handleWebShare} className="pill pill--light" style={{ flex: 1 }}>Compartilhar nos stories ✦</button>
+                  <button onClick={handleWebShare} className="pill pill--primary" style={{ flex: 1 }}>Compartilhar nos stories ✦</button>
                   <button onClick={handleDownload} className="pill pill--outline pill--sm">Salvar</button>
                 </div>
                 <button onClick={handleShare} className="share-reset">↺ Gerar de novo</button>
@@ -2312,7 +2312,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                     ))}
                   </div>
                   {!both && !iWant && onAlsoWant && (
-                    <button className="pill pill--gold-outline pill--block" style={{ marginTop: 10 }}
+                    <button className="pill pill--outline pill--block" style={{ marginTop: 10 }}
                       onClick={() => onAlsoWant(entry)}>
                       <Ic n="heart" s={15}/> Eu também quero ver
                     </button>
@@ -2462,7 +2462,7 @@ const CelebrateModal = ({ variant = "episode", lumi, eyebrow, title, quote, next
             <button className="celebrate__btn celebrate__btn--ghost" onClick={onSecondary}>{secondaryLabel}</button>
           )}
           <button
-            className={`celebrate__btn ${variant === "milestone" ? "celebrate__btn--light" : "celebrate__btn--primary"}`}
+            className="celebrate__btn celebrate__btn--primary"
             onClick={onPrimary}
           >{primaryLabel}</button>
         </div>
@@ -3064,9 +3064,9 @@ const V3Demo = () => {
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
         <button className="pill pill--primary">Continuar assistindo</button>
-        <button className="pill pill--light">Compartilhar ✦</button>
+        <button className="pill pill--outline">Compartilhar ✦</button>
         <button className="pill pill--outline">Editar</button>
-        <button className="pill pill--gold-outline">＋ Watchlist</button>
+        <button className="pill pill--outline">＋ Watchlist</button>
       </div>
       <div className="chip-row" style={{ marginBottom: 18 }}>
         <span className="chip chip--active">Tudo</span><span className="chip">Filmes</span>
@@ -3849,7 +3849,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
             title={<>Hmm, ainda não<br/>assistiram esse</>}
             text={<>Nenhuma memória com "{search}".<br/>Que tal marcar pra sexta?</>}
             cta="＋ Adicionar à watchlist"
-            ctaVariant="gold-outline"
+            ctaVariant="outline"
             onCta={onAddToWatchlist}
           />
         ) : (
@@ -4296,7 +4296,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             {state === "quero" && (
               <>
                 {onPlan && (
-                  <button className="pill pill--gold" onClick={e2 => { e2.stopPropagation(); onPlan(e); }}>
+                  <button className="pill pill--outline" onClick={e2 => { e2.stopPropagation(); onPlan(e); }}>
                     Marcar ida ao cinema
                   </button>
                 )}
@@ -4306,7 +4306,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
                   </button>
                 )}
                 {!both && !iWant && onAlsoWant && (
-                  <button className="pill pill--gold-outline" onClick={e2 => {
+                  <button className="pill pill--outline" onClick={e2 => {
                     e2.stopPropagation();
                     e2.currentTarget.classList.add("heart-pop");
                     onAlsoWant(e);
@@ -4316,7 +4316,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             )}
             {state === "marcada" && (
               <>
-                {onOpenTicket && <button className="pill pill--gold" onClick={e2 => { e2.stopPropagation(); onOpenTicket(e); }}>Ver ingresso</button>}
+                {onOpenTicket && <button className="pill pill--outline" onClick={e2 => { e2.stopPropagation(); onOpenTicket(e); }}>Ver ingresso</button>}
                 {onMarkWatched && <button className="pill pill--primary" onClick={e2 => { e2.stopPropagation(); onMarkWatched(e); }}>Já assistimos</button>}
               </>
             )}
@@ -4822,7 +4822,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           O calendário de vocês merece uma abertura especial no fim do ano. Enquanto isso, os anos já concluídos aparecem aqui automaticamente.
         </p>
         <div className="retro-story__cta-stack">
-          <button className="pill pill--light pill--block" onClick={onClose}>Voltar para o perfil</button>
+          <button className="pill pill--primary pill--block" onClick={onClose}>Voltar para o perfil</button>
         </div>
       </div>
     </div>,
@@ -4859,7 +4859,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             Filmes, memórias, noites especiais e aquele gosto de querer repetir tudo de novo.
           </p>
           <div className="retro-story__cta-stack">
-            <button className="pill pill--light pill--block" onClick={e => { e.stopPropagation(); next(); }} style={{ position: "relative", zIndex: 3 }}>Abrir as cortinas</button>
+            <button className="pill pill--primary pill--block" onClick={e => { e.stopPropagation(); next(); }} style={{ position: "relative", zIndex: 3 }}>Abrir as cortinas</button>
           </div>
         </div>
       )}
@@ -4951,7 +4951,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             </div>
           </div>
           <div className="retro-story__cta-stack">
-            <button className="pill pill--light pill--block" disabled={sharing}
+            <button className="pill pill--primary pill--block" disabled={sharing}
               onClick={e => { e.stopPropagation(); shareCard(); }}>
               {sharing ? "Gerando…" : "Compartilhar nos stories"}
             </button>
@@ -5059,7 +5059,7 @@ const AnnualWrappedPrompt = ({ couple, onOpen, onClose }) => {
           Hoje é o dia de abrir o Sessão Wrapped {year}. Uma homenagem ao ano de vocês, em filmes, memórias e noites especiais.
         </p>
         <div className="retro-story__cta-stack">
-          <button className="pill pill--light pill--block" onClick={() => { onOpen(); onClose(); }}>Abrir Sessão Wrapped {year}</button>
+          <button className="pill pill--primary pill--block" onClick={() => { onOpen(); onClose(); }}>Abrir Sessão Wrapped {year}</button>
           <button className="pill pill--outline pill--block" onClick={onClose}>Guardar para depois</button>
         </div>
       </div>

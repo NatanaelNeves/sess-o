@@ -93,10 +93,6 @@
 }
 
 /* ---------- botões ---------- */
-.pill--primary { background: var(--cachecol); box-shadow: 0 10px 24px -8px rgba(210, 58, 63, 0.6), inset 0 2px 0 rgba(255, 220, 200, 0.2); }
-.pill--gold { background: var(--lente); color: #2b1716; box-shadow: 0 10px 24px -10px rgba(255, 181, 74, 0.6); }
-.pill--gold:hover { box-shadow: 0 14px 28px -10px rgba(255, 181, 74, 0.7); }
-.pill--light { color: #2b1716; }
 .pill--outline { color: var(--text-primary); }
 
 /* ---------- Lumi companheiro em linha (formulários, rodapés) ---------- */

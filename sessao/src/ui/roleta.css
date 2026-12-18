@@ -63,12 +63,12 @@
   margin: 26px auto 0;
   border: 0;
   border-radius: 999px;
-  background: var(--lente);
-  color: #2b1716;
+  background: var(--cor-acao);
+  color: var(--cor-acao-texto);
   font: inherit;
   font-size: 17px;
   font-weight: 700;
-  box-shadow: 0 0 0 4px rgba(255, 181, 74, 0.15), 0 14px 30px -12px rgba(255, 181, 74, 0.85);
+  box-shadow: var(--brilho-acao);
   transition: transform 0.18s var(--spring, ease), opacity 0.2s ease;
 }
 .rol__girar:active { transform: scale(0.97); }

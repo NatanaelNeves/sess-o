@@ -154,10 +154,15 @@
     --wr-veu-1: rgb(11 6 8 / 0.78);
     --wr-veu-2: rgb(11 6 8 / 0.9);
 
-    /* movimento: nenhuma entrada passa de 450 ms, contando o atraso */
+    /* movimento: troca de tela e modo reduzido; as cenas usam o modo filme abaixo */
     --wr-dur-entrada: 420ms;
     --wr-dur-cortina: 450ms;
     --wr-dur-troca: 200ms;
+    /* modo filme: as três curvas das cenas (direcao-movimento.md) */
+    --wr-curva-filme: cubic-bezier(0.16, 1, 0.3, 1);
+    --wr-curva-peso: cubic-bezier(0.34, 1.4, 0.64, 1);
+    --wr-curva-cortina: cubic-bezier(0.65, 0, 0.35, 1);
+    --wr-dur-corte: 520ms;
   }
 
   /* ================================================================

@@ -522,6 +522,8 @@
 
 /* a claquete no topo do cartão: aberta enquanto preenchem, bate ao guardar */
 .claquete { position: absolute; top: 0; left: 0; right: 0; height: 30px; z-index: 3; pointer-events: none; }
+/* o X de fechar fica logo abaixo das listras da claquete (30 px), não por cima delas */
+.modal-panel:has(.claquete) .modal-close-float { top: 38px; }
 .claquete__base,
 .claquete__braco {
   position: absolute;

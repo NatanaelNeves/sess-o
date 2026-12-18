@@ -8,6 +8,7 @@ import { openExternal } from "../nativeShare.js";
 import NotaExterna from "./NotaExterna.jsx";
 import LumiCompanion from "./LumiCompanion.jsx";
 import Esqueleto from "./Esqueleto.jsx";
+import ErroDeCarregamento from "./ErroDeCarregamento.jsx";
 import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import Streamings from "./Streamings.jsx";
 import useBackClose from "./useBackClose.js";
@@ -161,10 +162,7 @@ export default function Adivinha({
         )}
 
         {fase === "erro" && (
-          <div className="prog__aviso" role="alert">
-            <p>{erro}</p>
-            <button className="pill pill--outline" onClick={() => { setTentativa(t => t + 1); setFase("carregando"); }}>Tentar de novo</button>
-          </div>
+          <ErroDeCarregamento texto={erro} onTentar={() => { setTentativa(t => t + 1); setFase("carregando"); }}/>
         )}
 
         {fase === "vazio" && (

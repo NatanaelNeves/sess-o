@@ -266,7 +266,6 @@
 .prog__acao--feita { color: var(--bochecha); }
 .prog__acao--feita svg { fill: var(--bochecha); }
 
-.prog__aviso { margin-top: 18px; display: flex; flex-direction: column; gap: 12px; align-items: flex-start; color: var(--text-secondary); }
 .prog__rodape { margin: 22px 0 8px; display: flex; flex-direction: column; align-items: center; gap: 6px; }
 .prog__trocar {
   display: inline-flex;

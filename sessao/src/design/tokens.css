@@ -70,6 +70,9 @@
     --tipo-31: 1.9375rem; /* título de tela */
     --tipo-39: 2.4375rem; /* número-herói (nota juntos, data do ingresso) */
     --tipo-49: 3.0625rem; /* letreiro, retrospectiva */
+    --tipo-61: 3.8125rem; /* Wrapped: nome do gênero, nota da discórdia, nome do mês */
+    --tipo-95: 5.9375rem; /* Wrapped: ano do ingresso, número da sintonia */
+    --tipo-119: 7.4375rem; /* Wrapped: ano da estreia, número de títulos, episódios da maratona */
     --altura-linha-titulo: 1.1;
     --altura-linha-texto: 1.45;
     --peso-texto: 450; --peso-forte: 650; --peso-titulo: 700;
@@ -107,6 +110,54 @@
 
     /* ---- camadas ---- */
     --z-conteudo: 1; --z-barra: 40; --z-gaveta: 60; --z-aviso: 80; --z-celebracao: 100;
+
+    /* ================================================================
+       SESSÃO WRAPPED (a retrospectiva do ano): "sessão de gala".
+       Sempre escuro. Cada tela é um objeto de cinema. Os contrastes
+       estão em design/direcao-visual (Postal); texto de apoio usa
+       --cor-texto-2, nunca --cor-texto-3.
+       ================================================================ */
+    --wr-palco: #0b0608;
+    --wr-veludo-900: #3d0a12;
+    --wr-veludo-700: #7a1622;
+    --wr-veludo-500: #a3242f;
+    --wr-dourado: #c9a35b;
+    --wr-letreiro: #1a0f0a;
+    --wr-lampada: #ffd88a;
+    --wr-lado-a: #4a1016;
+    --wr-lado-a-tinta: #ff9a9e;
+    --wr-lado-b: #33260e;   /* a nota de quem é users[1] usa --cor-luz */
+    --wr-pelicula: #14110f;
+
+    /* o gênero do ano: fundo e tinta de cada família */
+    --wr-g-romance-fundo: #3b0f24;  --wr-g-romance-tinta: #ffb3cf;
+    --wr-g-drama-fundo:   #1f1a33;  --wr-g-drama-tinta:   #c9c0ff;
+    --wr-g-comedia-fundo: #3a2a05;  --wr-g-comedia-tinta: #ffd45c;
+    --wr-g-acao-fundo:    #3a0d08;  --wr-g-acao-tinta:    #ff8a5c;
+    --wr-g-terror-fundo:  #0d1410;  --wr-g-terror-tinta:  #9be3b0;
+    --wr-g-ficcao-fundo:  #0a1a2a;  --wr-g-ficcao-tinta:  #8fd3ff;
+    --wr-g-outros-fundo:  var(--cacau-800);  --wr-g-outros-tinta: var(--cor-luz);
+
+    /* o ingresso (papel) */
+    --wr-papel-texto-2: #6b5550;
+    --wr-papel-rotulo: var(--cachecol-600);
+    --wr-papel-estrela: #b06a0a;   /* só desenho, nunca texto */
+    --wr-papel-filete: rgb(43 23 22 / 0.2);
+    --wr-papel-picote: rgb(43 23 22 / 0.25);
+
+    /* o palco e o pipoca em transparências fixas */
+    --wr-pipoca-10: rgb(251 239 223 / 0.10);
+    --wr-pipoca-18: rgb(251 239 223 / 0.18);
+    --wr-pipoca-25: rgb(251 239 223 / 0.25);
+    --wr-vidro: rgb(11 6 8 / 0.55);
+    --wr-etiqueta: rgb(11 6 8 / 0.7);
+    --wr-veu-1: rgb(11 6 8 / 0.78);
+    --wr-veu-2: rgb(11 6 8 / 0.9);
+
+    /* movimento: nenhuma entrada passa de 450 ms, contando o atraso */
+    --wr-dur-entrada: 420ms;
+    --wr-dur-cortina: 450ms;
+    --wr-dur-troca: 200ms;
   }
 
   /* ================================================================
@@ -180,7 +231,7 @@
   }
 
   @media (prefers-reduced-motion: reduce) {
-    :root { --dur-toque: 0ms; --dur-curta: 0ms; --dur-media: 0ms; --dur-longa: 0ms; }
+    :root { --dur-toque: 0ms; --dur-curta: 0ms; --dur-media: 0ms; --dur-longa: 0ms; --wr-dur-entrada: 0ms; --wr-dur-cortina: 0ms; --wr-dur-troca: 0ms; }
   }
   @media (prefers-contrast: more) {
     :root { --cor-borda: rgb(255 236 220 / 0.28); --cor-texto-3: var(--cor-texto-2); }

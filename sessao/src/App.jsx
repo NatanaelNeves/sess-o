@@ -38,6 +38,8 @@ import useRevelar from "./ui/useRevelar.js";
 import useVoltarDeslizando from "./ui/useVoltarDeslizando.js";
 import useAbas from "./ui/useAbas.js";
 import Gaveta from "./ui/Gaveta.jsx";
+import useDesktop from "./ui/useDesktop.js";
+import { ehDesktop, ordenarAbas } from "./ui/desktop.js";
 import Avisos from "./ui/Avisos.jsx";
 import useAvisos from "./ui/useAvisos.js";
 import "./ui/telas.css";
@@ -45,6 +47,7 @@ import "./ui/estrelas.css";
 import NotaExterna from "./ui/NotaExterna.jsx";
 import "./ui/identity.css";
 import "./ui/nativo.css";
+import "./ui/desktop.css"; // por último: as regras de ≥ 1024 px vencem as do celular
 import { buildReviewPayload, canWriteReview } from "./reviewPermissions.js";
 import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoUpload";
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
@@ -2736,10 +2739,20 @@ const ABAS = [
   { id: "watchlist", icone: "bookmark", rotulo: "Lista", aria: "Lista a dois" },
   { id: "profile", icone: null, rotulo: "Casal", aria: "Casal" },
 ];
-const BarraAbas = ({ page, irPara, navRef, onMais }) => (
-  <nav className="v3-nav" ref={navRef}>
+// na barra lateral (≥ 1024 px) o "+" vira o botão "Registrar" no pé da coluna
+const MarcaLateral = () => (
+  <div className="v3-nav__marca" aria-hidden="true">
+    <img src={lumiSrc("headHappy")} alt="" className="v3-nav__marca-lumi"/>
+    <span className="v3-nav__marca-nome">Sessão</span>
+  </div>
+);
+const BarraAbas = ({ page, irPara, navRef, onMais }) => {
+  const desktop = useDesktop();
+  return (
+  <nav className="v3-nav" ref={navRef} aria-label="Principal">
     <span className="v3-nav__luz" aria-hidden="true"/>
-    {ABAS.map((aba, i) => aba ? (
+    <MarcaLateral/>
+    {ordenarAbas(ABAS, desktop).map((aba) => aba ? (
       <button key={aba.id} onClick={() => irPara(aba.id)} aria-label={aba.aria} aria-current={page === aba.id ? "page" : undefined}
         className={`v3-nav__item ${aba.id === "profile" ? "v3-nav__item--gold" : ""} ${page === aba.id ? "v3-nav__item--active" : ""}`}>
         {aba.icone
@@ -2748,10 +2761,13 @@ const BarraAbas = ({ page, irPara, navRef, onMais }) => (
         <span className="v3-nav__label" aria-hidden="true">{aba.rotulo}</span>
       </button>
     ) : (
-      <button key={`mais-${i}`} className="v3-nav__fab" onClick={onMais} aria-label="Adicionar"><Ic n="plus" s={22}/></button>
+      <button key="mais" className="v3-nav__fab" onClick={onMais} aria-label="Registrar ou adicionar">
+        <Ic n="plus" s={22}/><span className="v3-nav__fab-rotulo">Registrar</span>
+      </button>
     ))}
   </nav>
-);
+  );
+};
 
 // Dev-only gallery (?v3demo) — valida os componentes V3 sem precisar de login.
 // ?v3demo&p=home|acervo|watchlist|perfil renderiza as páginas reais com dados mock.
@@ -2977,12 +2993,13 @@ const V3Demo = () => {
         <Avisos avisos={avisos} onRemover={remover}/>
         <div className="app-shell__content">{pages[pageParam] || <div style={{ padding: 40 }}>página desconhecida</div>}</div>
         <nav className="v3-nav">
-          {[["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]].map((t, i) => t
+          <MarcaLateral/>
+          {ordenarAbas([["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]], ehDesktop()).map((t, i) => t
             ? <span key={t[0]} className={`v3-nav__item ${pageParam === t[0] ? "v3-nav__item--active" : ""}`}>
                 {t[1] ? <Ic n={t[1]} s={21}/> : <img src={lumiSrc(pageParam === "perfil" ? "headHappy" : "headNeutral")} alt="" className="v3-nav__lumi"/>}
                 <span className="v3-nav__label">{t[2]}</span>
               </span>
-            : <span key={i} className="v3-nav__fab"><Ic n="plus" s={22}/></span>)}
+            : <span key={i} className="v3-nav__fab"><Ic n="plus" s={22}/><span className="v3-nav__fab-rotulo">Registrar</span></span>)}
         </nav>
       </div>
     );
@@ -3633,7 +3650,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   })();
 
   return (
-    <div>
+    <div className="home">
       {sel && (() => {
         const liveEntry = watched.find(w => w.id === sel.id) || sel;
         return (
@@ -3657,6 +3674,8 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
           onClose={() => setEditing(null)}/>
       )}
 
+      {/* ≥ 1024 px: ingresso e Lumi na coluna da esquerda, canhotos na da direita (desktop.css) */}
+      <div className="home__esq">
       <header className="cabine-head">
         <div>
           <p className="cabine-head__ctx">{contextGreeting().toLowerCase()}</p>
@@ -3682,7 +3701,9 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       </Cabine>
 
       {onEscolher && mainCard !== "suggestion" && <FaixaEscolher onAbrir={onEscolher}/>}
+      </div>
 
+      <div className="home__dir">
       {stubs.length > 0 && (
         <Canhotos items={stubs} total={total} quote={quote} onSelect={setSel} onSeeAll={onGoDiary}/>
       )}
@@ -3704,6 +3725,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       {total > 0 && (
         <Parede frames={doneAch.slice(-3).reverse()} next={nextAch} unlocked={doneAch.length} onOpen={onGoProfile}/>
       )}
+      </div>
     </div>
   );
 };

@@ -146,6 +146,36 @@
   .gaveta__conteudo { padding: 24px 28px 28px; }
 }
 
+/* ---------- a partir de 1024px: painel lateral de 440px ----------
+   Sem escurecer nem cobrir: a grade fica à vista ao lado (desktop.css reserva o
+   espaço). Só a folha recebe clique; o resto da tela segue valendo. */
+@media (min-width: 1024px) {
+  /* a raiz é uma coluna: align-items manda na horizontal, então o painel encosta à direita */
+  .gaveta { padding: 0; align-items: flex-end; justify-content: stretch; pointer-events: none; }
+  .gaveta__fundo { display: none; }
+  .gaveta__folha {
+    pointer-events: auto;
+    width: 440px;
+    max-width: 440px;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: var(--sombra-3);
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 380ms var(--gaveta-curva);
+  }
+  .gaveta[data-estado="aberta"] .gaveta__folha { transform: none; }
+  .gaveta[data-estado="saindo"] .gaveta__folha {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 260ms var(--gaveta-curva);
+  }
+  .gaveta__corpo { border-radius: 0; }
+}
+
 /* sem mola e sem deslizar para quem prefere menos movimento */
 @media (prefers-reduced-motion: reduce) {
   .gaveta__folha,

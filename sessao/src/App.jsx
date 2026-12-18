@@ -56,6 +56,7 @@ import { MEDIA_CASAL, notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota
 import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
 import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
 import BarraEnvio from "./ui/BarraEnvio.jsx";
+import { anosDaRetrospectiva, deveOferecerSurpresa, temporadaDoWrapped } from "./retrospectiva.js";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
@@ -3479,6 +3480,23 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   const [sel, setSel] = useState(null);
   const [editing, setEditing] = useState(null);
 
+  // Sessão Wrapped: em dezembro o ano atual abre aqui, na Início, sem esconder em Casal
+  const anoDoWrapped = String(new Date().getFullYear());
+  const wrappedAberto = temporadaDoWrapped() && anosDaRetrospectiva(watched).includes(anoDoWrapped);
+  const [retroAno, setRetroAno] = useState(null);
+  const [mostrarIntro, setMostrarIntro] = useState(false);
+  const [surpresa, setSurpresa] = useState(() => {
+    // a surpresa só existe no app de verdade (com casal), uma vez por ano
+    if (!coupleId || typeof window === "undefined") return false;
+    let jaVista = false;
+    try { jaVista = window.localStorage.getItem(`sessao-wrapped-${new Date().getFullYear()}-seen`) === "1"; } catch { /* sem armazenamento: oferece de novo */ }
+    return deveOferecerSurpresa({ anos: anosDaRetrospectiva(watched), jaVista });
+  });
+  const fecharSurpresa = () => {
+    setSurpresa(false);
+    try { window.localStorage.setItem(`sessao-wrapped-${new Date().getFullYear()}-seen`, "1"); } catch { /* ok */ }
+  };
+
   const total = watched.length;
   const watching = watched.filter(w => w.type === "tv" && w.status === "watching");
   const compat = coupleCompat(watched, users);
@@ -3653,6 +3671,9 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
 
   return (
     <div className="home">
+      {retroAno && <RetroStory watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
+      {surpresa && <AnnualWrappedPrompt couple={couple} onOpen={() => { setRetroAno(anoDoWrapped); setMostrarIntro(true); }} onClose={fecharSurpresa}/>}
+      {mostrarIntro && <WrappedIntroOverlay year={anoDoWrapped} couple={couple} onClose={() => setMostrarIntro(false)}/>}
       {sel && (() => {
         const liveEntry = watched.find(w => w.id === sel.id) || sel;
         return (
@@ -3703,6 +3724,17 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       </Cabine>
 
       {onEscolher && mainCard !== "suggestion" && <FaixaEscolher onAbrir={onEscolher}/>}
+
+      {wrappedAberto && (
+        <button type="button" className="story-wrapped" onClick={() => setRetroAno(anoDoWrapped)}>
+          <img src={lumiSrc("retrospective")} alt=""/>
+          <span className="story-wrapped__txt">
+            <span className="story-wrapped__title">Sessão Wrapped {anoDoWrapped}</span>
+            <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
+          </span>
+          <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
+        </button>
+      )}
       </div>
 
       <div className="home__dir">
@@ -4765,19 +4797,15 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
 };
 
 // ---------- Retrospectiva story-mode (6 slides do design) ----------
-const RetroStory = ({ watched, users, couple, onClose }) => {
+const RetroStory = ({ watched, users, couple, anoInicial, onClose }) => {
   useBackClose(onClose);
   const [idx, setIdx] = useState(0);
-  const [yearIdx, setYearIdx] = useState(0);
+  const availableYears = useMemo(() => anosDaRetrospectiva(watched), [watched]);
+  const [yearIdx, setYearIdx] = useState(() => Math.max(0, availableYears.indexOf(String(anoInicial || ""))));
   const cardRef = useRef(null);
   const [sharing, setSharing] = useState(false);
 
   const currentYear = String(new Date().getFullYear());
-  const years = [...new Set(watched.map(w => {
-    const ds = w.date || (w.createdAt || "").slice(0, 10);
-    return ds ? ds.slice(0, 4) : null;
-  }).filter(Boolean))].sort((a, b) => b.localeCompare(a));
-  const availableYears = years.filter(y => new Date(`${y}-12-31T23:59:59`) <= new Date());
   const year = availableYears[Math.min(yearIdx, Math.max(0, availableYears.length - 1))] || null;
 
   const items = year ? watched.filter(w => (w.date || (w.createdAt || "").slice(0, 10)).startsWith(year)) : [];
@@ -4850,9 +4878,9 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
       <button className="retro-story__close" onClick={onClose} aria-label="Fechar"><Ic n="x" s={22}/></button>
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)" }}>Retrospectiva anual</div>
-        <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 18 }}>A retrospectiva de {currentYear} ainda não foi liberada</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 18 }}>A retrospectiva de {currentYear} ainda não abriu</div>
         <p className="retro-story__sub" style={{ maxWidth: 320 }}>
-          O calendário de vocês merece uma abertura especial no fim do ano. Enquanto isso, os anos já concluídos aparecem aqui automaticamente.
+          O Sessão Wrapped abre em 1º de dezembro, com tudo o que vocês assistiram no ano. Quando vocês registrarem a primeira sessão, ela já entra na conta.
         </p>
         <div className="retro-story__cta-stack">
           <button className="pill pill--primary pill--block" onClick={onClose}>Voltar para o perfil</button>
@@ -5246,16 +5274,9 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
 const POSES_CABINE = ["apaixonado", "piscando", "muito_feliz", "reacao_coracao", "rindo", "vergonha", "animado"];
 
 const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings }) => {
-  const [showRetro, setShowRetro] = useState(false);
+  const [retroAno, setRetroAno] = useState(null);
   const [showAwards, setShowAwards] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
-  const [showAnnualSurprise, setShowAnnualSurprise] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const now = new Date();
-    const isDec31 = now.getMonth() === 11 && now.getDate() === 31;
-    return isDec31 && !window.sessionStorage.getItem(`sessao-wrapped-${now.getFullYear()}-seen`);
-  });
-  const [showWrappedIntro, setShowWrappedIntro] = useState(false);
   // a cabine de fotos: cada toque tira uma foto nova, com o Lumi numa pose diferente
   const [fotos, setFotos] = useState(0);
   const [graficoRef, graficoVisto] = useRevelar();
@@ -5311,9 +5332,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   })();
 
   // Retrospectiva: só anos já concluídos ficam disponíveis (estilo Wrapped)
-  const retroYears = [...new Set(watched.map(w => (w.date || (w.createdAt || "").slice(0, 10)).slice(0, 4)).filter(Boolean))]
-    .filter(y => new Date(`${y}-12-31T23:59:59`) <= new Date())
-    .sort((a, b) => b.localeCompare(a));
+  const retroYears = anosDaRetrospectiva(watched);
   const retroAvailable = retroYears.length > 0;
 
   // conquistas (3 em destaque: 2 últimas desbloqueadas + próxima bloqueada)
@@ -5374,12 +5393,6 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     return null;
   })();
 
-  useEffect(() => {
-    if (!showAnnualSurprise) return;
-    const now = new Date();
-    window.sessionStorage.setItem(`sessao-wrapped-${now.getFullYear()}-seen`, "1");
-  }, [showAnnualSurprise]);
-
   const [a, b] = userAvgs;
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
   const lumiPose = POSES_CABINE[fotos % POSES_CABINE.length];
@@ -5401,12 +5414,10 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
 
   return (
     <div>
-      {showRetro && <RetroStory watched={watched} users={users} couple={couple} onClose={() => setShowRetro(false)}/>}
+      {retroAno && <RetroStory watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
       {showAwards && <AchievementsPage watched={watched} users={users} couple={couple} prefs={prefs} onClose={() => setShowAwards(false)}/>}
       {showHistory && <StoryTimelinePage watched={watched} users={users}
-        retroYears={retroYears} onOpenRetro={() => setShowRetro(true)} onClose={() => setShowHistory(false)}/>}
-      {showAnnualSurprise && <AnnualWrappedPrompt couple={couple} onOpen={() => { setShowRetro(true); setShowWrappedIntro(true); }} onClose={() => setShowAnnualSurprise(false)}/>}
-      {showWrappedIntro && <WrappedIntroOverlay year={yearNow} couple={couple} onClose={() => setShowWrappedIntro(false)} />}
+        retroYears={retroYears} onOpenRetro={ano => setRetroAno(ano)} onClose={() => setShowHistory(false)}/>}
 
       {/* a cabine de fotos do casal: tocar na tira tira uma foto nova */}
       <header className={`casal-hero ${mesversario?.hoje ? "casal-hero--festa" : ""}`}>
@@ -5468,6 +5479,18 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
           ))}
         </div>
       </section>
+
+      {/* o Sessão Wrapped do ano atual, na temporada (dezembro) */}
+      {temporadaDoWrapped() && retroYears.includes(yearNow) && (
+        <button type="button" className="story-wrapped" onClick={() => setRetroAno(yearNow)}>
+          <img src={lumiSrc("retrospective")} alt=""/>
+          <span className="story-wrapped__txt">
+            <span className="story-wrapped__title">Sessão Wrapped {yearNow}</span>
+            <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
+          </span>
+          <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
+        </button>
+      )}
 
       {/* a linha do tempo e a retrospectiva */}
       <button className="historia" onClick={() => setShowHistory(true)}>

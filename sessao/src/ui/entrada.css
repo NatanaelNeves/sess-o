@@ -555,7 +555,7 @@
 .ent-prova__nome--par { color: var(--bochecha); }
 .ent-prova__coracoes { display: flex; }
 .ent-prova__coracao {
-  width: 42px; height: 42px; padding: 8px;
+  width: 44px; height: 44px; padding: 9px;
   border: 0; border-radius: var(--raio-m); background: transparent;
   transition: transform 0.18s var(--spring);
 }
@@ -582,6 +582,8 @@
   border: 0; border-radius: var(--raio-s); background: transparent;
   color: var(--text-tertiary); font-size: var(--tipo-12); font-weight: 700;
 }
+/* o <small> encolhe a letra do pai para 10 px: a inicial (A / L) fica no piso de 12 px */
+.ent-lista__poltronas small { font-size: var(--tipo-12); line-height: 1; }
 .ent-lista__poltronas button:focus-visible { outline: 2px solid var(--lente); outline-offset: 0; }
 .ent-lista__poltronas button[aria-pressed="true"] { color: var(--pipoca); }
 .ent-poltrona { width: 26px; height: 26px; fill: rgba(251, 239, 223, 0.16); transition: fill 0.25s var(--ease), filter 0.25s var(--ease); }

@@ -44,6 +44,10 @@
     --cor-perigo-texto: var(--cachecol-300);
     --cor-luz: var(--lente-400);            /* nota do casal, seleção, "agora" */
     --cor-luz-fundo: rgb(255 181 74 / 0.14);
+    --cor-luz-borda: rgb(255 181 74 / 0.30);
+    --cor-luz-forte: rgb(255 181 74 / 0.50);
+    --cor-acao-fundo: rgb(210 58 63 / 0.15);
+    --veu-1: rgb(255 236 220 / 0.05);       /* véu mais leve: hover e preenchimentos */
     --cor-afeto: var(--bochecha-300);       /* corações, "juntos" */
     --cor-estrela-cheia: var(--lente-400);
     --cor-estrela-vazia: #806a6e;           /* 3,5:1 sobre superfície-1 e 3,3:1 sobre a 2 (antes 1,76:1) */
@@ -88,6 +92,8 @@
     --sombra-3: 0 24px 48px -12px rgb(0 0 0 / 0.7);
     --brilho-acao: 0 10px 24px -10px rgb(210 58 63 / 0.55);
     --brilho-luz:  0 10px 24px -10px rgb(255 181 74 / 0.55);
+    --anel: inset 0 0 0 1px var(--cor-borda);        /* contorno discreto, no lugar de borda */
+    --anel-luz: inset 0 0 0 2px var(--cor-luz);      /* seleção e foco */
 
     /* ---- movimento ---- */
     --dur-toque: 120ms;    /* afundar do botão, troca de estrela */
@@ -163,13 +169,6 @@
     --space-8: var(--esp-8);
     --space-10: var(--esp-10);
     --space-12: var(--esp-12);
-
-    /* raios antigos: valores mantidos até a T9 */
-    --radius-sm: 8px;
-    --radius-md: 12px;
-    --radius-lg: 16px;
-    --radius-xl: 24px;
-    --radius-full: 9999px;
 
     /* movimento e fontes */
     --spring: var(--curva-mola);

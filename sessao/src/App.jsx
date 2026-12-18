@@ -2385,7 +2385,7 @@ const ContentSkeleton = () => (
       </div>
       {[0, 1, 2].map(i => (
         <div key={i} className="skel-row" style={{ alignItems: "center" }}>
-          <div className="skel" style={{ width: 48, height: 68, borderRadius: 10, flexShrink: 0 }} />
+          <div className="skel" style={{ width: 48, height: 68, borderRadius: "var(--raio-s)", flexShrink: 0 }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="skel skel-line" style={{ width: "70%" }} />
             <div className="skel skel-line" style={{ width: "45%" }} />
@@ -2688,7 +2688,7 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
 
                 {loading ? (
                   <div className="ep-list">
-                    {[0, 1, 2, 3].map(i => <div key={i} className="skel" style={{ height: 64, borderRadius: 16 }}/>)}
+                    {[0, 1, 2, 3].map(i => <div key={i} className="skel" style={{ height: 64, borderRadius: "var(--raio-m)" }}/>)}
                   </div>
                 ) : (
                   <div className="ep-list">
@@ -3152,7 +3152,7 @@ const V3Demo = () => {
       </div>
 
       <div className="v3-eyebrow">Nav v3 (estática)</div>
-      <div className="v3-nav" style={{ position: "static", borderRadius: 20, border: "1px solid var(--border-subtle)", height: 74, padding: 0 }}>
+      <div className="v3-nav" style={{ position: "static", borderRadius: "var(--raio-l)", border: "1px solid var(--border-subtle)", height: 74, padding: 0 }}>
         <span className="v3-nav__item v3-nav__item--active"><Ic n="home" s={21}/></span>
         <span className="v3-nav__item"><Ic n="book" s={21}/></span>
         <span className="v3-nav__fab">+</span>
@@ -3306,7 +3306,7 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
   const inp = {
     background: "rgba(255,255,255,0.07)",
     border: "1px solid var(--border-default)",
-    borderRadius: 12,
+    borderRadius: "var(--raio-m)",
     padding: "13px 18px",
     color: "var(--text-primary)",
     fontSize: "var(--tipo-16)",
@@ -4391,7 +4391,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
       {open && (
         <div className="wl-card__expand">
           {parts === null ? (
-            <div className="skel" style={{ height: 60, borderRadius: 12 }}/>
+            <div className="skel" style={{ height: 60, borderRadius: "var(--raio-m)" }}/>
           ) : (
             <div className="saga-films">
               {parts.map((p, i) => {

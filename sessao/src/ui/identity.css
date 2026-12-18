@@ -50,7 +50,7 @@
   flex-direction: column;
   gap: 3px;
   color: var(--text-tertiary);
-  border-radius: 16px;
+  border-radius: var(--raio-m);
 }
 .v3-nav__label { font-size: var(--tipo-12); font-weight: 650; line-height: 1; }
 .v3-nav__item--active,
@@ -66,28 +66,28 @@
   left: 50%;
   width: 34px;
   height: 3px;
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 var(--raio-s) var(--raio-s);
   transform: translateX(-50%);
   background: var(--lente);
-  box-shadow: 0 0 14px 3px rgba(255, 181, 74, 0.45);
+  box-shadow: var(--brilho-luz);
 }
 .v3-nav__item--active::after {
   content: "";
   position: absolute;
   inset: 0 6px;
-  border-radius: 14px;
-  background: linear-gradient(rgba(255, 181, 74, 0.13), transparent 85%);
+  border-radius: var(--raio-m);
+  background: linear-gradient(var(--cor-luz-fundo), transparent 85%);
   pointer-events: none;
 }
 .v3-nav__lumi { width: 24px; height: 24px; }
-.v3-nav__fab { background: var(--cachecol); box-shadow: 0 8px 22px rgba(210, 58, 63, 0.45), inset 0 2px 0 rgba(255, 220, 200, 0.25); }
+.v3-nav__fab { background: var(--cachecol); box-shadow: var(--brilho-acao); }
 
 /* ---------- filtros: o que está selecionado fica sob a luz ---------- */
 .chip { min-height: 40px; }
 .chip--active,
 .chip--gold.chip--active {
-  background: rgba(255, 181, 74, 0.16);
-  border-color: rgba(255, 181, 74, 0.55);
+  background: var(--cor-luz-fundo);
+  border-color: var(--cor-luz-forte);
   color: var(--lente);
   font-weight: 700;
 }
@@ -257,8 +257,8 @@ a.cfg-row { text-decoration: none; }
 
 .continue-hero__bar > span { background: var(--lente); }
 .wl-swipe__knob { background: linear-gradient(140deg, var(--lente), #c47f2e); color: #2b1716; }
-.ep-marker { border-color: rgba(255, 181, 74, 0.28); }
-.ep-marker__check { background: rgba(255, 181, 74, 0.18); }
+.ep-marker { border-color: var(--cor-luz-borda); }
+.ep-marker__check { background: var(--cor-luz-borda); }
 .ep-hero__still { background: linear-gradient(160deg, #3a2328, #241518); }
 
 /* nas janelas com o X flutuante, o título não passa por baixo dele */

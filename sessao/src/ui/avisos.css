@@ -27,7 +27,7 @@
   padding: 0;
   list-style: none;
   pointer-events: auto;
-  border-radius: 18px;
+  border-radius: var(--raio-l);
   outline: none;
 }
 .avisos__lista:focus-visible,
@@ -41,14 +41,10 @@
   bottom: 0;
   height: var(--altura, auto);
   overflow: hidden;
-  border-radius: 16px;
+  border-radius: var(--raio-m);
   background: var(--bombom);
   color: var(--pipoca);
-  box-shadow:
-    inset 3px 0 0 var(--acento),
-    inset 0 0 0 1px var(--border-default),
-    0 16px 36px -12px rgba(0, 0, 0, 0.75),
-    0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--sombra-2);
   transform-origin: 50% 0;
   transform: translateY(var(--y, 0px)) translateX(var(--arrasto, 0px)) scale(var(--escala, 1));
   opacity: var(--arrasto-opacidade, 1);
@@ -137,7 +133,7 @@
   min-height: 44px;
   padding: 0 15px 0 12px;
   border: 1px solid var(--cor-borda-forte);
-  border-radius: 999px;
+  border-radius: var(--raio-pilula);
   background: transparent;
   color: var(--cor-texto);
   font: inherit;
@@ -164,7 +160,7 @@
 
 @media (hover: hover) {
   .aviso__desfazer:hover { filter: brightness(1.07); }
-  .aviso__fechar:hover { color: var(--pipoca); background: rgba(255, 236, 220, 0.08); }
+  .aviso__fechar:hover { color: var(--pipoca); background: var(--cor-borda); }
 }
 
 /* a cópia que o leitor de tela ouve */

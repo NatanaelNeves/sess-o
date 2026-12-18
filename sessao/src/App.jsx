@@ -17,7 +17,6 @@ import {
   collection, doc, addDoc, setDoc, updateDoc, deleteDoc, deleteField,
   onSnapshot, query, where, getDocs, getDoc, writeBatch, FieldPath, enableNetwork, disableNetwork,
 } from "firebase/firestore";
-import { toPng } from "html-to-image";
 import "./App.css";
 import { Lumi, lumiSrc } from "./lumi.jsx";
 import { Cabine, Tela, Canhotos, Parede } from "./ui/Cabine.jsx";
@@ -57,6 +56,7 @@ import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from
 import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
 import BarraEnvio from "./ui/BarraEnvio.jsx";
 import { anosDaRetrospectiva, deveOferecerSurpresa, temporadaDoWrapped } from "./retrospectiva.js";
+import Wrapped from "./ui/Wrapped.jsx";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
@@ -2799,7 +2799,9 @@ const DEMO_WATCHED = [
   demoEntry(9, { title: "Aftersun", poster: "/kXk5veq5oOh6SefMyXq6xtUBevw.jpg", backdrop: "/4jdduww9j5RyzO4ITRcuBFhqNN1.jpg", date: "2026-05-20", createdAt: "2026-05-20T23:00:00.000Z", reviews: { Ana: { rating: 4.5, text: "" }, Léo: { rating: 3.5, text: "Lento, mas o final pegou." } } }),
   demoEntry(10, { title: "Tudo em Todo o Lugar ao Mesmo Tempo", where: "cinema", poster: "/2dSZQGwijlXvMSyuGe0FSgrXnv0.jpg", backdrop: "/fIwiFha3WPu5nHkBeMQ4GzEk0Hv.jpg", date: "2026-05-02", createdAt: "2026-05-02T21:30:00.000Z", reviews: { Ana: { rating: 4, text: "" }, Léo: { rating: 5, text: "Os dedos de salsicha 😂" } } }),
   demoEntry(11, { title: "Antes do Amanhecer", poster: "/gUD2xpkiWaCUabnwMgopECylsKc.jpg", backdrop: "/qA2TyqPldTtoTVY3LKrNIG5g6bH.jpg", date: "2026-03-28", createdAt: "2026-03-28T21:00:00.000Z", reviews: { Ana: { rating: 5, text: "" }, Léo: { rating: 5, text: "" } } }),
-  demoEntry(12, { title: "Fleabag", type: "tv", status: "completed", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", backdrop: "/hXdQ4MWsEOX6qg6VydKrLb3YJ4g.jpg", date: "2026-04-22", createdAt: "2026-04-22T22:00:00.000Z", genres: ["Comédia", "Drama"], runtime: 25 }),
+  demoEntry(12, { title: "Fleabag", type: "tv", status: "completed", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", backdrop: "/hXdQ4MWsEOX6qg6VydKrLb3YJ4g.jpg", date: "2026-04-22", createdAt: "2026-04-22T22:00:00.000Z", genres: ["Comédia", "Drama"], runtime: 25,
+    // uma maratona de 4 episódios num dia só, para o Sessão Wrapped mostrar o momento especial
+    episodeHistory: [1, 2, 3, 4].map(episode => ({ season: 1, episode, name: `Episódio ${episode}`, date: "2026-04-22", together: true })) }),
   demoEntry(6, {
     title: "The Last of Us", type: "tv", status: "watching", tmdbId: 100088, poster: "/qWo5TP7mBijoZrfxBJkUMctkBt0.jpg", backdrop: "/lY2DhbA7Hy44fAKddr06UrXWWaQ.jpg", numberOfSeasons: 2, seasonsWatched: [1],
     seasons: [{ season: 1, episodeCount: 9, name: "Temporada 1" }, { season: 2, episodeCount: 7, name: "Temporada 2" }],
@@ -2811,6 +2813,24 @@ const DEMO_WATCHED = [
     ],
   }),
 ];
+// Sessão Wrapped (?v3demo&p=wrapped): 2026 completo + um 2025 menor, para o seletor de ano aparecer.
+// &wrapped=mes tira a maratona (a tela do mês mais cheio aparece no lugar);
+// &wrapped=pouco é um casal com pouquíssimos dados: sem capa, sem gênero, sem horas, uma nota só.
+const demoNoAno = (w, ano) => ({ ...w, id: `${ano}-${w.id}`, date: (w.date || "").replace(/^2026/, ano), createdAt: (w.createdAt || "").replace(/^2026/, ano) });
+const demoDoWrapped = variante => {
+  if (variante === "pouco") {
+    const base = { type: "movie", poster: null, genres: [], watchedTogether: true, addedAt: undefined };
+    return [
+      { ...base, id: "p1", title: "Cidade de Deus", date: "2025-02-14", createdAt: "2025-02-14T21:00:00.000Z", reviews: { Ana: { rating: 4.5, text: "" } } },
+      { ...base, id: "p2", title: "Ela", date: "2025-07-03", createdAt: "2025-07-03T21:00:00.000Z", reviews: {} },
+      { ...base, id: "p3", title: "Dark", type: "tv", date: "2025-11-20", createdAt: "2025-11-20T21:00:00.000Z", reviews: {} },
+    ];
+  }
+  const atual = variante === "mes"
+    ? DEMO_WATCHED.map(w => (w.id === "d12" ? { ...w, episodeHistory: [] } : w))
+    : DEMO_WATCHED;
+  return [...atual, ...DEMO_WATCHED.slice(0, 5).map(w => demoNoAno(w, "2025"))];
+};
 const DEMO_WATCHLIST = [
   { id: "w1", title: "Interestelar", type: "movie", year: "2014", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", tmdbId: 157336, runtime: 169, tmdbRating: "8.4", genres: ["Ficção científica", "Drama"], overview: "Um grupo de exploradores atravessa um buraco de minhoca em busca de um novo lar para a humanidade.", priority: "alta", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-02-02T12:00:00.000Z", note: "os dois querem faz tempo" },
   { id: "w2", title: "Mad Max: Estrada da Fúria", type: "movie", year: "2015", poster: "/tH64gzAHDFg7EFcgfkkZyHdGM5P.jpg", tmdbId: 76341, runtime: 120, tmdbRating: "7.6", genres: ["Ação", "Ficção científica"], overview: "Numa terra devastada, Max une forças com Furiosa para fugir de um tirano.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-06-20T12:00:00.000Z", plan: { date: "2027-01-15", time: "20:30", venue: "Kinoplex · Sala 4", seats: "H7 · H8", imax: true } },
@@ -2918,6 +2938,7 @@ const V3Demo = () => {
   const demoHour = demoHourParam !== null ? Number(demoHourParam) : null;
 
   if (pageParam === "app") return <DemoApp/>;
+  const wrappedAno = new URLSearchParams(window.location.search).get("wrapped") === "pouco" ? "2025" : "2026";
 
   // a entrada é uma página inteira, sem a barra do app
   if (pageParam === "entrada" || pageParam === "entrada-convite") return (
@@ -2955,9 +2976,9 @@ const V3Demo = () => {
       mais: <AddSheet onEscolha={noop} onClose={noop}/>,
       marcarcinema: <SearchModal headTitle="Marcar ida ao cinema" headSub="qual filme vocês vão ver?" headLumi="cinemaSign"
         vitrine={VITRINE_CINEMA} onSelect={noop} onClose={noop}/>,
-      // a retrospectiva só abre anos encerrados: os dados de exemplo vão para 2025
-      retro: <RetroStory couple={DEMO_COUPLE} users={DEMO_USERS} onClose={noop}
-        watched={DEMO_WATCHED.map(w => ({ ...w, date: (w.date || "").replace(/^2026/, "2025"), createdAt: (w.createdAt || "").replace(/^2026/, "2025") }))}/>,
+      // ?v3demo&p=wrapped[&wrapped=pouco|mes]: a retrospectiva em tela cheia, com dados de exemplo
+      wrapped: <Wrapped couple={DEMO_COUPLE} users={DEMO_USERS} onClose={noop} anoInicial={wrappedAno}
+        watched={demoDoWrapped(new URLSearchParams(window.location.search).get("wrapped"))}/>,
       checkin: <CheckinModal item={{ title: "Dias Perfeitos", plan: { time: "21:10", venue: "Cine Belas Artes · Sala 2", seats: "F4 · F5", imax: true } }}
         onRegister={noop} onTicket={noop} onClose={noop}/>,
       planocinema: <CinemaPlanSheet item={DEMO_WATCHLIST[0]} initial={null} novo onSave={noop} onClose={noop}/>,
@@ -3671,7 +3692,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
 
   return (
     <div className="home">
-      {retroAno && <RetroStory watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
+      {retroAno && <Wrapped watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
       {surpresa && <AnnualWrappedPrompt couple={couple} onOpen={() => { setRetroAno(anoDoWrapped); setMostrarIntro(true); }} onClose={fecharSurpresa}/>}
       {mostrarIntro && <WrappedIntroOverlay year={anoDoWrapped} couple={couple} onClose={() => setMostrarIntro(false)}/>}
       {sel && (() => {
@@ -4796,239 +4817,6 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
   );
 };
 
-// ---------- Retrospectiva story-mode (6 slides do design) ----------
-const RetroStory = ({ watched, users, couple, anoInicial, onClose }) => {
-  useBackClose(onClose);
-  const [idx, setIdx] = useState(0);
-  const availableYears = useMemo(() => anosDaRetrospectiva(watched), [watched]);
-  const [yearIdx, setYearIdx] = useState(() => Math.max(0, availableYears.indexOf(String(anoInicial || ""))));
-  const cardRef = useRef(null);
-  const [sharing, setSharing] = useState(false);
-
-  const currentYear = String(new Date().getFullYear());
-  const year = availableYears[Math.min(yearIdx, Math.max(0, availableYears.length - 1))] || null;
-
-  const items = year ? watched.filter(w => (w.date || (w.createdAt || "").slice(0, 10)).startsWith(year)) : [];
-  const count = items.length;
-  const totalMins = items.reduce((s, w) => s + (w.runtime || 0), 0);
-  const allR = items.flatMap(w => Object.values(w.reviews || {}).map(r => r.rating).filter(Boolean));
-  const media = allR.length ? allR.reduce((a, b) => a + b, 0) / allR.length : 0;
-
-  const genreCount = {};
-  items.forEach(w => (w.genres || []).forEach(g => { genreCount[g] = (genreCount[g] || 0) + 1; }));
-  const topGenres = Object.entries(genreCount).sort((a, b) => b[1] - a[1]).slice(0, 4);
-  const genreItems = topGenres[0] ? items.filter(w => (w.genres || []).includes(topGenres[0][0])) : [];
-  const genreAvgArr = genreItems.flatMap(w => Object.values(w.reviews || {}).map(r => r.rating).filter(Boolean));
-  const genreAvg = genreAvgArr.length ? genreAvgArr.reduce((a, b) => a + b, 0) / genreAvgArr.length : 0;
-
-  const best = [...items].filter(w => mediaEntry(w) > 0).sort((a, b) => mediaEntry(b) - mediaEntry(a))[0] || null;
-  const bestQuote = best ? (() => {
-    for (const u of users) { const t = best.reviews?.[u]?.text?.trim(); if (t) return { t, u }; }
-    return null;
-  })() : null;
-
-  // recordes
-  const epDays = {};
-  items.forEach(w => (w.episodeHistory || []).forEach(h => { if (h.date?.startsWith(year)) epDays[h.date] = { n: (epDays[h.date]?.n || 0) + 1, title: w.title }; }));
-  const marathon = Object.values(epDays).sort((a, b) => b.n - a.n)[0];
-  const discord = items.filter(w => {
-    const rs = users.map(u => w.reviews?.[u]?.rating || 0);
-    return rs.length === 2 && rs.every(Boolean) && Math.abs(rs[0] - rs[1]) >= 2;
-  }).sort((a, b) => {
-    const d = w => Math.abs((w.reviews?.[users[0]]?.rating || 0) - (w.reviews?.[users[1]]?.rating || 0));
-    return d(b) - d(a);
-  })[0];
-  const monthCount = {};
-  items.forEach(w => { const m = (w.date || w.createdAt || "").slice(0, 7); if (m) monthCount[m] = (monthCount[m] || 0) + 1; });
-  const topMonth = Object.entries(monthCount).sort((a, b) => b[1] - a[1])[0];
-  const fmtMonth = m => m ? MESES[+m.slice(5, 7) - 1] : "";
-  const records = [
-    marathon && marathon.n >= 2 && { lumi: "popcornFlying", t: "Maior maratona", s: `${marathon.n} episódios numa noite · ${marathon.title}` },
-    discord && { lumi: "bravo_fofo", t: "Maior discordância", s: `${users[0]} ${notaEstrelas(discord.reviews[users[0]].rating)} × ${users[1]} ${notaEstrelas(discord.reviews[users[1]].rating)} · ${discord.title}` },
-    topMonth && { lumi: "stars", t: "Mês mais cinéfilo", s: `${fmtMonth(topMonth[0])} · ${topMonth[1]} sessõ${topMonth[1] === 1 ? "e" : "es"} juntos` },
-    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best), MEDIA_CASAL)}` },
-  ].filter(Boolean).slice(0, 4);
-
-  const slides = [
-    "open",
-    count > 0 && "count",
-    topGenres.length > 0 && "genre",
-    best && "movie",
-    records.length > 0 && "records",
-    "poster",
-  ].filter(Boolean);
-  const cur = slides[idx];
-  const next = () => setIdx(i => Math.min(i + 1, slides.length - 1));
-  const prev = () => setIdx(i => Math.max(i - 1, 0));
-
-  const shareCard = async () => {
-    if (!cardRef.current) return;
-    setSharing(true);
-    try {
-      const url = await toPng(cardRef.current, { pixelRatio: 3 });
-      await shareImage(url, `retrospectiva-${year}.png`, `Retrospectiva ${year}`);
-    } catch (e) { console.error(e); }
-    setSharing(false);
-  };
-
-  const bg = { open: "s0", count: "s1", genre: "s2", movie: "s3", records: "s4", poster: "s5" }[cur];
-
-  if (!year) return createPortal(
-    <div className="retro-story retro-story--s5">
-      <button className="retro-story__close" onClick={onClose} aria-label="Fechar"><Ic n="x" s={22}/></button>
-      <div className="retro-story__slide" style={{ justifyContent: "center" }}>
-        <div className="retro-story__eyebrow" style={{ color: "var(--gold)" }}>Retrospectiva anual</div>
-        <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 18 }}>A retrospectiva de {currentYear} ainda não abriu</div>
-        <p className="retro-story__sub" style={{ maxWidth: 320 }}>
-          O Sessão Wrapped abre em 1º de dezembro, com tudo o que vocês assistiram no ano. Quando vocês registrarem a primeira sessão, ela já entra na conta.
-        </p>
-        <div className="retro-story__cta-stack">
-          <button className="pill pill--primary pill--block" onClick={onClose}>Voltar para o perfil</button>
-        </div>
-      </div>
-    </div>,
-    document.body
-  );
-
-  return createPortal(
-    <div className={`retro-story retro-story--${bg}`}>
-      <div className="retro-story__bars">
-        {slides.map((s, i) => (
-          <div key={s} className={`retro-story__bar ${i <= idx ? "retro-story__bar--done" : ""}`}/>
-        ))}
-      </div>
-      {availableYears.length > 1 && (
-        <div className="retro-year-switch">
-          <button className="retro-year-switch__btn" onClick={() => { setYearIdx(i => Math.max(0, i - 1)); setIdx(0); }} disabled={yearIdx === 0} aria-label="Ano mais recente"><Ic n="chev" s={16} style={{ transform: "rotate(90deg)" }}/></button>
-          <div className="retro-year-switch__label">{year}</div>
-          <button className="retro-year-switch__btn" onClick={() => { setYearIdx(i => Math.min(availableYears.length - 1, i + 1)); setIdx(0); }} disabled={yearIdx === availableYears.length - 1} aria-label="Ano anterior"><Ic n="chev" s={16} style={{ transform: "rotate(-90deg)" }}/></button>
-        </div>
-      )}
-      <button className="retro-story__close" onClick={onClose} aria-label="Fechar"><Ic n="x" s={22}/></button>
-      <div className="retro-story__tap" onClick={e => {
-        const x = e.clientX / window.innerWidth;
-        if (x < 0.35) prev(); else next();
-      }}><i/><i/><i/></div>
-
-      {cur === "open" && (
-        <div className="retro-story__slide" key="open">
-          <div className="retro-story__glow" style={{ background: "radial-gradient(circle,rgba(180,138,208,.2),transparent 65%)" }}/>
-          <Lumi name="peeking" size={230} breathe style={{ marginTop: 30, position: "relative" }}/>
-          <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)", marginTop: 26 }}>Retrospectiva {year}</div>
-          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 10 }}>O ano de vocês<br/>em cinema</div>
-          <p className="retro-story__sub" style={{ maxWidth: 320, marginTop: 12 }}>
-            Filmes, memórias, noites especiais e aquele gosto de querer repetir tudo de novo.
-          </p>
-          <div className="retro-story__cta-stack">
-            <button className="pill pill--primary pill--block" onClick={e => { e.stopPropagation(); next(); }} style={{ position: "relative", zIndex: 3 }}>Abrir as cortinas</button>
-          </div>
-        </div>
-      )}
-
-      {cur === "count" && (
-        <div className="retro-story__slide" key="count">
-          <Lumi name="retrospective" size={200} breathe style={{ marginTop: 14, position: "relative" }}/>
-          <div className="retro-story__giant">{count}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-25)", fontWeight: 500, color: "var(--pipoca)", marginTop: 4, position: "relative" }}>
-            noite{count !== 1 ? "s" : ""} juntos este ano
-          </div>
-          <p className="retro-story__sub">
-            {count >= 40 ? <>Quase uma sessão por semana.<br/>Vocês são oficialmente um cineclube.</>
-              : count >= 12 ? <>Uma por mês, no mínimo.<br/>O sofá agradece.</>
-              : <>Cada uma delas virou memória.<br/>Ano que vem tem mais.</>}
-          </p>
-        </div>
-      )}
-
-      {cur === "genre" && (
-        <div className="retro-story__slide" key="genre">
-          <div className="retro-story__eyebrow" style={{ color: "var(--pink-genre)" }}>O gênero de vocês</div>
-          <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
-          <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{capitalizarGenero(topGenres[0][0])}</div>
-          <p className="retro-story__sub">
-            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg, MEDIA_CASAL)}` : ""}
-          </p>
-          <div className="retro-genrebars">
-            {topGenres.map(([g, c]) => (
-              <div key={g}>
-                <i style={{ height: `${Math.max(24, Math.round(c / topGenres[0][1] * 96))}px` }}/>
-                <span>{g.length > 9 ? capitalizarGenero(g.slice(0, 8)) + "…" : capitalizarGenero(g)}</span>
-              </div>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {cur === "movie" && (
-        <div className="retro-story__slide" key="movie">
-          <div className="retro-story__eyebrow" style={{ color: "var(--gold)" }}>O filme do ano de vocês</div>
-          <div className="retro-poster-frame">
-            {best.poster && <img src={`${TMDB_IMG}${best.poster}`} alt="" className="poster"/>}
-            <img src={lumiSrc("holdingStar")} alt="" className="lumi-star"/>
-          </div>
-          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 24 }}>{best.title}</div>
-          <div style={{ fontSize: "var(--tipo-16)", color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best), MEDIA_CASAL)} · a maior nota do ano</div>
-          {bestQuote && <p className="retro-story__sub">“{bestQuote.t.length > 60 ? bestQuote.t.slice(0, 60).trimEnd() + "…" : bestQuote.t}” — {bestQuote.u}</p>}
-        </div>
-      )}
-
-      {cur === "records" && (
-        <div className="retro-story__slide" key="records">
-          <div className="retro-story__eyebrow" style={{ color: "var(--cor-luz)" }}>Os recordes de vocês</div>
-          <div className="retro-records">
-            {records.map(r => (
-              <div key={r.t} className="retro-record">
-                <img src={lumiSrc(r.lumi)} alt=""/>
-                <div>
-                  <div className="retro-record__t">{r.t}</div>
-                  <div className="retro-record__s">{r.s}</div>
-                </div>
-              </div>
-            ))}
-          </div>
-          <div className="retro-story__hint" style={{ gap: 10 }}>
-            <img src={lumiSrc("rindo")} alt="" style={{ width: 44, height: 44, objectFit: "contain" }}/>
-            <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "var(--tipo-16)", color: "var(--lente)" }}>“Eu vi tudo. Cada sessão.”</span>
-          </div>
-        </div>
-      )}
-
-      {cur === "poster" && (
-        <div className="retro-story__slide" key="poster">
-          <div ref={cardRef} className="retro-share-card">
-            <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)" }}>Retrospectiva {year}</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-31)", fontWeight: 600, marginTop: 10, lineHeight: 1.1 }}>
-              {coupleLabel(couple)}
-            </div>
-            <div className="retro-share-card__stats">
-              <div><div>{count}</div><div>noite{count !== 1 ? "s" : ""}</div></div>
-              {totalMins > 0 && <div><div>{Math.round(totalMins / 60)}h</div><div>de sofá</div></div>}
-              {media > 0 && <div><div>★ {notaEstrelas(media, MEDIA_CASAL)}</div><div>nota média</div></div>}
-            </div>
-            {best && <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
-            <Lumi name="celebrating" size={130} breathe style={{ margin: "12px auto 0" }}/>
-            <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
-              <img src={lumiSrc("ui_silhueta")} alt="" style={{ width: 24, height: 24, objectFit: "contain", opacity: 0.7 }}/>
-            </div>
-          </div>
-          <div className="retro-story__cta-stack">
-            <button className="pill pill--primary pill--block" disabled={sharing}
-              onClick={e => { e.stopPropagation(); shareCard(); }}>
-              {sharing ? "Gerando…" : "Compartilhar nos stories"}
-            </button>
-            <button className="pill pill--outline pill--block" onClick={e => { e.stopPropagation(); setIdx(0); }}>Rever do início</button>
-          </div>
-        </div>
-      )}
-
-      {cur !== "poster" && cur !== "open" && (
-        <div className="retro-story__hint">Toque para continuar <Ic n="chev" s={14} style={{ transform: "rotate(-90deg)", color: "var(--lilac-retro)" }}/></div>
-      )}
-    </div>,
-    document.body
-  );
-};
-
 function exportToPdf(watched, users, couple) {
   const sorted = [...watched].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt));
   const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null; };
@@ -5414,7 +5202,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
 
   return (
     <div>
-      {retroAno && <RetroStory watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
+      {retroAno && <Wrapped watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
       {showAwards && <AchievementsPage watched={watched} users={users} couple={couple} prefs={prefs} onClose={() => setShowAwards(false)}/>}
       {showHistory && <StoryTimelinePage watched={watched} users={users}
         retroYears={retroYears} onOpenRetro={ano => setRetroAno(ano)} onClose={() => setShowHistory(false)}/>}

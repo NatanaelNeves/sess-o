@@ -1,4 +1,4 @@
-import { notaEstrelas as nota } from "../estrelas.js";
+import { notaEstrelas as nota, MEDIA_CASAL } from "../estrelas.js";
 
 // A nota do casal como dois corações numa mesma régua: quanto mais parecidas as
 // notas, mais perto eles ficam — e quando são iguais, viram um coração só.
@@ -36,7 +36,7 @@ export default function NotaDoCasal({ me, partner, verdict }) {
         <p className="ndc__status" aria-live="polite">{status}</p>
         <p className="ndc__media">
           <span>juntos</span>
-          <b>{avg ? `★ ${nota(avg)}` : "—"}</b>
+          <b>{avg ? `★ ${nota(avg, MEDIA_CASAL)}` : "—"}</b>
         </p>
       </div>
       <div className="ndc__regua" role="img"

@@ -49,7 +49,7 @@ import { buildReviewPayload, canWriteReview } from "./reviewPermissions.js";
 import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoUpload";
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
 import { chunkItems } from "./accountDeletion.js";
-import { notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
+import { MEDIA_CASAL, notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
 import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
 import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
 import BarraEnvio from "./ui/BarraEnvio.jsx";
@@ -474,7 +474,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
       ctx.textAlign = "center";
 
       ctx.font = `700 ${ratingFs}px 'Inter', Arial, sans-serif`;
-      const numText = notaEstrelas(avg);
+      const numText = notaEstrelas(avg, MEDIA_CASAL);
       const numW = ctx.measureText(numText).width;
       const numY = starY + (isStory ? 26 : 18) + ratingFs * 0.82;
       const numGrad = ctx.createLinearGradient(0, numY - ratingFs, 0, numY + 8);
@@ -3552,7 +3552,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         poster: w.poster ? `${TMDB_IMG}${w.poster}` : null,
         number: memoryNumber.get(w.id),
         date: stubDate(w.date || (w.createdAt || "").slice(0, 10)),
-        nota: avg > 0 ? notaEstrelas(avg) : null,
+        nota: avg > 0 ? notaEstrelas(avg, MEDIA_CASAL) : null,
         cinema: w.where === "cinema",
       };
     });
@@ -3872,7 +3872,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
               <button className="acervo-featured fotograma" onClick={() => setSel(featured)}>
                 {featured.backdrop && <img src={`${TMDB_BG}${featured.backdrop}`} alt="" className="acervo-featured__bg"/>}
                 <span className="acervo-featured__fade"/>
-                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg)}</span>}
+                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                 <span className="acervo-featured__title">{featured.title}</span>
                 {featuredQuote && (
                   <span className="acervo-featured__quote">
@@ -3912,7 +3912,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                           {e.poster
                             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
                             : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
-                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg)}</span>}
+                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                           {e.type === "tv" && e.status === "watching" && <span className="acervo-item__selo">assistindo</span>}
                           {e.where === "cinema" && (
                             <span className="acervo-item__cine" title="Visto no cinema">
@@ -3959,7 +3959,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                               </span>
                             )}
                           </span>
-                          {avg > 0 && <span className="programa__nota">★ {notaEstrelas(avg)}</span>}
+                          {avg > 0 && <span className="programa__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                         </button>
                       </li>
                     );
@@ -4404,7 +4404,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
                     <div className="saga-film__body">
                       <div className="saga-film__title">{i + 1}. {p.title}</div>
                       {w
-                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w))}` : ""}</div>
+                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w), MEDIA_CASAL)}` : ""}</div>
                         : inList
                           ? <button className="saga-film__watch" onClick={() => onMarkWatched(inList)}>{isNext ? "🍿 Registrar sessão" : "Registrar"}</button>
                           : <div className="saga-film__meta" style={{ color: "var(--text-tertiary)" }}>fora da lista</div>}
@@ -4785,7 +4785,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
     marathon && marathon.n >= 2 && { lumi: "popcornFlying", t: "Maior maratona", s: `${marathon.n} episódios numa noite · ${marathon.title}` },
     discord && { lumi: "bravo_fofo", t: "Maior discordância", s: `${users[0]} ${notaEstrelas(discord.reviews[users[0]].rating)} × ${users[1]} ${notaEstrelas(discord.reviews[users[1]].rating)} · ${discord.title}` },
     topMonth && { lumi: "stars", t: "Mês mais cinéfilo", s: `${fmtMonth(topMonth[0])} · ${topMonth[1]} sessõ${topMonth[1] === 1 ? "e" : "es"} juntos` },
-    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best))}` },
+    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best), MEDIA_CASAL)}` },
   ].filter(Boolean).slice(0, 4);
 
   const slides = [
@@ -4885,7 +4885,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
           <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{topGenres[0][0]}</div>
           <p className="retro-story__sub">
-            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg)}` : ""}
+            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg, MEDIA_CASAL)}` : ""}
           </p>
           <div className="retro-genrebars">
             {topGenres.map(([g, c]) => (
@@ -4906,7 +4906,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             <img src={lumiSrc("holdingStar")} alt="" className="lumi-star"/>
           </div>
           <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 24 }}>{best.title}</div>
-          <div style={{ fontSize: "var(--tipo-16)", color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best))} · a maior nota do ano</div>
+          <div style={{ fontSize: "var(--tipo-16)", color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best), MEDIA_CASAL)} · a maior nota do ano</div>
           {bestQuote && <p className="retro-story__sub">“{bestQuote.t.length > 60 ? bestQuote.t.slice(0, 60).trimEnd() + "…" : bestQuote.t}” — {bestQuote.u}</p>}
         </div>
       )}
@@ -4942,7 +4942,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             <div className="retro-share-card__stats">
               <div><div>{count}</div><div>noite{count !== 1 ? "s" : ""}</div></div>
               {totalMins > 0 && <div><div>{Math.round(totalMins / 60)}h</div><div>de sofá</div></div>}
-              {media > 0 && <div><div>★ {notaEstrelas(media)}</div><div>nota média</div></div>}
+              {media > 0 && <div><div>★ {notaEstrelas(media, MEDIA_CASAL)}</div><div>nota média</div></div>}
             </div>
             {best && <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
             <Lumi name="celebrating" size={130} breathe style={{ margin: "12px auto 0" }}/>
@@ -4970,16 +4970,16 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
 
 function exportToPdf(watched, users, couple) {
   const sorted = [...watched].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt));
-  const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):null; };
+  const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null; };
   const fmtDate = d => d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}):"";
   const totalMins = watched.reduce((s,w)=>s+(w.runtime||0),0);
   const cinemaCount = watched.filter(w=>w.where==="cinema").length;
   const all = watched.flatMap(w=>Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean));
-  const globalAvg = all.length?(all.reduce((a,b)=>a+b,0)/all.length).toFixed(1):null;
+  const globalAvg = all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
 
   const rows = sorted.map(e => {
     const avg = avgR(e);
-    const stars = avg ? estrelasEmTexto(parseFloat(avg)) : "";
+    const stars = avg ? estrelasEmTexto(avg) : "";
     const uRatings = users.map(u=>{ const r=e.reviews?.[u]?.rating; return r?`${escapeHtml(u)}: ${estrelasEmTexto(r)}`:null; }).filter(Boolean).join(" · ");
     return `<tr>
       <td class="t">${escapeHtml(e.title)}</td>
@@ -4987,7 +4987,7 @@ function exportToPdf(watched, users, couple) {
       <td>${escapeHtml(e.year||"")}</td>
       <td>${e.where==="cinema"?"Cinema":"Streaming"}</td>
       <td class="nowrap">${fmtDate(e.date)}</td>
-      <td class="nowrap">${avg?`${avg} <span class="stars">${stars}</span>`:"—"}</td>
+      <td class="nowrap">${avg?`${notaEstrelas(avg, MEDIA_CASAL)} <span class="stars">${stars}</span>`:"—"}</td>
       <td class="small">${uRatings}</td>
     </tr>`;
   }).join("");
@@ -5022,7 +5022,7 @@ td.small{font-size:11px;color:#666}
   <div class="stat"><b>${watched.filter(w=>w.type==="tv").length}</b><span>Séries</span></div>
   <div class="stat"><b>${cinemaCount}</b><span>No cinema</span></div>
   ${totalMins>0?`<div class="stat"><b>${Math.floor(totalMins/60)}h ${totalMins%60}min</b><span>Assistidos</span></div>`:""}
-  ${globalAvg?`<div class="stat"><b>${globalAvg} ★</b><span>Nota média</span></div>`:""}
+  ${globalAvg?`<div class="stat"><b>${notaEstrelas(globalAvg, MEDIA_CASAL)} ★</b><span>Nota média</span></div>`:""}
 </div>
 <table><thead><tr>
   <th>Título</th><th>Tipo</th><th>Ano</th><th>Onde</th><th>Data</th><th>Nota</th><th>Avaliações</th>
@@ -5180,7 +5180,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
                           <span className="pelicula__titulo">{e.title}</span>
                           <span className="pelicula__meta">
                             {e.where === "cinema" ? "No cinema" : "Em casa"} · {e.type === "tv" ? "série" : "filme"}
-                            {nota > 0 && <b className="pelicula__nota">★ {notaEstrelas(nota)}</b>}
+                            {nota > 0 && <b className="pelicula__nota">★ {notaEstrelas(nota, MEDIA_CASAL)}</b>}
                           </span>
                           {critica && (
                             <span className="pelicula__critica">
@@ -5353,8 +5353,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   // a ficha técnica do casal: só as linhas que têm o que dizer
   const ficha = [
     users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
-    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg)}` : null].filter(Boolean).join(" · ")],
-    mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal)}`],
+    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg, MEDIA_CASAL)}` : null].filter(Boolean).join(" · ")],
+    mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal, MEDIA_CASAL)}`],
     totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
     ["Na lista a dois", plural(watchlist.length, "título", "títulos")],
     sagaStats.count > 0 && ["Maratonas", plural(sagaStats.count, "franquia", "franquias"), sagaStats.hours ? `${sagaStats.hours}h` : null],
@@ -5471,7 +5471,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
                   <div className="pf-cinema-card__eyebrow">O favorito na tela grande</div>
                   <div className="pf-cinema-card__title">{cinemaStats.favMovie.title}</div>
                 </div>
-                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie))}</span>
+                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie), MEDIA_CASAL)}</span>
               </div>
             )}
             {cinemaStats.first && (

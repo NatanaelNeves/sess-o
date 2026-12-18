@@ -4,9 +4,15 @@
 
 const limitar = v => (Number.isFinite(v) ? Math.min(5, Math.max(0, v)) : 0);
 
-// "4", "4,5", "4,25": a média dos dois pode cair entre as meias estrelas
-export function notaEstrelas(v) {
-  const n = Math.round(limitar(Number(v)) * 100) / 100;
+// opção para a média do casal: 1 casa decimal (4,75 vira "4,8", 4,31 vira "4,3")
+export const MEDIA_CASAL = { casas: 1 };
+
+// "4", "4,5", "4,25": a média dos dois pode cair entre as meias estrelas.
+// `casas` limita as casas decimais (a média do casal usa 1: 4,75 vira "4,8");
+// sem `casas` mantém até 2. Zeros à direita nunca aparecem ("4", não "4,0").
+export function notaEstrelas(v, { casas = 2 } = {}) {
+  const fator = 10 ** casas;
+  const n = Math.round(limitar(Number(v)) * fator) / fator;
   return String(n).replace(".", ",");
 }
 
@@ -34,8 +40,8 @@ export function passoDaNota(atual, direcao) {
   return limitar(limitar(Number(atual)) + (direcao > 0 ? 0.5 : -0.5));
 }
 
-export function textoDaNota(v) {
-  return limitar(Number(v)) > 0 ? `${notaEstrelas(v)} de 5 estrelas` : "sem nota";
+export function textoDaNota(v, opcoes) {
+  return limitar(Number(v)) > 0 ? `${notaEstrelas(v, opcoes)} de 5 estrelas` : "sem nota";
 }
 
 // ---- nota de fora do app (TMDB, de 0 a 10) ----

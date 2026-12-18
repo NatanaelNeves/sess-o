@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { notaEstrelas, estrelasDaNota, estrelasEmTexto, valorDoToque, passoDaNota, textoDaNota, notaExterna, textoNotaExterna, valorDaPosicao } from "./estrelas.js";
+import { notaEstrelas, estrelasDaNota, estrelasEmTexto, valorDoToque, passoDaNota, textoDaNota, MEDIA_CASAL, notaExterna, textoNotaExterna, valorDaPosicao } from "./estrelas.js";
 
 test("a nota aparece na mesma escala em que foi dada: de 0 a 5 estrelas", () => {
   assert.equal(notaEstrelas(4), "4");
@@ -13,6 +13,36 @@ test("a média dos dois mantém o que existe, sem arredondar para o lado errado"
   assert.equal(notaEstrelas((4 + 4.5) / 2), "4,25");
   assert.equal(notaEstrelas((3.5 + 4) / 2), "3,75");
   assert.equal(notaEstrelas(4.333333), "4,33");
+});
+
+test("média do casal com 1 casa: 4,75 vira 4,8 e 4,31 vira 4,3", () => {
+  const c1 = { casas: 1 };
+  assert.equal(notaEstrelas(4.75, c1), "4,8");
+  assert.equal(notaEstrelas(4.31, c1), "4,3");
+  assert.equal(notaEstrelas((4 + 4.5) / 2, c1), "4,3");
+  assert.equal(notaEstrelas((3.5 + 4) / 2, c1), "3,8");
+});
+
+test("com 1 casa, nota inteira e meia estrela ficam como estavam", () => {
+  const c1 = { casas: 1 };
+  assert.equal(notaEstrelas(4, c1), "4");
+  assert.equal(notaEstrelas(5, c1), "5");
+  assert.equal(notaEstrelas(4.5, c1), "4,5");
+  assert.equal(notaEstrelas(0.5, c1), "0,5");
+  assert.equal(notaEstrelas(0, c1), "0");
+  assert.equal(notaEstrelas(undefined, c1), "0");
+});
+
+test("MEDIA_CASAL é a opção de 1 casa usada nas telas", () => {
+  assert.equal(notaEstrelas(4.75, MEDIA_CASAL), "4,8");
+  assert.equal(notaEstrelas(4.31, MEDIA_CASAL), "4,3");
+  assert.equal(notaEstrelas(4.5, MEDIA_CASAL), "4,5");
+});
+
+test("com 1 casa, o texto da nota usa o mesmo arredondamento", () => {
+  assert.equal(textoDaNota(4.75, { casas: 1 }), "4,8 de 5 estrelas");
+  assert.equal(textoDaNota(4.5, { casas: 1 }), "4,5 de 5 estrelas");
+  assert.equal(textoDaNota(0, { casas: 1 }), "sem nota");
 });
 
 test("sem nota, não inventa número", () => {

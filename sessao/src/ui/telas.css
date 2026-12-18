@@ -1326,6 +1326,14 @@
 .retro-story--s1::after { width: 52%; animation: cortinaDireita 1.1s cubic-bezier(0.7, 0, 0.3, 1) forwards; }
 @keyframes cortinaEsquerda { from { transform: translateX(0); } to { transform: translateX(-100%); } }
 @keyframes cortinaDireita { from { transform: translateX(0); } to { transform: translateX(100%); } }
+/* ÚNICA EXCEÇÃO do T7 (um só botão vermelho cheio): sobre a cortina vermelha da
+   abertura o botão principal vira creme com texto cacau. Vermelho sobre vermelho
+   sumia (o brilho do botão se perdia no veludo). Só vale nesta tela. */
+.retro-story--s0 .pill--primary {
+  background: var(--cor-papel);
+  color: var(--cacau-900);
+  box-shadow: var(--sombra-2);
+}
 @media (prefers-reduced-motion: reduce) {
   .retro-story--s1::before,
   .retro-story--s1::after { display: none; }

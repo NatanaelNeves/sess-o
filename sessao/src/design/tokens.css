@@ -38,7 +38,7 @@
     --cor-texto-2: #c4b0a6;                 /* 9,1:1 */
     --cor-texto-3: #a08a81;                 /* 5,8:1 (mínimo para texto) */
     --cor-texto-sobre-papel: var(--tinta-900);
-    --cor-acao: var(--cachecol-500);
+    --cor-acao: var(--cachecol-500);       /* único botão cheio da tela. Exceção: sobre a cortina vermelha da Retrospectiva ele vira creme (telas.css) */
     --cor-acao-pressionada: var(--cachecol-600);
     --cor-acao-texto: #ffffff;              /* 4,75:1 */
     --cor-perigo-texto: var(--cachecol-300);

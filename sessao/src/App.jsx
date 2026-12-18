@@ -2815,7 +2815,8 @@ const DEMO_WATCHED = [
 ];
 // Sessão Wrapped (?v3demo&p=wrapped): 2026 completo + um 2025 menor, para o seletor de ano aparecer.
 // &wrapped=mes tira a maratona (a tela do mês mais cheio aparece no lugar);
-// &wrapped=pouco é um casal com pouquíssimos dados: sem capa, sem gênero, sem horas, uma nota só.
+// &wrapped=pouco é um casal com pouquíssimos dados: sem capa, sem gênero, sem horas, uma nota só;
+// &wrapped=sintonia dá aos dois a mesma nota nos filmes que ambos avaliaram (aparece "Em sintonia").
 const demoNoAno = (w, ano) => ({ ...w, id: `${ano}-${w.id}`, date: (w.date || "").replace(/^2026/, ano), createdAt: (w.createdAt || "").replace(/^2026/, ano) });
 const demoDoWrapped = variante => {
   if (variante === "pouco") {
@@ -2826,9 +2827,13 @@ const demoDoWrapped = variante => {
       { ...base, id: "p3", title: "Dark", type: "tv", date: "2025-11-20", createdAt: "2025-11-20T21:00:00.000Z", reviews: {} },
     ];
   }
+  const igualarNotas = w => {
+    const nota = w.reviews?.[DEMO_USERS[0]]?.rating;
+    return nota ? { ...w, reviews: { ...w.reviews, [DEMO_USERS[1]]: { ...w.reviews?.[DEMO_USERS[1]], rating: nota } } } : w;
+  };
   const atual = variante === "mes"
     ? DEMO_WATCHED.map(w => (w.id === "d12" ? { ...w, episodeHistory: [] } : w))
-    : DEMO_WATCHED;
+    : variante === "sintonia" ? DEMO_WATCHED.map(igualarNotas) : DEMO_WATCHED;
   return [...atual, ...DEMO_WATCHED.slice(0, 5).map(w => demoNoAno(w, "2025"))];
 };
 const DEMO_WATCHLIST = [
@@ -2976,7 +2981,7 @@ const V3Demo = () => {
       mais: <AddSheet onEscolha={noop} onClose={noop}/>,
       marcarcinema: <SearchModal headTitle="Marcar ida ao cinema" headSub="qual filme vocês vão ver?" headLumi="cinemaSign"
         vitrine={VITRINE_CINEMA} onSelect={noop} onClose={noop}/>,
-      // ?v3demo&p=wrapped[&wrapped=pouco|mes]: a retrospectiva em tela cheia, com dados de exemplo
+      // ?v3demo&p=wrapped[&wrapped=pouco|mes|sintonia]: a retrospectiva em tela cheia, com dados de exemplo
       wrapped: <Wrapped couple={DEMO_COUPLE} users={DEMO_USERS} onClose={noop} anoInicial={wrappedAno}
         watched={demoDoWrapped(new URLSearchParams(window.location.search).get("wrapped"))}/>,
       checkin: <CheckinModal item={{ title: "Dias Perfeitos", plan: { time: "21:10", venue: "Cine Belas Artes · Sala 2", seats: "F4 · F5", imax: true } }}

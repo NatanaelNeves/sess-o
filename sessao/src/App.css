@@ -576,6 +576,7 @@
 }
 
 .review-inline__button {
+  min-height: 44px;          /* alvo de toque (T10): Cancelar e Salvar tinham 36 px */
   border: none;
   border-radius: var(--raio-s);
   padding: 9px 20px;

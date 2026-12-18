@@ -1856,6 +1856,8 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   const backdrop = entry.backdrop ? `${TMDB_BG}${entry.backdrop}` : null;
   const myReview = entry.reviews?.[currentUser];
   const hasMyReview = myReview?.rating || myReview?.text;
+  // com o editor da crítica aberto o "Salvar" é o botão cheio da gaveta; "Compartilhar" vira contorno
+  const editorAberto = !fromWatchlist && !!onSaveReview && (!hasMyReview || editingMine);
 
   // nota do casal (escala 10 do design)
   const coupleRatings = users.map(u => entry.reviews?.[u]?.rating || 0);
@@ -2171,7 +2173,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
         })}
 
         {/* sua avaliação (inline) */}
-        {!fromWatchlist && onSaveReview && (!hasMyReview || editingMine) && (
+        {editorAberto && (
           <div className="inline-review">
             <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Sua nota"}</div>
             <div className="inline-review__rating-row">
@@ -2346,7 +2348,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             </>
           ) : (
             <>
-              <button className="pill pill--primary" onClick={() => setShowShare(s => !s)}>Compartilhar ✦</button>
+              <button className={editorAberto ? "pill pill--outline" : "pill pill--primary"} onClick={() => setShowShare(s => !s)}>Compartilhar ✦</button>
               {onEdit && <button className="icon-round" onClick={onEdit} aria-label="Editar"><Ic n="edit" s={16}/></button>}
               {onDelete && <button className="icon-round icon-round--muted" onClick={onDelete} aria-label="Excluir"><Ic n="trash" s={16}/></button>}
             </>

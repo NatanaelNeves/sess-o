@@ -1299,7 +1299,6 @@
 /* ============================================================
    RETROSPECTIVA — uma sessão especial, com cortina de veludo
    ============================================================ */
-:root { --lilac-retro: var(--bochecha); --amber-hi: var(--lente); }
 .retro-story--s0 { background: radial-gradient(55% 45% at 50% 58%, rgba(255, 181, 74, 0.14), transparent 72%), #0d0709; }
 .retro-story--s1 { background: radial-gradient(120% 80% at 50% 0%, #3a1622 0%, #1c0b10 50%, #170f12 100%); }
 

@@ -4913,7 +4913,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
 
       {cur === "records" && (
         <div className="retro-story__slide" key="records">
-          <div className="retro-story__eyebrow" style={{ color: "var(--teal)" }}>Os recordes de vocês</div>
+          <div className="retro-story__eyebrow" style={{ color: "var(--cor-luz)" }}>Os recordes de vocês</div>
           <div className="retro-records">
             {records.map(r => (
               <div key={r.t} className="retro-record">

@@ -3,14 +3,6 @@
    Builds on tokens from theme.css. Cohesive, premium, mobile-first.
    ============================================================ */
 
-:root {
-  --teal: #8fd0c0;
-  --teal-deep: #26343a;
-  --teal-muted: rgba(143, 208, 192, 0.14);
-  --gold-soft: #ffc774;
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-}
-
 /* ---------- Lumi mascot ---------- */
 .lumi {
   display: block;
@@ -224,7 +216,7 @@
   font-size: 11px;
   letter-spacing: 1.5px;
   text-transform: uppercase;
-  color: var(--teal);
+  color: var(--cor-luz);
   font-weight: 700;
 }
 .continue-hero__title {
@@ -252,7 +244,7 @@
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--teal), #c9e8dc);
+  background: linear-gradient(90deg, var(--cor-luz), #c9e8dc);
   animation: progressGrow 0.9s var(--ease-out-soft) both;
 }
 .continue-hero__btn {
@@ -310,7 +302,7 @@
   margin-top: 4px;
 }
 .ep-tracker__date { font-size: 12px; color: var(--text-secondary); margin-top: 8px; }
-.ep-tracker__next { margin-top: 8px; font-size: 13px; color: var(--teal); font-weight: 600; }
+.ep-tracker__next { margin-top: 8px; font-size: 13px; color: var(--cor-luz); font-weight: 600; }
 .ep-tracker__btn {
   margin-top: 14px;
   width: 100%;
@@ -344,9 +336,9 @@
   transition: background 0.2s ease, border-color 0.2s ease;
 }
 .ep-toggle--on {
-  background: var(--teal-muted);
+  background: var(--cor-luz-fundo);
   border-color: rgba(143, 208, 192, 0.4);
-  color: var(--teal);
+  color: var(--cor-luz);
 }
 .ep-toggle__hint {
   font-size: 11px;
@@ -363,16 +355,16 @@
   flex-wrap: wrap;
   font-size: 13px;
   color: var(--text-secondary);
-  background: var(--teal-muted);
+  background: var(--cor-luz-fundo);
   border: 1px solid rgba(143, 208, 192, 0.28);
   border-radius: 14px;
   padding: 10px 14px;
   margin-top: 14px;
 }
-.ep-marker strong { color: var(--teal); }
+.ep-marker strong { color: var(--cor-luz); }
 .ep-marker__check {
   width: 20px; height: 20px; border-radius: 50%;
-  background: rgba(143, 208, 192, 0.2); color: var(--teal);
+  background: rgba(143, 208, 192, 0.2); color: var(--cor-luz);
   display: flex; align-items: center; justify-content: center; font-size: 11px; flex-shrink: 0;
 }
 
@@ -397,10 +389,10 @@
   background: rgba(12, 7, 9, 0.7);
   backdrop-filter: blur(6px);
   font-size: 10px; letter-spacing: 1px; text-transform: uppercase; font-weight: 700;
-  color: var(--teal);
+  color: var(--cor-luz);
 }
 .ep-hero__body { padding: 16px; }
-.ep-hero__eyebrow { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); font-weight: 700; }
+.ep-hero__eyebrow { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cor-luz); font-weight: 700; }
 .ep-hero__title { font-family: var(--font-display); font-size: 26px; font-weight: 600; line-height: 1.1; margin-top: 4px; }
 .ep-hero__air { font-size: 12px; color: var(--text-tertiary); margin-top: 6px; }
 .ep-hero__overview { font-size: 13px; color: var(--text-secondary); line-height: 1.5; margin-top: 10px;
@@ -433,7 +425,7 @@
   width: 28px; flex-shrink: 0; text-align: center;
   font-family: var(--font-display); font-size: 20px; font-weight: 700; color: var(--text-tertiary);
 }
-.ep-row--done .ep-row__num { color: var(--teal); }
+.ep-row--done .ep-row__num { color: var(--cor-luz); }
 .ep-row__still { width: 76px; height: 44px; border-radius: 8px; object-fit: cover; flex-shrink: 0; background: linear-gradient(160deg, #26343a, #101a20); }
 .ep-row__still--fallback { display: flex; align-items: center; justify-content: center; color: rgba(255,255,255,.35); }
 .ep-row__body { min-width: 0; flex: 1; }
@@ -470,8 +462,8 @@
 .ep-history__check {
   width: 22px; height: 22px;
   border-radius: 50%;
-  background: var(--teal-muted);
-  color: var(--teal);
+  background: var(--cor-luz-fundo);
+  color: var(--cor-luz);
   display: flex; align-items: center; justify-content: center;
   font-size: 12px;
   flex-shrink: 0;
@@ -532,8 +524,8 @@
 .celebrate__check {
   width: 44px; height: 44px;
   border-radius: 50%;
-  background: var(--teal-muted);
-  color: var(--teal);
+  background: var(--cor-luz-fundo);
+  color: var(--cor-luz);
   display: flex; align-items: center; justify-content: center;
   font-size: 20px;
   margin: 10px auto 0;
@@ -712,14 +704,6 @@
 /* ============================================================
    V3 FULL DESIGN SYSTEM — fidelidade ao canvas Sessao-v3
    ============================================================ */
-
-:root {
-  --lilac-retro: #b48ad0;
-  --pink-genre: #d08aa8;
-  --amber-hi: #c9a060;
-  --cream: #f4ebd8;
-  --ink: #2a1810;
-}
 
 /* ---------- Pills (o vocabulário de botões do design) ---------- */
 .pill {
@@ -937,7 +921,7 @@
 .mdetail-banner__poster { width: 86px; height: 124px; border-radius: 12px; object-fit: cover; box-shadow: 0 14px 30px rgba(0, 0, 0, 0.55); border: 1px solid rgba(255, 255, 255, 0.12); flex-shrink: 0; background: linear-gradient(160deg,#3a2328,#241518); }
 .mdetail-banner__title { font-family: var(--font-display); font-size: 28px; font-weight: 600; line-height: 1; }
 .mdetail-banner__meta { font-size: 12px; color: #c9b8a3; margin-top: 5px; }
-.mdetail-banner__eyebrow { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--teal); font-weight: 700; margin-bottom: 5px; }
+.mdetail-banner__eyebrow { font-size: 11px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--cor-luz); font-weight: 700; margin-bottom: 5px; }
 
 .nota-pair { display: flex; gap: 12px; margin: 16px 0 0; }
 .nota-casal {
@@ -1110,7 +1094,7 @@
   text-align: center;
   margin-top: 16px;
 }
-.wl-swipe__hint { font-size: 12px; color: var(--teal); }
+.wl-swipe__hint { font-size: 12px; color: var(--cor-luz); }
 .wl-swipe__track {
   margin-top: 10px;
   height: 52px;
@@ -1127,14 +1111,14 @@
 .wl-swipe__knob {
   width: 42px; height: 42px;
   border-radius: 50%;
-  background: linear-gradient(140deg, var(--teal), #3f8a78);
+  background: linear-gradient(140deg, var(--cor-luz), #3f8a78);
   display: flex; align-items: center; justify-content: center;
   font-size: 18px; color: #08120e;
   flex-shrink: 0;
   transition: transform 0.45s var(--ease-out-soft);
 }
 .wl-swipe__track:hover .wl-swipe__knob { transform: translateX(6px); }
-.wl-swipe__label { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--teal); }
+.wl-swipe__label { flex: 1; text-align: center; font-size: 13px; font-weight: 700; color: var(--cor-luz); }
 
 /* ---------- Perfil ---------- */
 .pf-avatars { display: flex; justify-content: center; }

@@ -56,6 +56,7 @@ import BarraEnvio from "./ui/BarraEnvio.jsx";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
+import { dataCurta, capitalizarGenero, generosEmTexto } from "./formatos.js";
 import { albumKinds, compressPhotoToDataUrl, loadAlbum, newAlbumId, removePhoto, savePhoto } from "./photoAlbum";
 
 const coupleLabel = couple => [couple?.name1, couple?.name2].filter(Boolean).join(" & ");
@@ -266,7 +267,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
   const titleLines = wrapLines(ctx, entry.title, cw - padX * 2, 2);
 
   const dateLabel = entry.date
-    ? new Date(entry.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "")
+    ? dataCurta(entry.date, { ano: true })
     : "";
 
   const steps = [["padTop", padTop], ["poster", ph], ["gap", gapPosterRating]];
@@ -1182,11 +1183,9 @@ const countdownCopy = d => {
   return `Passou há ${Math.abs(dd)} dias`;
 };
 const fmtSessionDate = d => d
-  ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }).replace(/\./g, "")
+  ? dataCurta(d, { semana: true })
   : "";
-const fmtShortDate = d => d
-  ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")
-  : "";
+const fmtShortDate = d => dataCurta(d);
 
 // watched form — bottom sheet premium "A nota do casal" (v3, shared Add + Edit)
 const PHOTO_KINDS = [
@@ -1411,7 +1410,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
                 <div className="ns-hero__eyebrow">{title || "Cena da noite"}</div>
                 <div className="ns-hero__title">{movie.title}</div>
                 <div className="ns-hero__meta">
-                  {[movie.year, movie.genres?.slice(0, 2).join(" · "), runtimeLabel].filter(Boolean).join(" · ")}
+                  {[movie.year, generosEmTexto(movie.genres, 2), runtimeLabel].filter(Boolean).join(" · ")}
                   {notaExterna(movie.tmdbRating) && <> · <NotaExterna valor={movie.tmdbRating}/></>}
                 </div>
               </div>
@@ -1563,7 +1562,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
           <img src={lumiSrc("peeking")} alt="" className="ns-sheet__lumi" aria-hidden="true"/>
           <div className="ns-sheet__handle"/>
 
-          <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua avaliação</div>
+          <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua nota</div>
           <div className="ns-rate__row">
             <AvaGrad name={currentUser} users={users}/>
             <Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)}/>
@@ -1572,10 +1571,10 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
           {myRating > 0 && (
             <div className="ns-rate__reveal" key="reveal">
               <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: "var(--tipo-16)" }}>
-                Sua crítica {movie.type === "tv" ? "da série" : "do filme"}
+                O que você achou?
               </div>
               <div className="ns-q__hint" style={{ marginBottom: 8 }}>
-                o que vocês acharam {movie.type === "tv" ? "dela" : "dele"} — vira a crítica de vocês no acervo
+                o que você escrever aparece no acervo de vocês
               </div>
               <textarea value={myText} onChange={e => setReview(currentUser, "text", e.target.value)}
                 placeholder={movie.type === "tv" ? "o que você achou da série..." : "o que você achou do filme..."} rows={2}
@@ -1909,7 +1908,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   };
 
   const fmtDur = m => m ? `${Math.floor(m / 60)}h${m % 60 > 0 ? String(m % 60).padStart(2, "0") : ""}` : null;
-  const fmtRevDate = () => entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") : "";
+  const fmtRevDate = () => dataCurta(entry.date);
 
   // insight contextual do Lumi: maior nota do casal no gênero?
   const lumiInsight = (() => {
@@ -1949,11 +1948,11 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                   <div className="mdetail-banner__eyebrow">Série{entry.status === "watching" ? " · assistindo juntos" : ""}</div>
                 )}
                 {fromWatchlist && wlMonths >= 1 && (
-                  <span className="wl-age-badge">na watchlist há {wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}</span>
+                  <span className="wl-age-badge">na lista há {wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}</span>
                 )}
                 <div className="mdetail-banner__title">{entry.title}</div>
                 <div className="mdetail-banner__meta">
-                  {[entry.year, entry.genres?.[0], fmtDur(entry.runtime)].filter(Boolean).join(" · ")}
+                  {[entry.year, capitalizarGenero(entry.genres?.[0]), fmtDur(entry.runtime)].filter(Boolean).join(" · ")}
                   {!fromWatchlist && entry.where === "cinema" && <> · <span style={{ color: "var(--lente)" }}>no cinema</span></>}
                 </div>
               </div>
@@ -2053,7 +2052,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             if (diff <= 0) return "Hoje";
             if (diff === 1) return "Ontem";
             if (diff < 7) return `${diff} dias atrás`;
-            return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+            return dataCurta(d);
           };
           const together = entry.watchedTogether !== false;
           return (
@@ -2171,13 +2170,13 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
         {/* sua avaliação (inline) */}
         {!fromWatchlist && onSaveReview && (!hasMyReview || editingMine) && (
           <div className="inline-review">
-            <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Vocês assistiram — qual foi a sua nota?"}</div>
+            <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Sua nota"}</div>
             <div className="inline-review__rating-row">
               <AvaGrad name={currentUser} users={users} size={24}/>
               <Stars val={inlineRating} onChange={setInlineRating}/>
             </div>
             <textarea value={inlineText} onChange={e => setInlineText(e.target.value)}
-              placeholder="Sua crítica..." rows={2}
+              placeholder="O que você achou?" rows={2}
               className="review-inline__textarea"/>
             <div className="inline-review__actions">
               {editingMine && hasMyReview && envio === "parado" && (
@@ -2577,7 +2576,7 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
   };
 
   const stillUrl = p => p ? `https://image.tmdb.org/t/p/w300${p}` : null;
-  const fmtAir = d => d ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "") : "";
+  const fmtAir = d => dataCurta(d, { ano: true });
 
   return (
     <Overlay onClose={onClose}>
@@ -3066,7 +3065,7 @@ const V3Demo = () => {
         <button className="pill pill--primary">Continuar assistindo</button>
         <button className="pill pill--outline">Compartilhar ✦</button>
         <button className="pill pill--outline">Editar</button>
-        <button className="pill pill--outline">＋ Watchlist</button>
+        <button className="pill pill--outline">＋ Adicionar à Lista</button>
       </div>
       <div className="chip-row" style={{ marginBottom: 18 }}>
         <span className="chip chip--active">Tudo</span><span className="chip">Filmes</span>
@@ -3848,7 +3847,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
             lumi="confuso"
             title={<>Hmm, ainda não<br/>assistiram esse</>}
             text={<>Nenhuma memória com "{search}".<br/>Que tal marcar pra sexta?</>}
-            cta="＋ Adicionar à watchlist"
+            cta="＋ Adicionar à Lista"
             ctaVariant="outline"
             onCta={onAddToWatchlist}
           />
@@ -3933,8 +3932,8 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                     const notas = notasDoCasal(e, users);
                     const semana = dia ? new Date(dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") : "";
                     const sobre = e.type === "tv"
-                      ? (e.status === "watching" ? "série, assistindo" : "série")
-                      : (e.genres || []).slice(0, 2).join(", ").toLowerCase();
+                      ? (e.status === "watching" ? "Série, assistindo" : "Série")
+                      : generosEmTexto(e.genres, 2, ", ");
                     return (
                       <li key={e.id}>
                         <button className="programa__item" onClick={() => setSel(e)}>
@@ -4181,7 +4180,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
   const wanted = wantedByOf(e);
   const iWant = wanted.includes(currentUser);
   const days = waitingDays(e);
-  const genre = e.genres?.[0];
+  const genre = capitalizarGenero(e.genres?.[0]);
   const state = wlState(e);         // quero | marcada | hoje | passou
   const planned = state !== "quero";
   const plan = e.plan || {};
@@ -4365,7 +4364,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
 
   const listByTmdb = {}; group.forEach(g => { if (g.tmdbId) listByTmdb[g.tmdbId] = g; });
   const watchedByTmdb = {}; watchedInCol.forEach(w => { watchedByTmdb[w.tmdbId] = w; });
-  const fmtDate = d => d ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") : "";
+  const fmtDate = d => dataCurta(d);
 
   return (
     <div className={`wl-card wl-card--saga ${complete ? "wl-card--perfect" : ""} ${open ? "wl-card--open" : ""}`}>
@@ -4476,7 +4475,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
     { key: "tv", label: "Séries" },
     { key: "high", label: "Prioridade" },
     { key: "top", label: "TMDB 8+" },
-    ...genrePool.map(g => ({ key: g, label: g })),
+    ...genrePool.map(g => ({ key: g, label: capitalizarGenero(g) })),
   ];
 
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -4883,7 +4882,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="genre">
           <div className="retro-story__eyebrow" style={{ color: "var(--pink-genre)" }}>O gênero de vocês</div>
           <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
-          <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{topGenres[0][0]}</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{capitalizarGenero(topGenres[0][0])}</div>
           <p className="retro-story__sub">
             {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg, MEDIA_CASAL)}` : ""}
           </p>
@@ -4891,7 +4890,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             {topGenres.map(([g, c]) => (
               <div key={g}>
                 <i style={{ height: `${Math.max(24, Math.round(c / topGenres[0][1] * 96))}px` }}/>
-                <span>{g.length > 9 ? g.slice(0, 8) + "…" : g}</span>
+                <span>{g.length > 9 ? capitalizarGenero(g.slice(0, 8)) + "…" : capitalizarGenero(g)}</span>
               </div>
             ))}
           </div>
@@ -4971,7 +4970,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
 function exportToPdf(watched, users, couple) {
   const sorted = [...watched].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt));
   const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null; };
-  const fmtDate = d => d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}):"";
+  const fmtDate = d => dataCurta(d, { ano: true });
   const totalMins = watched.reduce((s,w)=>s+(w.runtime||0),0);
   const cinemaCount = watched.filter(w=>w.where==="cinema").length;
   const all = watched.flatMap(w=>Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean));
@@ -5353,7 +5352,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   // a ficha técnica do casal: só as linhas que têm o que dizer
   const ficha = [
     users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
-    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg, MEDIA_CASAL)}` : null].filter(Boolean).join(" · ")],
+    favGenre && ["Gênero", capitalizarGenero(favGenre[0]), [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg, MEDIA_CASAL)}` : null].filter(Boolean).join(" · ")],
     mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal, MEDIA_CASAL)}`],
     totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
     ["Na lista a dois", plural(watchlist.length, "título", "títulos")],
@@ -5361,7 +5360,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     sagaStats.biggest && ["Maior maratona", sagaStats.biggest.name, plural(sagaStats.biggest.count, "filme", "filmes")],
     cinemaStats?.topVenue && ["Cinema favorito", cinemaStats.topVenue[0], plural(cinemaStats.topVenue[1], "ida", "idas")],
     cinemaStats?.monthStreak > 1 && ["No cinema", `${cinemaStats.monthStreak} meses seguidos`],
-    cinemaStats?.topGenre && ["Gênero no cinema", cinemaStats.topGenre[0]],
+    cinemaStats?.topGenre && ["Gênero no cinema", capitalizarGenero(cinemaStats.topGenre[0])],
   ].filter(Boolean);
 
   return (
@@ -6531,7 +6530,7 @@ export default function App() {
       const meses = entry.addedAt ? Math.floor((Date.now()-new Date(entry.addedAt))/2592000000) : 0;
       setCelebration({
         type:"episode", lumi:"hugHeart",
-        eyebrow:"saiu da watchlist",
+        eyebrow:"saiu da lista",
         title:"Virou memória ✦",
         quote: meses >= 1 ? `"${meses === 1 ? "1 mês" : meses+" meses"} de espera.\nValeu cada dia."` : `"${data.title} agora é\nparte da história de vocês."`,
         nextLabel:"guardada como", nextValue:`memória nº ${total}`,

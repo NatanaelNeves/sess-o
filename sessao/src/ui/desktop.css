@@ -134,3 +134,58 @@
 @media (min-width: 1280px) {
   .canhotos__trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
+
+/* o 4º e o 5º selo do Casal só aparecem onde cabem (a partir de 1024 px) */
+.medal--so-largo { display: none; }
+
+/* ============================================================
+   Ajustes da rodada de revisão do P1 (telas de 1024 px ou mais)
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* Configurações, Selos e Nossa história: a subpágina deixa de cobrir a tela
+     inteira e abre ao lado do menu, como o Casal. Com a gaveta lateral aberta
+     o espaço dela também fica livre (440 px). */
+  .subpage {
+    left: 240px;
+    padding: 28px 32px 56px;
+    transition: right 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html[data-gaveta-lateral] .subpage { right: 440px; }
+  .subpage__inner { max-width: 760px; }
+
+  /* Casal: os selos viram selos de verdade, de pé, 4 a 5 por linha (a 1024 px, 4) */
+  .pf-medals--selos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+    padding: 6px 2px 10px;
+  }
+  .pf-medals--selos .medal {
+    aspect-ratio: 4 / 5;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 12px 14px;
+  }
+  .pf-medals--selos .medal img { width: 72px; height: 72px; }
+  .pf-medals--selos .medal:nth-child(4) { transform: rotate(1.5deg); }
+  .pf-medals--selos .medal:nth-child(5) { transform: rotate(-2deg); }
+  .pf-medals--selos .medal:nth-child(n + 4):hover { transform: rotate(0) translateY(-4px); }
+  .medal--so-largo { display: flex; }
+
+  /* Lista: os ingressos e cartões ficam em duas colunas (uma só quando falta largura) */
+  .wl-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* com a gaveta aberta ao lado, o "Registrar" do menu vira contorno:
+     o único botão vermelho cheio da tela é o da gaveta */
+  html[data-gaveta-lateral] .v3-nav__fab {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+  }
+}

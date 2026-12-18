@@ -2900,7 +2900,7 @@ const DemoApp = () => {
       {mais && <AddSheet onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
-      <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
+      <BarraAbas page={page} irPara={aba => { setAjustes(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
       <BarraEnvio fase={faseDoEnvio}/>
     </div>
     </PendentesCtx.Provider>
@@ -5321,6 +5321,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   const unlocked = awards.filter(a => a.done);
   const lockedNext = awards.find(a => !a.done);
   const featured = [...unlocked.slice(-2), ...(lockedNext ? [lockedNext] : [])].slice(0, 3);
+  // telas largas mostram 5 selos: os 2 conquistados antes dos últimos (no celular ficam escondidos)
+  const featuredLargo = unlocked.slice(0, Math.max(0, unlocked.length - 2)).slice(-2).reverse();
 
   // gênero favorito
   const genreStats = {};
@@ -5454,6 +5456,12 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
         <div className="pf-medals pf-medals--selos">
           {featured.map(aw => (
             <button key={aw.id} type="button" className={`medal ${aw.done ? "" : "medal--locked"}`} onClick={() => setShowAwards(true)}>
+              <img src={lumiSrc(aw.lumi)} alt=""/>
+              <span>{aw.label}</span>
+            </button>
+          ))}
+          {featuredLargo.map(aw => (
+            <button key={aw.id} type="button" className="medal medal--so-largo" onClick={() => setShowAwards(true)}>
               <img src={lumiSrc(aw.lumi)} alt=""/>
               <span>{aw.label}</span>
             </button>
@@ -7055,7 +7063,7 @@ export default function App() {
         )}
 
         {/* bottom nav v3 */}
-        <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
+        <BarraAbas page={page} irPara={aba => { setShowSettings(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
       </div>
     </PendentesCtx.Provider>
   );

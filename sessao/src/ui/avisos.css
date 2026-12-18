@@ -27,7 +27,7 @@
   padding: 0;
   list-style: none;
   pointer-events: auto;
-  border-radius: 18px;
+  border-radius: var(--raio-l);
   outline: none;
 }
 .avisos__lista:focus-visible,
@@ -41,14 +41,13 @@
   bottom: 0;
   height: var(--altura, auto);
   overflow: hidden;
-  border-radius: 16px;
-  background: var(--bombom);
+  border-radius: var(--raio-m);
+  /* a barra de 3px na cor do tipo do aviso, sobre o fundo */
+  background: linear-gradient(var(--acento), var(--acento)) left / 3px 100% no-repeat, var(--bombom);
   color: var(--pipoca);
-  box-shadow:
-    inset 3px 0 0 var(--acento),
-    inset 0 0 0 1px var(--border-default),
-    0 16px 36px -12px rgba(0, 0, 0, 0.75),
-    0 2px 8px rgba(0, 0, 0, 0.3);
+  box-shadow: var(--sombra-2);
+  outline: 1px solid var(--cor-borda);
+  outline-offset: -1px;
   transform-origin: 50% 0;
   transform: translateY(var(--y, 0px)) translateX(var(--arrasto, 0px)) scale(var(--escala, 1));
   opacity: var(--arrasto-opacidade, 1);
@@ -122,29 +121,28 @@
   flex: 1;
   min-width: 0;
   margin: 0;
-  font-size: 14px;
+  font-size: var(--tipo-14);
   font-weight: 600;
   line-height: 1.35;
   overflow-wrap: anywhere;
 }
 
-/* o "desfazer" é a única coisa a fazer no aviso: botão de verdade, na luz da lente */
+/* o "desfazer" é a única coisa a fazer no aviso: botão secundário (contorno), sem preenchimento: o cheio é só do primário */
 .aviso__desfazer {
   flex: none;
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  min-height: 38px;
+  min-height: 44px;
   padding: 0 15px 0 12px;
-  border: none;
-  border-radius: 999px;
-  background: var(--lente);
-  color: #2b1716;
+  border: 1px solid var(--cor-borda-forte);
+  border-radius: var(--raio-pilula);
+  background: transparent;
+  color: var(--cor-texto);
   font: inherit;
-  font-size: 14px;
+  font-size: var(--tipo-14);
   font-weight: 700;
   cursor: pointer;
-  box-shadow: 0 8px 18px -10px rgba(255, 181, 74, 0.8);
   transition: transform 120ms ease, filter 120ms ease;
 }
 .aviso__desfazer:active { transform: scale(0.95); }
@@ -165,7 +163,7 @@
 
 @media (hover: hover) {
   .aviso__desfazer:hover { filter: brightness(1.07); }
-  .aviso__fechar:hover { color: var(--pipoca); background: rgba(255, 236, 220, 0.08); }
+  .aviso__fechar:hover { color: var(--pipoca); background: var(--cor-borda); }
 }
 
 /* a cópia que o leitor de tela ouve */

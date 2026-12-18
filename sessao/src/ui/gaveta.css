@@ -38,8 +38,8 @@
   max-height: 92vh;
   max-height: 92dvh;
   background: var(--gaveta-cor);
-  border-radius: 24px 24px 0 0;
-  box-shadow: 0 -1px 0 rgba(255, 236, 220, 0.08), 0 -24px 60px rgba(0, 0, 0, 0.5);
+  border-radius: var(--raio-l) var(--raio-l) 0 0;
+  box-shadow: none;
   transform: translate3d(0, 100%, 0);
   transition: transform 500ms var(--gaveta-curva);
   will-change: transform;
@@ -86,21 +86,40 @@
 .gaveta__alca span {
   width: 40px;
   height: 5px;
-  border-radius: var(--radius-full);
+  border-radius: var(--raio-pilula);
   background: rgba(251, 239, 223, 0.6);
-  box-shadow: 0 1px 8px rgba(0, 0, 0, 0.55);
+  box-shadow: var(--sombra-1);
 }
 
 .gaveta .gaveta__fechar {
   top: 12px;
   right: 12px;
-  width: 40px;
-  height: 40px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   z-index: 3;
   background: rgba(23, 15, 18, 0.6);
   color: var(--pipoca);
 }
+
+/* ao rolar, o que passa por baixo do X some numa faixa lisa: nada de coração ou nota atrás do botão.
+   Só aparece depois de rolar, para não esconder o banner do filme no topo. */
+.gaveta__folha::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 76px;
+  z-index: 2;
+  border-radius: var(--raio-l) var(--raio-l) 0 0;
+  background: linear-gradient(var(--gaveta-cor) 0 60px, transparent);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 180ms var(--ease);
+}
+.gaveta__folha[data-rolou]::before { opacity: 1; }
+@media (min-width: 1024px) { .gaveta__folha::before { border-radius: 0; } }
 
 .gaveta__corpo {
   flex: 1;
@@ -108,7 +127,7 @@
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
-  border-radius: inherit;
+  border-radius: var(--raio-l) var(--raio-l) 0 0;
   scrollbar-width: thin;
   scrollbar-color: var(--border-default) transparent;
 }
@@ -119,6 +138,7 @@
 
 /* ---------- a partir de 720px: painel centralizado ---------- */
 @media (min-width: 720px) {
+  .gaveta__corpo { border-radius: var(--raio-l); }
   .gaveta {
     justify-content: center;
     align-items: center;
@@ -127,9 +147,9 @@
   .gaveta__folha {
     max-width: 560px;
     max-height: calc(100dvh - 80px);
-    border-radius: 24px;
+    border-radius: var(--raio-l);
     border: 1px solid var(--border-subtle);
-    box-shadow: 0 30px 80px rgba(0, 0, 0, 0.55);
+    box-shadow: var(--sombra-3);
     opacity: 0;
     transform: translate3d(0, 12px, 0) scale(0.985);
     transition: transform 300ms var(--ease), opacity 220ms ease;
@@ -143,6 +163,36 @@
   .gaveta__folha::after,
   .gaveta__alca { display: none; }
   .gaveta__conteudo { padding: 24px 28px 28px; }
+}
+
+/* ---------- a partir de 1024px: painel lateral de 440px ----------
+   Sem escurecer nem cobrir: a grade fica à vista ao lado (desktop.css reserva o
+   espaço). Só a folha recebe clique; o resto da tela segue valendo. */
+@media (min-width: 1024px) {
+  /* a raiz é uma coluna: align-items manda na horizontal, então o painel encosta à direita */
+  .gaveta { padding: 0; align-items: flex-end; justify-content: stretch; pointer-events: none; }
+  .gaveta__fundo { display: none; }
+  .gaveta__folha {
+    pointer-events: auto;
+    width: 440px;
+    max-width: 440px;
+    height: 100%;
+    max-height: none;
+    border: 0;
+    border-left: 1px solid var(--border-subtle);
+    border-radius: 0;
+    box-shadow: var(--sombra-3);
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 380ms var(--gaveta-curva);
+  }
+  .gaveta[data-estado="aberta"] .gaveta__folha { transform: none; }
+  .gaveta[data-estado="saindo"] .gaveta__folha {
+    opacity: 1;
+    transform: translate3d(100%, 0, 0);
+    transition: transform 260ms var(--gaveta-curva);
+  }
+  .gaveta__corpo { border-radius: 0; }
 }
 
 /* sem mola e sem deslizar para quem prefere menos movimento */

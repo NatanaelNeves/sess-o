@@ -8,7 +8,7 @@
 .home-last-label,
 .cfg-section {
   font-family: var(--font-display);
-  font-size: 20px;
+  font-size: var(--tipo-20);
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: 0;
@@ -32,7 +32,7 @@
 .cfg-badge {
   text-transform: none;
   letter-spacing: 0;
-  font-size: 13px;
+  font-size: var(--tipo-14);
   font-weight: 650;
 }
 
@@ -50,9 +50,9 @@
   flex-direction: column;
   gap: 3px;
   color: var(--text-tertiary);
-  border-radius: 16px;
+  border-radius: var(--raio-m);
 }
-.v3-nav__label { font-size: 11px; font-weight: 650; line-height: 1; }
+.v3-nav__label { font-size: var(--tipo-12); font-weight: 650; line-height: 1; }
 .v3-nav__item--active,
 .v3-nav__item--active.v3-nav__item--gold {
   background: transparent;
@@ -66,42 +66,38 @@
   left: 50%;
   width: 34px;
   height: 3px;
-  border-radius: 0 0 4px 4px;
+  border-radius: 0 0 var(--raio-s) var(--raio-s);
   transform: translateX(-50%);
   background: var(--lente);
-  box-shadow: 0 0 14px 3px rgba(255, 181, 74, 0.45);
+  box-shadow: var(--brilho-luz);
 }
 .v3-nav__item--active::after {
   content: "";
   position: absolute;
   inset: 0 6px;
-  border-radius: 14px;
-  background: linear-gradient(rgba(255, 181, 74, 0.13), transparent 85%);
+  border-radius: var(--raio-m);
+  background: linear-gradient(var(--cor-luz-fundo), transparent 85%);
   pointer-events: none;
 }
 .v3-nav__lumi { width: 24px; height: 24px; }
-.v3-nav__fab { background: var(--cachecol); box-shadow: 0 8px 22px rgba(210, 58, 63, 0.45), inset 0 2px 0 rgba(255, 220, 200, 0.25); }
+.v3-nav__fab { background: var(--cachecol); box-shadow: var(--brilho-acao); }
 
 /* ---------- filtros: o que está selecionado fica sob a luz ---------- */
-.chip { min-height: 40px; }
+.chip { min-height: 44px; }
 .chip--active,
 .chip--gold.chip--active {
-  background: rgba(255, 181, 74, 0.16);
-  border-color: rgba(255, 181, 74, 0.55);
+  background: var(--cor-luz-fundo);
+  border-color: var(--cor-luz-forte);
   color: var(--lente);
   font-weight: 700;
 }
 
 /* ---------- botões ---------- */
-.pill--primary { background: var(--cachecol); box-shadow: 0 10px 24px -8px rgba(210, 58, 63, 0.6), inset 0 2px 0 rgba(255, 220, 200, 0.2); }
-.pill--gold { background: var(--lente); color: #2b1716; box-shadow: 0 10px 24px -10px rgba(255, 181, 74, 0.6); }
-.pill--gold:hover { box-shadow: 0 14px 28px -10px rgba(255, 181, 74, 0.7); }
-.pill--light { color: #2b1716; }
 .pill--outline { color: var(--text-primary); }
 
 /* ---------- Lumi companheiro em linha (formulários, rodapés) ---------- */
 .lumi-co--inline { align-items: center; }
-.lumi-co--inline .lumi-co__bubble { margin-bottom: 0; font-size: 15px; max-width: none; }
+.lumi-co--inline .lumi-co__bubble { margin-bottom: 0; font-size: var(--tipo-16); max-width: none; }
 
 /* a confirmação de exclusão precisa ficar acima da navegação e das subpáginas */
 .modal-backdrop--confirm { z-index: 4500; }
@@ -130,7 +126,7 @@
 .field-label {
   margin-bottom: 10px;
   font-family: var(--font-display);
-  font-size: 19px;
+  font-size: var(--tipo-20);
   font-weight: 650;
   line-height: 1.2;
   letter-spacing: 0;
@@ -151,15 +147,16 @@
    alvos de toque confortáveis e contraste AA
    ============================================================ */
 .canhoto__cinema,
-.acervo-item__selo { font-size: 11px; }
-.critica-row__date { font-size: 11px; }
-.stats-bar span { font-size: 11px; }
-.emotion-chip__label { font-size: 12px; }
-.field-sub { font-size: 13px; color: var(--text-secondary); }
+.acervo-item__selo { font-size: var(--tipo-12); }
+.critica-row__date { font-size: var(--tipo-12); }
+.stats-bar span { font-size: var(--tipo-12); }
+.emotion-chip__label { font-size: var(--tipo-12); }
+.field-sub { font-size: var(--tipo-14); color: var(--text-secondary); }
 .ns-where-chip { min-height: 44px; }
-.cfg-ingresso__copiar { min-height: 40px; }
-/* os interruptores ganham uma área de toque invisível de 44px */
-.toggle::after { content: ""; position: absolute; left: -6px; right: -6px; top: 50%; height: 44px; transform: translateY(-50%); }
+.cfg-ingresso__copiar { min-height: 44px; }
+/* campos de texto: pelo menos 44px de altura para o toque */
+.text-input, .auth-input { min-height: 44px; }
+.delete-account__label { display: block; min-height: 44px; padding-top: 12px; box-sizing: border-box; }
 
 /* em tablets a navegação acompanha a coluna de 520px do app, sem espalhar os ícones */
 .v3-nav { padding-left: max(12px, calc((100% - 520px) / 2)); padding-right: max(12px, calc((100% - 520px) / 2)); }
@@ -169,25 +166,25 @@ a.cfg-row { text-decoration: none; }
 
 /* entrar com e-mail */
 .email-auth { display: flex; flex-direction: column; gap: 14px; }
-.email-auth__field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; color: var(--text-secondary); }
-.email-auth__field .text-input { font-size: 16px; } /* 16px evita o zoom do iOS ao focar */
+.email-auth__field { display: flex; flex-direction: column; gap: 6px; font-size: var(--tipo-14); color: var(--text-secondary); }
+.email-auth__field .text-input { font-size: var(--tipo-16); } /* 16px evita o zoom do iOS ao focar */
 .email-auth__pw { position: relative; display: block; }
 .email-auth__pw .text-input { width: 100%; padding-right: 92px; box-sizing: border-box; }
 .email-auth__eye {
   position: absolute; right: 4px; top: 50%; transform: translateY(-50%);
   min-width: 44px; min-height: 44px; padding: 0 12px; border: 0; background: none;
-  color: var(--text-secondary); font: inherit; font-size: 13px; cursor: pointer;
+  color: var(--text-secondary); font: inherit; font-size: var(--tipo-14); cursor: pointer;
 }
-.email-auth__error { margin: 0; color: var(--perigo-texto); font-size: 14px; }
-.email-auth__notice { margin: 0; color: var(--text-secondary); font-size: 14px; line-height: 1.5; }
+.email-auth__error { margin: 0; color: var(--perigo-texto); font-size: var(--tipo-14); }
+.email-auth__notice { margin: 0; color: var(--text-secondary); font-size: var(--tipo-14); line-height: 1.5; }
 .email-auth__links { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
 .email-auth__links button {
   min-height: 44px; padding: 0 4px; border: 0; background: none; cursor: pointer;
-  color: var(--lente, var(--gold)); font: inherit; font-size: 14px; font-weight: 600;
+  color: var(--lente, var(--gold)); font: inherit; font-size: var(--tipo-14); font-weight: 600;
 }
 
 /* aviso pequeno embaixo do rótulo de uma linha das Configurações */
-.cfg-row__hint { display: block; margin-top: 2px; font-size: 12px; color: var(--text-tertiary); }
+.cfg-row__hint { display: block; margin-top: 2px; font-size: var(--tipo-12); color: var(--text-tertiary); }
 
 /* texto só para leitores de tela */
 .sr-only {
@@ -213,7 +210,7 @@ a.cfg-row { text-decoration: none; }
   .review-card__textarea,
   .text-input,
   .auth-input,
-  .search-pill input { font-size: 16px; }
+  .search-pill input { font-size: var(--tipo-16); }
 }
 
 /* rolar até o fim da janela não arrasta a página de trás */
@@ -259,16 +256,10 @@ a.cfg-row { text-decoration: none; }
   .ns-topo { margin: 0 -18px; padding: 14px 18px 12px; }
 }
 
-/* o verde-água das primeiras versões não é da cabine: vira a luz das lentes */
-:root {
-  --teal: var(--lente);
-  --teal-muted: rgba(255, 181, 74, 0.13);
-  --teal-deep: #3a2328;
-}
 .continue-hero__bar > span { background: var(--lente); }
 .wl-swipe__knob { background: linear-gradient(140deg, var(--lente), #c47f2e); color: #2b1716; }
-.ep-marker { border-color: rgba(255, 181, 74, 0.28); }
-.ep-marker__check { background: rgba(255, 181, 74, 0.18); }
+.ep-marker { border-color: var(--cor-luz-borda); }
+.ep-marker__check { background: var(--cor-luz-borda); }
 .ep-hero__still { background: linear-gradient(160deg, #3a2328, #241518); }
 
 /* nas janelas com o X flutuante, o título não passa por baixo dele */

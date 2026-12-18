@@ -12,9 +12,9 @@ input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(
 select option { background: var(--bg-raised); color: var(--text-primary); }
 
 .auth-input {
-  background: rgba(255, 255, 255, 0.06);
+  background: var(--veu-1);
   border: 1px solid var(--border-default);
-  border-radius: var(--radius-md);
+  border-radius: var(--raio-m);
   color: var(--text-primary);
   font-family: var(--font-body);
   padding: 13px 16px;
@@ -30,5 +30,5 @@ select option { background: var(--bg-raised); color: var(--text-primary); }
 
 .auth-input:focus {
   border-color: var(--accent);
-  box-shadow: 0 0 0 1px var(--accent-glow);
+  box-shadow: var(--anel-luz);
 }

@@ -6,6 +6,9 @@ import { montarProgramacao } from "../recs/candidatos.js";
 import { itemDaLista } from "../recs/paraLista.js";
 import { openExternal } from "../nativeShare.js";
 import LumiCompanion from "./LumiCompanion.jsx";
+import Esqueleto from "./Esqueleto.jsx";
+import ErroDeCarregamento from "./ErroDeCarregamento.jsx";
+import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import Streamings from "./Streamings.jsx";
 import NotaExterna from "./NotaExterna.jsx";
 import useBackClose from "./useBackClose.js";
@@ -43,8 +46,11 @@ export default function Programacao({
     let vivo = true;
     (async () => {
       try {
-        const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
-        const resultado = await montarProgramacao({ request, gosto, streamings: meusStreamings, watchlist, excluir, users, hoje: now || new Date() });
+        // 8 s sem resposta (rede travada) viram erro com "Tentar de novo"
+        const resultado = await comLimite(async () => {
+          const excluir = loadVereditos ? await loadVereditos().catch(() => new Set()) : new Set();
+          return montarProgramacao({ request, gosto, streamings: meusStreamings, watchlist, excluir, users, hoje: now || new Date() });
+        });
         if (!vivo) return;
         setLista(resultado);
         setCursor(0);
@@ -53,9 +59,7 @@ export default function Programacao({
       } catch (e) {
         if (!vivo) return;
         console.error(e);
-        setErro(e?.message === "TMDB_AUTH_MISSING"
-          ? "O catálogo de filmes não está configurado neste app."
-          : "Não consegui falar com o catálogo de filmes. Confira a internet e tente de novo.");
+        setErro(erroDoCarregamento(e, "Não consegui falar com o catálogo de filmes. Confira a internet e tente de novo."));
         setFase("erro");
       }
     })();
@@ -97,7 +101,7 @@ export default function Programacao({
 
   const fala = fase === "streamings"
     ? "Antes, me contem onde vocês assistem. Só sugiro o que dá pra ver agora."
-    : fase === "carregando" ? "Escolhendo a sessão de vocês…"
+    : fase === "carregando" ? null // o esqueleto traz o Lumi e a fala dele
     : fase === "vazio" ? "Não achei nada nos streamings de vocês que combine. Que tal marcar mais algum?"
     : fase === "erro" ? null
     : acabou ? "Essas foram as minhas melhores ideias para hoje."
@@ -121,7 +125,7 @@ export default function Programacao({
 
         {fala && (
           <div className="prog__lumi" aria-live="polite">
-            <LumiCompanion mood={fase === "carregando" ? "popcorn" : fase === "vazio" || acabou ? "thinking" : aviso ? "winking" : "excited"}
+            <LumiCompanion mood={fase === "vazio" || acabou ? "thinking" : aviso ? "winking" : "excited"}
               size={56} className="lumi-co--inline" talk={talk} line={fala}/>
           </div>
         )}
@@ -131,18 +135,11 @@ export default function Programacao({
         )}
 
         {fase === "carregando" && (
-          <div className="prog__palco" aria-busy="true">
-            <div className="prog__trilho prog__trilho--espera">
-              <div className="prog__sala"><div className="prog__moldura prog__moldura--vazia"><span/></div></div>
-            </div>
-          </div>
+          <Esqueleto jogo="sessao" talk={talk}/>
         )}
 
         {fase === "erro" && (
-          <div className="prog__aviso" role="alert">
-            <p>{erro}</p>
-            <button className="pill pill--outline" onClick={() => { setTentativa(t => t + 1); setFase("carregando"); }}>Tentar de novo</button>
-          </div>
+          <ErroDeCarregamento texto={erro} onTentar={() => { setTentativa(t => t + 1); setFase("carregando"); }}/>
         )}
 
         {fase === "pronto" && !acabou && atual && (() => {

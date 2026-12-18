@@ -1,0 +1,38 @@
+/* ============================================================
+   Esqueleto único (Match, Sessão de hoje, Adivinha): silhuetas
+   de cartas e pôsteres com o brilho do projetor passando
+   (âmbar a 6 %), uma volta a cada --dur-longa × 3.
+   ============================================================ */
+
+.esqueleto {
+  display: block;
+  border-radius: var(--raio-s);
+  background:
+    linear-gradient(105deg, transparent 35%, var(--cor-luz-brilho) 50%, transparent 65%) 100% 0 / 300% 100% no-repeat,
+    var(--cor-superficie-1);
+  outline: 1px solid var(--cor-borda);
+  outline-offset: -1px;
+  animation: esqueleto-brilho calc(var(--dur-longa) * 3) ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 90ms);
+}
+@keyframes esqueleto-brilho { to { background-position: 0 0, 0 0; } }
+@media (prefers-reduced-motion: reduce) { .esqueleto { animation: none; } }
+
+.esqueleto-tela { display: flex; flex-direction: column; align-items: stretch; gap: 22px; margin-top: 12px; }
+.esqueleto-lumi { margin: 0; }
+.esqueleto-forma { margin-inline: auto; }
+
+/* Match: o baralho, três cartas empilhadas e desencontradas */
+.esqueleto-forma--cartas { position: relative; width: min(62%, 240px); aspect-ratio: 2 / 3; margin-top: 12px; }
+.esqueleto-forma--cartas .esqueleto { position: absolute; inset: 0; border-radius: var(--raio-m); box-shadow: var(--sombra-2); }
+.esqueleto-forma--cartas .esqueleto:nth-child(1) { transform: translateX(-14px) rotate(-6deg); }
+.esqueleto-forma--cartas .esqueleto:nth-child(2) { transform: translateX(14px) rotate(5deg); }
+
+/* Sessão de hoje: as três salas, a do meio à frente */
+.esqueleto-forma--posteres { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; width: 100%; max-width: 380px; align-items: end; }
+.esqueleto-forma--posteres .esqueleto { aspect-ratio: 2 / 3; box-shadow: var(--sombra-1); }
+.esqueleto-forma--posteres .esqueleto:nth-child(2) { transform: translateY(-10px) scale(1.06); box-shadow: var(--brilho-luz); }
+
+/* Adivinha: a parede de cartazes, seis por fileira */
+.esqueleto-forma--parede { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; width: min(100%, 36dvh); }
+.esqueleto-forma--parede .esqueleto { aspect-ratio: 2 / 3; }

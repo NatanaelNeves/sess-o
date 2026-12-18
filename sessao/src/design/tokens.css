@@ -1,18 +1,188 @@
-/* Tokens da revisão de design (docs/revisao-design-premium.md, seção 4.2).
-   Por enquanto só os que o pacote P0 (T1 a T5) usa; a T6 completa este arquivo. */
-:root {
-  /* estrela vazia: 3,5:1 sobre o cartão (antes 1,76:1), para a meia estrela não parecer quebrada */
-  --cor-estrela-vazia: #806a6e;
-  /* nota de fora do app (TMDB): texto cinza-quente, 8,4:1 sobre o cartão */
-  --cor-nota-externa: #c4b0a6;
-  --tipo-12: 0.75rem;
-  /* "mola": só em coisas pequenas (estrela, coração, selo) */
-  --curva-mola: cubic-bezier(0.34, 1.56, 0.64, 1);
-  --dur-curta: 180ms;
-  /* barra de envio: o âmbar da lente */
-  --cor-envio: #ffb54a;
-  --cor-chegou: #7fd19a;
-}
-@media (prefers-reduced-motion: reduce) {
-  :root { --dur-curta: 0ms; }
+/* Tokens do app Sessão (docs/revisao-design-premium.md, seção 4.2). ÚNICA fonte de cor,
+   tipo, espaço, raio, sombra e movimento. Entra primeiro (main.jsx).
+
+   Sobre o @layer: CSS fora de camada sempre vence CSS em camada. Como o CSS antigo do app
+   ainda não está em camadas, os tokens e os apelidos ficam na camada "tokens" e nada muda na
+   cascata: só o lugar onde os valores moram. As camadas seguintes já ficam declaradas para
+   as telas novas e para a migração (T13 em diante). */
+
+@layer reset, tokens, base, components, screens, overrides;
+
+@layer tokens {
+  :root {
+    /* ---- cor: paleta (não usar direto nas telas) ---- */
+    --cacau-950: #110b0d;
+    --cacau-900: #170f12;   /* fundo */
+    --cacau-850: #1d1316;
+    --cacau-800: #221619;   /* cartão */
+    --cacau-700: #2a1c1f;   /* cartão elevado, gaveta */
+    --cacau-600: #36262a;   /* hover, trilhos */
+    --cacau-500: #4a3437;   /* interruptor desligado, estrela vazia sólida */
+    --cachecol-500: #d23a3f;
+    --cachecol-600: #b8302f;
+    --cachecol-300: #ef6b6f;
+    --lente-400: #ffb54a;
+    --lente-300: #ffc774;
+    --bochecha-300: #f2a7a0;
+    --pipoca-50: #fbefdf;
+    --creme-100: #f4ebd8;
+    --tinta-900: #2b1716;   /* texto sobre creme e sobre âmbar */
+
+    /* ---- cor: papéis (é isto que as telas usam) ---- */
+    --cor-fundo: var(--cacau-900);
+    --cor-superficie-1: var(--cacau-800);
+    --cor-superficie-2: var(--cacau-700);
+    --cor-superficie-3: var(--cacau-600);
+    --cor-papel: var(--creme-100);          /* ingresso, letreiro, cartão de cinema */
+    --cor-texto: var(--pipoca-50);          /* 16,6:1 */
+    --cor-texto-2: #c4b0a6;                 /* 9,1:1 */
+    --cor-texto-3: #a08a81;                 /* 5,8:1 (mínimo para texto) */
+    --cor-texto-sobre-papel: var(--tinta-900);
+    --cor-acao: var(--cachecol-500);       /* único botão cheio da tela. Exceção: sobre a cortina vermelha da Retrospectiva ele vira creme (telas.css) */
+    --cor-acao-pressionada: var(--cachecol-600);
+    --cor-acao-texto: #ffffff;              /* 4,75:1 */
+    --cor-perigo-texto: var(--cachecol-300);
+    --cor-luz: var(--lente-400);            /* nota do casal, seleção, "agora" */
+    --cor-luz-fundo: rgb(255 181 74 / 0.14);
+    --cor-luz-borda: rgb(255 181 74 / 0.30);
+    --cor-luz-forte: rgb(255 181 74 / 0.50);
+    --cor-luz-brilho: rgb(255 181 74 / 0.06);   /* brilho do projetor no esqueleto */
+    --cor-acao-fundo: rgb(210 58 63 / 0.15);
+    --veu-1: rgb(255 236 220 / 0.05);       /* véu mais leve: hover e preenchimentos */
+    --cor-afeto: var(--bochecha-300);       /* corações, "juntos" */
+    --cor-estrela-cheia: var(--lente-400);
+    --cor-estrela-vazia: #806a6e;           /* 3,5:1 sobre superfície-1 e 3,3:1 sobre a 2 (antes 1,76:1) */
+    --cor-nota-externa: var(--cor-texto-2); /* TMDB: neutro, sem estrela */
+    --cor-sucesso: #7fd49a;                 /* 9,9:1 sobre superfície-1 */
+    --cor-aviso: var(--lente-400);
+    --cor-borda: rgb(255 236 220 / 0.10);
+    --cor-borda-forte: rgb(255 236 220 / 0.20);
+    --cor-foco: var(--lente-400);           /* 10,7:1 sobre o fundo; mais visível que o vermelho (3,97:1) */
+
+    /* ---- tipografia: escala 1,25 sobre 16 ---- */
+    --fonte-titulo: 'Fraunces Variable', Georgia, serif;   /* títulos, números grandes, fala do Lumi */
+    --fonte-texto: 'Figtree Variable', system-ui, sans-serif; /* todo o resto */
+    --tipo-12: 0.75rem;   /* legenda mínima: rótulos de aba, datas */
+    --tipo-14: 0.875rem;  /* texto de apoio, chips */
+    --tipo-16: 1rem;      /* corpo, campos */
+    --tipo-20: 1.25rem;   /* título de cartão */
+    --tipo-25: 1.5625rem; /* título de seção */
+    --tipo-31: 1.9375rem; /* título de tela */
+    --tipo-39: 2.4375rem; /* número-herói (nota juntos, data do ingresso) */
+    --tipo-49: 3.0625rem; /* letreiro, retrospectiva */
+    --altura-linha-titulo: 1.1;
+    --altura-linha-texto: 1.45;
+    --peso-texto: 450; --peso-forte: 650; --peso-titulo: 700;
+
+    /* ---- espaço: base 4, ritmo de 8 ---- */
+    --esp-1: 4px; --esp-2: 8px; --esp-3: 12px; --esp-4: 16px;
+    --esp-5: 20px; --esp-6: 24px; --esp-8: 32px; --esp-10: 40px; --esp-12: 48px; --esp-16: 64px;
+    --margem-tela: var(--esp-5);   /* 20 px no celular */
+    --entre-secoes: var(--esp-10); /* 40 px, igual em todas as telas */
+    --toque-min: 44px;
+
+    /* ---- raios: só 4 ---- */
+    --raio-s: 8px;     /* selos, badges de nota, miniaturas */
+    --raio-m: 14px;    /* pôsteres, campos, linhas */
+    --raio-l: 20px;    /* cartões, gavetas */
+    --raio-pilula: 999px; /* botões, chips */
+
+    /* ---- sombras: só 3 (luz vem de cima, sala escura) ---- */
+    --sombra-1: 0 1px 0 rgb(255 236 220 / 0.05) inset, 0 2px 6px rgb(0 0 0 / 0.35);
+    --sombra-2: 0 1px 0 rgb(255 236 220 / 0.06) inset, 0 10px 24px -8px rgb(0 0 0 / 0.55);
+    --sombra-3: 0 24px 48px -12px rgb(0 0 0 / 0.7);
+    --brilho-acao: 0 10px 24px -10px rgb(210 58 63 / 0.55);
+    --brilho-luz:  0 10px 24px -10px rgb(255 181 74 / 0.55);
+    --anel: inset 0 0 0 1px var(--cor-borda);        /* contorno discreto, no lugar de borda */
+    --anel-luz: inset 0 0 0 2px var(--cor-luz);      /* seleção e foco */
+
+    /* ---- movimento ---- */
+    --dur-toque: 120ms;    /* afundar do botão, troca de estrela */
+    --dur-curta: 200ms;    /* cor, opacidade, chips */
+    --dur-media: 320ms;    /* gaveta, aviso, troca de aba */
+    --dur-longa: 520ms;    /* celebração, cortina, corações que se juntam */
+    --curva-padrao: cubic-bezier(0.2, 0, 0, 1);
+    --curva-saida:  cubic-bezier(0.22, 1, 0.36, 1);
+    --curva-mola:   cubic-bezier(0.34, 1.56, 0.64, 1); /* só em coisas pequenas: estrela, coração, selo */
+
+    /* ---- camadas ---- */
+    --z-conteudo: 1; --z-barra: 40; --z-gaveta: 60; --z-aviso: 80; --z-celebracao: 100;
+  }
+
+  /* ================================================================
+     APELIDOS DOS NOMES ANTIGOS (T6)
+     O CSS existente continua usando --accent, --gold, --bg-*, --space-*...
+     Cada um aponta para o token novo (ou guarda o valor antigo, quando
+     ainda não há equivalente no spec: T8 e T9 migram esses valores).
+     Quando uma tela migrar, o apelido some. Não criar apelido novo.
+     ================================================================ */
+  :root {
+    /* paleta da cabine */
+    --cacau: var(--cacau-900);
+    --bombom: var(--cacau-700);
+    --cachecol: var(--cachecol-500);
+    --lente: var(--lente-400);
+    --bochecha: var(--bochecha-300);
+    --perigo-texto: var(--cor-perigo-texto);
+    --pipoca: var(--pipoca-50);
+    --gold-soft: var(--lente-300);
+    --cream: var(--creme-100);
+    --lilac-retro: var(--cor-afeto);
+    --amber-hi: var(--cor-luz);
+    --pink-genre: #d08aa8;
+    --ink: #2a1810;
+
+    /* fundos, texto, ação */
+    --bg-base: var(--cor-fundo);
+    --bg-surface: var(--cor-superficie-1);
+    --bg-raised: var(--cor-superficie-2);
+    --bg-hover: var(--cor-superficie-3);
+    --text-primary: var(--cor-texto);
+    --text-secondary: var(--cor-texto-2);
+    --text-tertiary: var(--cor-texto-3);
+    --accent: var(--cor-acao);
+    --accent-hover: var(--cor-acao-pressionada);
+    --accent-glow: rgba(210, 58, 63, 0.18);
+    --accent-muted: rgba(210, 58, 63, 0.12);
+    --gold: var(--cor-luz);
+    --gold-muted: rgba(255, 181, 74, 0.15);
+    --blush-muted: rgba(242, 167, 160, 0.16);
+    --lilac: #8b7ec8;
+    --lilac-muted: rgba(139, 126, 200, 0.15);
+    --violet: var(--lilac);
+    --danger: #f87171;
+    --info: #60a5fa;
+    --warning: #f59e0b;
+    --success: #22c55e;
+
+    /* bordas (as 3 antigas; T9 reduz as transparências repetidas) */
+    --border-subtle: rgba(255, 236, 220, 0.07);
+    --border-default: rgba(255, 236, 220, 0.11);
+    --border-strong: var(--cor-borda-forte);
+
+    /* espaço: mesmos valores de --esp-* */
+    --space-1: var(--esp-1);
+    --space-2: var(--esp-2);
+    --space-3: var(--esp-3);
+    --space-4: var(--esp-4);
+    --space-5: var(--esp-5);
+    --space-6: var(--esp-6);
+    --space-8: var(--esp-8);
+    --space-10: var(--esp-10);
+    --space-12: var(--esp-12);
+
+    /* movimento e fontes */
+    --spring: var(--curva-mola);
+    --ease: cubic-bezier(0.4, 0, 0.2, 1);
+    --ease-out-soft: var(--curva-saida);
+    --font-display: var(--fonte-titulo);
+    --font-body: var(--fonte-texto);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root { --dur-toque: 0ms; --dur-curta: 0ms; --dur-media: 0ms; --dur-longa: 0ms; }
+  }
+  @media (prefers-contrast: more) {
+    :root { --cor-borda: rgb(255 236 220 / 0.28); --cor-texto-3: var(--cor-texto-2); }
+  }
 }

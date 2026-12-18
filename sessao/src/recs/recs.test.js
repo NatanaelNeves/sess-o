@@ -114,6 +114,45 @@ test("a TMDB failure in one source does not sink the whole lineup", async () => 
   assert.deepEqual(lista.map(c => c.tmdbId), [300]);
 });
 
+test("with the network cut, the lineup fails instead of pretending nothing is available", async () => {
+  const gosto = gostoDoCasal(ACERVO, USERS, HOJE);
+  const base = tmdbFalso({ disponiveis: {} }).request;
+  // a lista de gêneros pode estar no cache de hoje; todo o resto cai junto com a rede
+  const request = async (endpoint, params) => {
+    if (endpoint.startsWith("/genre/")) return base(endpoint, params);
+    throw new Error("offline");
+  };
+  await assert.rejects(montarProgramacao({ request, gosto, streamings: [8], watchlist: [], users: USERS, hoje: HOJE }), /offline/);
+});
+
+test("with the network cut after the sources answered, checking streamings fails instead of returning empty", async () => {
+  const gosto = gostoDoCasal(ACERVO, USERS, HOJE);
+  const base = tmdbFalso({ disponiveis: { 100: [[8, "Netflix"]] } }).request;
+  const request = async (endpoint, params) => {
+    if (endpoint.includes("/watch/providers")) throw new Error("offline");
+    return base(endpoint, params);
+  };
+  await assert.rejects(montarProgramacao({ request, gosto, streamings: [8], watchlist: [], users: USERS, hoje: HOJE }), /offline/);
+});
+
+test("when the network works but nothing is on their streamings, the lineup is just empty", async () => {
+  const gosto = gostoDoCasal(ACERVO, USERS, HOJE);
+  const { request } = tmdbFalso({ disponiveis: {} });
+  const lista = await montarProgramacao({ request, gosto, streamings: [8], watchlist: [], users: USERS, hoje: HOJE });
+  assert.deepEqual(lista, []);
+});
+
+test("one title failing the streaming check does not sink the others", async () => {
+  const gosto = gostoDoCasal(ACERVO, USERS, HOJE);
+  const base = tmdbFalso({ disponiveis: { 100: [[8, "Netflix"]] } }).request;
+  const request = async (endpoint, params) => {
+    if (endpoint === "/movie/300/watch/providers") throw new Error("TMDB_HTTP_500");
+    return base(endpoint, params);
+  };
+  const lista = await montarProgramacao({ request, gosto, streamings: [8], watchlist: [], users: USERS, hoje: HOJE });
+  assert.deepEqual(lista.map(c => c.tmdbId), [100]);
+});
+
 test("from a saga on the list, only the next unseen part is suggested", async () => {
   const gosto = gostoDoCasal(ACERVO, USERS, HOJE);
   const { request } = tmdbFalso({ disponiveis: { 501: [[8, "Netflix"]], 502: [[8, "Netflix"]] } });

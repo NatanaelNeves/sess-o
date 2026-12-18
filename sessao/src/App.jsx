@@ -38,6 +38,8 @@ import useRevelar from "./ui/useRevelar.js";
 import useVoltarDeslizando from "./ui/useVoltarDeslizando.js";
 import useAbas from "./ui/useAbas.js";
 import Gaveta from "./ui/Gaveta.jsx";
+import useDesktop from "./ui/useDesktop.js";
+import { ehDesktop, ordenarAbas } from "./ui/desktop.js";
 import Avisos from "./ui/Avisos.jsx";
 import useAvisos from "./ui/useAvisos.js";
 import "./ui/telas.css";
@@ -45,17 +47,19 @@ import "./ui/estrelas.css";
 import NotaExterna from "./ui/NotaExterna.jsx";
 import "./ui/identity.css";
 import "./ui/nativo.css";
+import "./ui/desktop.css"; // por último: as regras de ≥ 1024 px vencem as do celular
 import { buildReviewPayload, canWriteReview } from "./reviewPermissions.js";
 import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoUpload";
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
 import { chunkItems } from "./accountDeletion.js";
-import { notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
+import { MEDIA_CASAL, notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
 import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
 import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
 import BarraEnvio from "./ui/BarraEnvio.jsx";
 import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notasParaMigrar, semMinhasNotas, tenhoNota } from "./notas.js";
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
+import { dataCurta, capitalizarGenero, generosEmTexto } from "./formatos.js";
 import { albumKinds, compressPhotoToDataUrl, loadAlbum, newAlbumId, removePhoto, savePhoto } from "./photoAlbum";
 
 const coupleLabel = couple => [couple?.name1, couple?.name2].filter(Boolean).join(" & ");
@@ -266,7 +270,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
   const titleLines = wrapLines(ctx, entry.title, cw - padX * 2, 2);
 
   const dateLabel = entry.date
-    ? new Date(entry.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "")
+    ? dataCurta(entry.date, { ano: true })
     : "";
 
   const steps = [["padTop", padTop], ["poster", ph], ["gap", gapPosterRating]];
@@ -474,7 +478,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
       ctx.textAlign = "center";
 
       ctx.font = `700 ${ratingFs}px 'Inter', Arial, sans-serif`;
-      const numText = notaEstrelas(avg);
+      const numText = notaEstrelas(avg, MEDIA_CASAL);
       const numW = ctx.measureText(numText).width;
       const numY = starY + (isStory ? 26 : 18) + ratingFs * 0.82;
       const numGrad = ctx.createLinearGradient(0, numY - ratingFs, 0, numY + 8);
@@ -1182,11 +1186,9 @@ const countdownCopy = d => {
   return `Passou há ${Math.abs(dd)} dias`;
 };
 const fmtSessionDate = d => d
-  ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short", day: "2-digit", month: "short" }).replace(/\./g, "")
+  ? dataCurta(d, { semana: true })
   : "";
-const fmtShortDate = d => d
-  ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "")
-  : "";
+const fmtShortDate = d => dataCurta(d);
 
 // watched form — bottom sheet premium "A nota do casal" (v3, shared Add + Edit)
 const PHOTO_KINDS = [
@@ -1411,7 +1413,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
                 <div className="ns-hero__eyebrow">{title || "Cena da noite"}</div>
                 <div className="ns-hero__title">{movie.title}</div>
                 <div className="ns-hero__meta">
-                  {[movie.year, movie.genres?.slice(0, 2).join(" · "), runtimeLabel].filter(Boolean).join(" · ")}
+                  {[movie.year, generosEmTexto(movie.genres, 2), runtimeLabel].filter(Boolean).join(" · ")}
                   {notaExterna(movie.tmdbRating) && <> · <NotaExterna valor={movie.tmdbRating}/></>}
                 </div>
               </div>
@@ -1563,7 +1565,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
           <img src={lumiSrc("peeking")} alt="" className="ns-sheet__lumi" aria-hidden="true"/>
           <div className="ns-sheet__handle"/>
 
-          <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua avaliação</div>
+          <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua nota</div>
           <div className="ns-rate__row">
             <AvaGrad name={currentUser} users={users}/>
             <Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)}/>
@@ -1571,11 +1573,11 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
 
           {myRating > 0 && (
             <div className="ns-rate__reveal" key="reveal">
-              <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: 17 }}>
-                Sua crítica {movie.type === "tv" ? "da série" : "do filme"}
+              <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: "var(--tipo-16)" }}>
+                O que você achou?
               </div>
               <div className="ns-q__hint" style={{ marginBottom: 8 }}>
-                o que vocês acharam {movie.type === "tv" ? "dela" : "dele"} — vira a crítica de vocês no acervo
+                o que você escrever aparece no acervo de vocês
               </div>
               <textarea value={myText} onChange={e => setReview(currentUser, "text", e.target.value)}
                 placeholder={movie.type === "tv" ? "o que você achou da série..." : "o que você achou do filme..."} rows={2}
@@ -1781,7 +1783,7 @@ const specialInfoFor = (entry, watched, users) => {
 // avatar gradiente do design: 1º nome = vermelho, 2º = azul-petróleo
 const AvaGrad = ({ name, users, size = 26 }) => (
   <div className={`critica-card__ava ${users?.[0] === name ? "critica-card__ava--a" : "critica-card__ava--b"}`}
-    style={{ width: size, height: size, fontSize: Math.max(11, size * 0.46), fontFamily: size >= 40 ? "var(--font-display)" : undefined }}>
+    style={{ width: size, height: size, fontSize: Math.max(12, size * 0.46), fontFamily: size >= 40 ? "var(--font-display)" : undefined }}>
     {name?.[0]?.toUpperCase() || "?"}
   </div>
 );
@@ -1854,6 +1856,8 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   const backdrop = entry.backdrop ? `${TMDB_BG}${entry.backdrop}` : null;
   const myReview = entry.reviews?.[currentUser];
   const hasMyReview = myReview?.rating || myReview?.text;
+  // com o editor da crítica aberto o "Salvar" é o botão cheio da gaveta; "Compartilhar" vira contorno
+  const editorAberto = !fromWatchlist && !!onSaveReview && (!hasMyReview || editingMine);
 
   // nota do casal (escala 10 do design)
   const coupleRatings = users.map(u => entry.reviews?.[u]?.rating || 0);
@@ -1909,7 +1913,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   };
 
   const fmtDur = m => m ? `${Math.floor(m / 60)}h${m % 60 > 0 ? String(m % 60).padStart(2, "0") : ""}` : null;
-  const fmtRevDate = () => entry.date ? new Date(entry.date + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") : "";
+  const fmtRevDate = () => dataCurta(entry.date);
 
   // insight contextual do Lumi: maior nota do casal no gênero?
   const lumiInsight = (() => {
@@ -1949,11 +1953,11 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                   <div className="mdetail-banner__eyebrow">Série{entry.status === "watching" ? " · assistindo juntos" : ""}</div>
                 )}
                 {fromWatchlist && wlMonths >= 1 && (
-                  <span className="wl-age-badge">na watchlist há {wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}</span>
+                  <span className="wl-age-badge">na lista há {wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}</span>
                 )}
                 <div className="mdetail-banner__title">{entry.title}</div>
                 <div className="mdetail-banner__meta">
-                  {[entry.year, entry.genres?.[0], fmtDur(entry.runtime)].filter(Boolean).join(" · ")}
+                  {[entry.year, capitalizarGenero(entry.genres?.[0]), fmtDur(entry.runtime)].filter(Boolean).join(" · ")}
                   {!fromWatchlist && entry.where === "cinema" && <> · <span style={{ color: "var(--lente)" }}>no cinema</span></>}
                 </div>
               </div>
@@ -2053,7 +2057,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             if (diff <= 0) return "Hoje";
             if (diff === 1) return "Ontem";
             if (diff < 7) return `${diff} dias atrás`;
-            return d.toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "");
+            return dataCurta(d);
           };
           const together = entry.watchedTogether !== false;
           return (
@@ -2169,15 +2173,15 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
         })}
 
         {/* sua avaliação (inline) */}
-        {!fromWatchlist && onSaveReview && (!hasMyReview || editingMine) && (
+        {editorAberto && (
           <div className="inline-review">
-            <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Vocês assistiram — qual foi a sua nota?"}</div>
+            <div className="inline-review__title">{editingMine ? "Editar sua crítica" : "Sua nota"}</div>
             <div className="inline-review__rating-row">
               <AvaGrad name={currentUser} users={users} size={24}/>
               <Stars val={inlineRating} onChange={setInlineRating}/>
             </div>
             <textarea value={inlineText} onChange={e => setInlineText(e.target.value)}
-              placeholder="Sua crítica..." rows={2}
+              placeholder="O que você achou?" rows={2}
               className="review-inline__textarea"/>
             <div className="inline-review__actions">
               {editingMine && hasMyReview && envio === "parado" && (
@@ -2263,14 +2267,14 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               ))}
             </div>
             {!capturedDataUrl && !shareLoading && (
-              <button onClick={handleShare} className="pill pill--light pill--block" style={{ marginTop: 12 }}>Gerar a arte ✦</button>
+              <button onClick={handleShare} className="pill pill--primary pill--block" style={{ marginTop: 12 }}>Gerar a arte ✦</button>
             )}
             {shareLoading && <div className="share-loading">O Lumi está caprichando na arte...</div>}
             {capturedDataUrl && !shareLoading && (
               <div className="share-done">
                 <img src={capturedDataUrl} alt="" className="share-preview"/>
                 <div className="share-actions">
-                  <button onClick={handleWebShare} className="pill pill--light" style={{ flex: 1 }}>Compartilhar nos stories ✦</button>
+                  <button onClick={handleWebShare} className="pill pill--primary" style={{ flex: 1 }}>Compartilhar nos stories ✦</button>
                   <button onClick={handleDownload} className="pill pill--outline pill--sm">Salvar</button>
                 </div>
                 <button onClick={handleShare} className="share-reset">↺ Gerar de novo</button>
@@ -2312,7 +2316,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                     ))}
                   </div>
                   {!both && !iWant && onAlsoWant && (
-                    <button className="pill pill--gold-outline pill--block" style={{ marginTop: 10 }}
+                    <button className="pill pill--outline pill--block" style={{ marginTop: 10 }}
                       onClick={() => onAlsoWant(entry)}>
                       <Ic n="heart" s={15}/> Eu também quero ver
                     </button>
@@ -2344,7 +2348,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             </>
           ) : (
             <>
-              <button className="pill pill--primary" onClick={() => setShowShare(s => !s)}>Compartilhar ✦</button>
+              <button className={editorAberto ? "pill pill--outline" : "pill pill--primary"} onClick={() => setShowShare(s => !s)}>Compartilhar ✦</button>
               {onEdit && <button className="icon-round" onClick={onEdit} aria-label="Editar"><Ic n="edit" s={16}/></button>}
               {onDelete && <button className="icon-round icon-round--muted" onClick={onDelete} aria-label="Excluir"><Ic n="trash" s={16}/></button>}
             </>
@@ -2385,7 +2389,7 @@ const ContentSkeleton = () => (
       </div>
       {[0, 1, 2].map(i => (
         <div key={i} className="skel-row" style={{ alignItems: "center" }}>
-          <div className="skel" style={{ width: 48, height: 68, borderRadius: 10, flexShrink: 0 }} />
+          <div className="skel" style={{ width: 48, height: 68, borderRadius: "var(--raio-s)", flexShrink: 0 }} />
           <div style={{ flex: 1, display: "flex", flexDirection: "column", gap: 8 }}>
             <div className="skel skel-line" style={{ width: "70%" }} />
             <div className="skel skel-line" style={{ width: "45%" }} />
@@ -2462,7 +2466,7 @@ const CelebrateModal = ({ variant = "episode", lumi, eyebrow, title, quote, next
             <button className="celebrate__btn celebrate__btn--ghost" onClick={onSecondary}>{secondaryLabel}</button>
           )}
           <button
-            className={`celebrate__btn ${variant === "milestone" ? "celebrate__btn--light" : "celebrate__btn--primary"}`}
+            className="celebrate__btn celebrate__btn--primary"
             onClick={onPrimary}
           >{primaryLabel}</button>
         </div>
@@ -2577,7 +2581,7 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
   };
 
   const stillUrl = p => p ? `https://image.tmdb.org/t/p/w300${p}` : null;
-  const fmtAir = d => d ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short", year: "numeric" }).replace(".", "") : "";
+  const fmtAir = d => dataCurta(d, { ano: true });
 
   return (
     <Overlay onClose={onClose}>
@@ -2688,7 +2692,7 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
 
                 {loading ? (
                   <div className="ep-list">
-                    {[0, 1, 2, 3].map(i => <div key={i} className="skel" style={{ height: 64, borderRadius: 16 }}/>)}
+                    {[0, 1, 2, 3].map(i => <div key={i} className="skel" style={{ height: 64, borderRadius: "var(--raio-m)" }}/>)}
                   </div>
                 ) : (
                   <div className="ep-list">
@@ -2737,10 +2741,20 @@ const ABAS = [
   { id: "watchlist", icone: "bookmark", rotulo: "Lista", aria: "Lista a dois" },
   { id: "profile", icone: null, rotulo: "Casal", aria: "Casal" },
 ];
-const BarraAbas = ({ page, irPara, navRef, onMais }) => (
-  <nav className="v3-nav" ref={navRef}>
+// na barra lateral (≥ 1024 px) o "+" vira o botão "Registrar" no pé da coluna
+const MarcaLateral = () => (
+  <div className="v3-nav__marca" aria-hidden="true">
+    <img src={lumiSrc("headHappy")} alt="" className="v3-nav__marca-lumi"/>
+    <span className="v3-nav__marca-nome">Sessão</span>
+  </div>
+);
+const BarraAbas = ({ page, irPara, navRef, onMais }) => {
+  const desktop = useDesktop();
+  return (
+  <nav className="v3-nav" ref={navRef} aria-label="Principal">
     <span className="v3-nav__luz" aria-hidden="true"/>
-    {ABAS.map((aba, i) => aba ? (
+    <MarcaLateral/>
+    {ordenarAbas(ABAS, desktop).map((aba) => aba ? (
       <button key={aba.id} onClick={() => irPara(aba.id)} aria-label={aba.aria} aria-current={page === aba.id ? "page" : undefined}
         className={`v3-nav__item ${aba.id === "profile" ? "v3-nav__item--gold" : ""} ${page === aba.id ? "v3-nav__item--active" : ""}`}>
         {aba.icone
@@ -2749,10 +2763,13 @@ const BarraAbas = ({ page, irPara, navRef, onMais }) => (
         <span className="v3-nav__label" aria-hidden="true">{aba.rotulo}</span>
       </button>
     ) : (
-      <button key={`mais-${i}`} className="v3-nav__fab" onClick={onMais} aria-label="Adicionar"><Ic n="plus" s={22}/></button>
+      <button key="mais" className="v3-nav__fab" onClick={onMais} aria-label="Registrar ou adicionar">
+        <Ic n="plus" s={22}/><span className="v3-nav__fab-rotulo">Registrar</span>
+      </button>
     ))}
   </nav>
-);
+  );
+};
 
 // Dev-only gallery (?v3demo) — valida os componentes V3 sem precisar de login.
 // ?v3demo&p=home|acervo|watchlist|perfil renderiza as páginas reais com dados mock.
@@ -2807,6 +2824,16 @@ const DEMO_WATCHLIST = [
 ];
 const noop = () => {};
 
+// &rede=lenta|travada|cortada nos jogos (match, adivinha, sugestoes): o catálogo demora 2,5 s,
+// nunca responde (rede travada) ou falha na hora. Serve para ver o esqueleto e o erro dos 8 s.
+const redeDoDemo = () => {
+  const modo = new URLSearchParams(window.location.search).get("rede");
+  if (modo === "travada") return () => new Promise(() => {});
+  if (modo === "cortada") return () => Promise.reject(new Error("offline"));
+  if (modo === "lenta") return (...a) => new Promise(ok => setTimeout(ok, 1000)).then(() => tmdbCached(...a));
+  return undefined; // sem o parâmetro, vale o padrão do componente
+};
+
 // ?v3demo&p=avisos dispara avisos de verdade na pilha; com &auto os três saem ao abrir
 const DemoAvisos = ({ avisar }) => {
   const tres = useCallback(() => {
@@ -2821,7 +2848,7 @@ const DemoAvisos = ({ avisar }) => {
   }, [tres]);
   return (
     <div className="v3-page" style={{ padding: "32px 20px", display: "grid", gap: 12, maxWidth: 420, margin: "0 auto" }}>
-      <h2 style={{ fontFamily: "var(--font-display)", margin: 0 }}>Avisos</h2>
+      <h2 style={{ fontFamily: "var(--font-display)", margin: 0, fontSize: "var(--tipo-25)" }}>Avisos</h2>
       <p style={{ color: "var(--text-secondary)", margin: 0 }}>Toque na pilha para abrir; arraste um aviso para o lado para dispensar.</p>
       <button className="pill pill--primary" onClick={tres}>Disparar 3 avisos</button>
       <button className="pill pill--outline" onClick={() => avisar("Avaliação salva!", "success")}>Sucesso</button>
@@ -2873,7 +2900,7 @@ const DemoApp = () => {
       {mais && <AddSheet onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
-      <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
+      <BarraAbas page={page} irPara={aba => { setAjustes(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
       <BarraEnvio fase={faseDoEnvio}/>
     </div>
     </PendentesCtx.Provider>
@@ -2935,12 +2962,12 @@ const V3Demo = () => {
       planocinema: <CinemaPlanSheet item={DEMO_WATCHLIST[0]} initial={null} novo onSave={noop} onClose={noop}/>,
       escolher: <Escolher users={DEMO_USERS} watchlist={DEMO_WATCHLIST} streamings={[]} prefs={demoPrefs}
         onSessao={noop} onAdivinha={noop} onMatch={noop} onRoleta={noop} onClose={noop}/>,
-      adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs}
+      adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
-      match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs}
+      match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
       sugestoes: <Programacao users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST}
-        streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={demoPrefs}
+        streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={demoPrefs} request={redeDoDemo()}
         onSaveStreamings={async () => {}} onAddWatchlist={noop} onAlsoWant={noop}
         onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
       delete: <DeleteAccountModal kind="handover" staying="Léo" onExport={noop} deleting={false} error="" onCancel={noop} onConfirm={noop}/>,
@@ -2968,12 +2995,13 @@ const V3Demo = () => {
         <Avisos avisos={avisos} onRemover={remover}/>
         <div className="app-shell__content">{pages[pageParam] || <div style={{ padding: 40 }}>página desconhecida</div>}</div>
         <nav className="v3-nav">
-          {[["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]].map((t, i) => t
+          <MarcaLateral/>
+          {ordenarAbas([["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]], ehDesktop()).map((t, i) => t
             ? <span key={t[0]} className={`v3-nav__item ${pageParam === t[0] ? "v3-nav__item--active" : ""}`}>
                 {t[1] ? <Ic n={t[1]} s={21}/> : <img src={lumiSrc(pageParam === "perfil" ? "headHappy" : "headNeutral")} alt="" className="v3-nav__lumi"/>}
                 <span className="v3-nav__label">{t[2]}</span>
               </span>
-            : <span key={i} className="v3-nav__fab"><Ic n="plus" s={22}/></span>)}
+            : <span key={i} className="v3-nav__fab"><Ic n="plus" s={22}/><span className="v3-nav__fab-rotulo">Registrar</span></span>)}
         </nav>
       </div>
     );
@@ -3064,9 +3092,9 @@ const V3Demo = () => {
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
         <button className="pill pill--primary">Continuar assistindo</button>
-        <button className="pill pill--light">Compartilhar ✦</button>
+        <button className="pill pill--outline">Compartilhar ✦</button>
         <button className="pill pill--outline">Editar</button>
-        <button className="pill pill--gold-outline">＋ Watchlist</button>
+        <button className="pill pill--outline">＋ Adicionar à Lista</button>
       </div>
       <div className="chip-row" style={{ marginBottom: 18 }}>
         <span className="chip chip--active">Tudo</span><span className="chip">Filmes</span>
@@ -3114,7 +3142,7 @@ const V3Demo = () => {
         <div className="ticket__top">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ticket__brand">Sessão · admit two</span>
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 18, color: "var(--accent)" }}>❤</span>
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
           </div>
           <div className="ticket__title">Superman</div>
           <div className="ticket__venue">Cinemark Iguatemi · Sala 6</div>
@@ -3152,7 +3180,7 @@ const V3Demo = () => {
       </div>
 
       <div className="v3-eyebrow">Nav v3 (estática)</div>
-      <div className="v3-nav" style={{ position: "static", borderRadius: 20, border: "1px solid var(--border-subtle)", height: 74, padding: 0 }}>
+      <div className="v3-nav" style={{ position: "static", borderRadius: "var(--raio-l)", border: "1px solid var(--border-subtle)", height: 74, padding: 0 }}>
         <span className="v3-nav__item v3-nav__item--active"><Ic n="home" s={21}/></span>
         <span className="v3-nav__item"><Ic n="book" s={21}/></span>
         <span className="v3-nav__fab">+</span>
@@ -3306,10 +3334,10 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
   const inp = {
     background: "rgba(255,255,255,0.07)",
     border: "1px solid var(--border-default)",
-    borderRadius: 12,
+    borderRadius: "var(--raio-m)",
     padding: "13px 18px",
     color: "var(--text-primary)",
-    fontSize: 16,
+    fontSize: "var(--tipo-16)",
     outline: "none",
     textAlign: "center",
     width: "100%",
@@ -3374,7 +3402,7 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
               value={code}
               onChange={e => setCode(normalizeInviteCode(e.target.value))}
               placeholder="Código de convite"
-              style={{ ...inp, letterSpacing: 3, fontWeight: 700, fontSize: 20 }}
+              style={{ ...inp, letterSpacing: 3, fontWeight: 700, fontSize: "var(--tipo-20)" }}
               maxLength={INVITE_CODE_LENGTH}
               inputMode="text"
               autoCapitalize="characters"
@@ -3410,7 +3438,7 @@ const InviteScreen = ({ inviteCode, couple, onContinue, onSignOut }) => {
   return <div className="auth-screen">
     <div className="auth-card">
       <Lumi name="celebrating" size={120} breathe style={{ margin: "0 auto 6px" }} alt="Lumi comemorando" />
-      <h2 className="auth-title" style={{ fontSize: "clamp(28px, 4.4vw, 32px)", marginBottom: 8 }}>Diário criado!</h2>
+      <h2 className="auth-title" style={{ fontSize: "var(--tipo-31)", marginBottom: 8 }}>Diário criado!</h2>
       <p className="auth-subtitle auth-callout">
         Compartilhe o código abaixo com {couple.name1 === "?" ? "sua pessoa" : couple.name2 || "sua pessoa"} para ela entrar no diário.
       </p>
@@ -3552,7 +3580,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         poster: w.poster ? `${TMDB_IMG}${w.poster}` : null,
         number: memoryNumber.get(w.id),
         date: stubDate(w.date || (w.createdAt || "").slice(0, 10)),
-        nota: avg > 0 ? notaEstrelas(avg) : null,
+        nota: avg > 0 ? notaEstrelas(avg, MEDIA_CASAL) : null,
         cinema: w.where === "cinema",
       };
     });
@@ -3624,7 +3652,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   })();
 
   return (
-    <div>
+    <div className="home">
       {sel && (() => {
         const liveEntry = watched.find(w => w.id === sel.id) || sel;
         return (
@@ -3648,6 +3676,8 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
           onClose={() => setEditing(null)}/>
       )}
 
+      {/* ≥ 1024 px: ingresso e Lumi na coluna da esquerda, canhotos na da direita (desktop.css) */}
+      <div className="home__esq">
       <header className="cabine-head">
         <div>
           <p className="cabine-head__ctx">{contextGreeting().toLowerCase()}</p>
@@ -3673,7 +3703,9 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       </Cabine>
 
       {onEscolher && mainCard !== "suggestion" && <FaixaEscolher onAbrir={onEscolher}/>}
+      </div>
 
+      <div className="home__dir">
       {stubs.length > 0 && (
         <Canhotos items={stubs} total={total} quote={quote} onSelect={setSel} onSeeAll={onGoDiary}/>
       )}
@@ -3695,6 +3727,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       {total > 0 && (
         <Parede frames={doneAch.slice(-3).reverse()} next={nextAch} unlocked={doneAch.length} onOpen={onGoProfile}/>
       )}
+      </div>
     </div>
   );
 };
@@ -3848,8 +3881,8 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
             lumi="confuso"
             title={<>Hmm, ainda não<br/>assistiram esse</>}
             text={<>Nenhuma memória com "{search}".<br/>Que tal marcar pra sexta?</>}
-            cta="＋ Adicionar à watchlist"
-            ctaVariant="gold-outline"
+            cta="＋ Adicionar à Lista"
+            ctaVariant="outline"
             onCta={onAddToWatchlist}
           />
         ) : (
@@ -3872,7 +3905,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
               <button className="acervo-featured fotograma" onClick={() => setSel(featured)}>
                 {featured.backdrop && <img src={`${TMDB_BG}${featured.backdrop}`} alt="" className="acervo-featured__bg"/>}
                 <span className="acervo-featured__fade"/>
-                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg)}</span>}
+                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                 <span className="acervo-featured__title">{featured.title}</span>
                 {featuredQuote && (
                   <span className="acervo-featured__quote">
@@ -3912,7 +3945,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                           {e.poster
                             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
                             : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
-                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg)}</span>}
+                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                           {e.type === "tv" && e.status === "watching" && <span className="acervo-item__selo">assistindo</span>}
                           {e.where === "cinema" && (
                             <span className="acervo-item__cine" title="Visto no cinema">
@@ -3933,8 +3966,8 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                     const notas = notasDoCasal(e, users);
                     const semana = dia ? new Date(dia + "T12:00:00").toLocaleDateString("pt-BR", { weekday: "short" }).replace(".", "") : "";
                     const sobre = e.type === "tv"
-                      ? (e.status === "watching" ? "série, assistindo" : "série")
-                      : (e.genres || []).slice(0, 2).join(", ").toLowerCase();
+                      ? (e.status === "watching" ? "Série, assistindo" : "Série")
+                      : generosEmTexto(e.genres, 2, ", ");
                     return (
                       <li key={e.id}>
                         <button className="programa__item" onClick={() => setSel(e)}>
@@ -3959,7 +3992,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                               </span>
                             )}
                           </span>
-                          {avg > 0 && <span className="programa__nota">★ {notaEstrelas(avg)}</span>}
+                          {avg > 0 && <span className="programa__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
                         </button>
                       </li>
                     );
@@ -4095,12 +4128,12 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
     <Overlay onClose={onClose}>
       <Modal title="" onClose={onClose} maxW={420}>
         <div style={{ display: "flex", flexDirection: "column", alignItems: "center" }}>
-          <div style={{ fontSize: 13, color: "var(--text-secondary)", textAlign: "center" }}>o ingresso de vocês</div>
+          <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", textAlign: "center" }}>o ingresso de vocês</div>
           <div className="ticket">
             <div className="ticket__top">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                 <span className="ticket__brand">Sessão · admit two</span>
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: 18, color: "var(--accent)" }}>❤</span>
+                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
               </div>
               <div className="ticket__title">{item.title}{plan.imax ? " ✦" : ""}</div>
               {plan.venue && <div className="ticket__venue">{plan.venue}</div>}
@@ -4120,7 +4153,7 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
             </div>
             <img src={lumiSrc("peeking")} alt="" className="ticket__lumi"/>
           </div>
-          <p style={{ fontSize: 14, color: state === "passou" ? "var(--gold-soft)" : "var(--text-secondary)", textAlign: "center", margin: "18px 0 0", fontWeight: 600 }}>
+          <p style={{ fontSize: "var(--tipo-14)", color: state === "passou" ? "var(--gold-soft)" : "var(--text-secondary)", textAlign: "center", margin: "18px 0 0", fontWeight: 600 }}>
             {countdownCopy(plan.date)}
           </p>
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
@@ -4181,7 +4214,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
   const wanted = wantedByOf(e);
   const iWant = wanted.includes(currentUser);
   const days = waitingDays(e);
-  const genre = e.genres?.[0];
+  const genre = capitalizarGenero(e.genres?.[0]);
   const state = wlState(e);         // quero | marcada | hoje | passou
   const planned = state !== "quero";
   const plan = e.plan || {};
@@ -4296,7 +4329,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             {state === "quero" && (
               <>
                 {onPlan && (
-                  <button className="pill pill--gold" onClick={e2 => { e2.stopPropagation(); onPlan(e); }}>
+                  <button className="pill pill--outline" onClick={e2 => { e2.stopPropagation(); onPlan(e); }}>
                     Marcar ida ao cinema
                   </button>
                 )}
@@ -4306,7 +4339,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
                   </button>
                 )}
                 {!both && !iWant && onAlsoWant && (
-                  <button className="pill pill--gold-outline" onClick={e2 => {
+                  <button className="pill pill--outline" onClick={e2 => {
                     e2.stopPropagation();
                     e2.currentTarget.classList.add("heart-pop");
                     onAlsoWant(e);
@@ -4316,7 +4349,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             )}
             {state === "marcada" && (
               <>
-                {onOpenTicket && <button className="pill pill--gold" onClick={e2 => { e2.stopPropagation(); onOpenTicket(e); }}>Ver ingresso</button>}
+                {onOpenTicket && <button className="pill pill--outline" onClick={e2 => { e2.stopPropagation(); onOpenTicket(e); }}>Ver ingresso</button>}
                 {onMarkWatched && <button className="pill pill--primary" onClick={e2 => { e2.stopPropagation(); onMarkWatched(e); }}>Já assistimos</button>}
               </>
             )}
@@ -4365,7 +4398,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
 
   const listByTmdb = {}; group.forEach(g => { if (g.tmdbId) listByTmdb[g.tmdbId] = g; });
   const watchedByTmdb = {}; watchedInCol.forEach(w => { watchedByTmdb[w.tmdbId] = w; });
-  const fmtDate = d => d ? new Date(d + "T12:00:00").toLocaleDateString("pt-BR", { day: "2-digit", month: "short" }).replace(".", "") : "";
+  const fmtDate = d => dataCurta(d);
 
   return (
     <div className={`wl-card wl-card--saga ${complete ? "wl-card--perfect" : ""} ${open ? "wl-card--open" : ""}`}>
@@ -4391,7 +4424,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
       {open && (
         <div className="wl-card__expand">
           {parts === null ? (
-            <div className="skel" style={{ height: 60, borderRadius: 12 }}/>
+            <div className="skel" style={{ height: 60, borderRadius: "var(--raio-m)" }}/>
           ) : (
             <div className="saga-films">
               {parts.map((p, i) => {
@@ -4404,7 +4437,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
                     <div className="saga-film__body">
                       <div className="saga-film__title">{i + 1}. {p.title}</div>
                       {w
-                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w))}` : ""}</div>
+                        ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w), MEDIA_CASAL)}` : ""}</div>
                         : inList
                           ? <button className="saga-film__watch" onClick={() => onMarkWatched(inList)}>{isNext ? "🍿 Registrar sessão" : "Registrar"}</button>
                           : <div className="saga-film__meta" style={{ color: "var(--text-tertiary)" }}>fora da lista</div>}
@@ -4476,7 +4509,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
     { key: "tv", label: "Séries" },
     { key: "high", label: "Prioridade" },
     { key: "top", label: "TMDB 8+" },
-    ...genrePool.map(g => ({ key: g, label: g })),
+    ...genrePool.map(g => ({ key: g, label: capitalizarGenero(g) })),
   ];
 
   const plural = (n, um, varios) => `${n} ${n === 1 ? um : varios}`;
@@ -4785,7 +4818,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
     marathon && marathon.n >= 2 && { lumi: "popcornFlying", t: "Maior maratona", s: `${marathon.n} episódios numa noite · ${marathon.title}` },
     discord && { lumi: "bravo_fofo", t: "Maior discordância", s: `${users[0]} ${notaEstrelas(discord.reviews[users[0]].rating)} × ${users[1]} ${notaEstrelas(discord.reviews[users[1]].rating)} · ${discord.title}` },
     topMonth && { lumi: "stars", t: "Mês mais cinéfilo", s: `${fmtMonth(topMonth[0])} · ${topMonth[1]} sessõ${topMonth[1] === 1 ? "e" : "es"} juntos` },
-    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best))}` },
+    best && { lumi: "holdingStar", t: "Nota máxima", s: `${best.title} · ★ ${notaEstrelas(mediaEntry(best), MEDIA_CASAL)}` },
   ].filter(Boolean).slice(0, 4);
 
   const slides = [
@@ -4817,12 +4850,12 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
       <button className="retro-story__close" onClick={onClose} aria-label="Fechar"><Ic n="x" s={22}/></button>
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)" }}>Retrospectiva anual</div>
-        <div className="retro-story__title" style={{ fontSize: 38, marginTop: 18 }}>A retrospectiva de {currentYear} ainda não foi liberada</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 18 }}>A retrospectiva de {currentYear} ainda não foi liberada</div>
         <p className="retro-story__sub" style={{ maxWidth: 320 }}>
           O calendário de vocês merece uma abertura especial no fim do ano. Enquanto isso, os anos já concluídos aparecem aqui automaticamente.
         </p>
         <div className="retro-story__cta-stack">
-          <button className="pill pill--light pill--block" onClick={onClose}>Voltar para o perfil</button>
+          <button className="pill pill--primary pill--block" onClick={onClose}>Voltar para o perfil</button>
         </div>
       </div>
     </div>,
@@ -4854,12 +4887,12 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           <div className="retro-story__glow" style={{ background: "radial-gradient(circle,rgba(180,138,208,.2),transparent 65%)" }}/>
           <Lumi name="peeking" size={230} breathe style={{ marginTop: 30, position: "relative" }}/>
           <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)", marginTop: 26 }}>Retrospectiva {year}</div>
-          <div className="retro-story__title" style={{ fontSize: 42, marginTop: 10 }}>O ano de vocês<br/>em cinema</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 10 }}>O ano de vocês<br/>em cinema</div>
           <p className="retro-story__sub" style={{ maxWidth: 320, marginTop: 12 }}>
             Filmes, memórias, noites especiais e aquele gosto de querer repetir tudo de novo.
           </p>
           <div className="retro-story__cta-stack">
-            <button className="pill pill--light pill--block" onClick={e => { e.stopPropagation(); next(); }} style={{ position: "relative", zIndex: 3 }}>Abrir as cortinas</button>
+            <button className="pill pill--primary pill--block" onClick={e => { e.stopPropagation(); next(); }} style={{ position: "relative", zIndex: 3 }}>Abrir as cortinas</button>
           </div>
         </div>
       )}
@@ -4868,7 +4901,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="count">
           <Lumi name="retrospective" size={200} breathe style={{ marginTop: 14, position: "relative" }}/>
           <div className="retro-story__giant">{count}</div>
-          <div style={{ fontFamily: "var(--font-display)", fontSize: 24, fontWeight: 500, color: "var(--pipoca)", marginTop: 4, position: "relative" }}>
+          <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-25)", fontWeight: 500, color: "var(--pipoca)", marginTop: 4, position: "relative" }}>
             noite{count !== 1 ? "s" : ""} juntos este ano
           </div>
           <p className="retro-story__sub">
@@ -4883,15 +4916,15 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="genre">
           <div className="retro-story__eyebrow" style={{ color: "var(--pink-genre)" }}>O gênero de vocês</div>
           <Lumi name="inLove" size={190} breathe style={{ marginTop: 20, position: "relative" }}/>
-          <div className="retro-story__title" style={{ fontSize: 44, marginTop: 18 }}>{topGenres[0][0]}</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-49)", marginTop: 18 }}>{capitalizarGenero(topGenres[0][0])}</div>
           <p className="retro-story__sub">
-            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg)}` : ""}
+            {topGenres[0][1]} sessõ{topGenres[0][1] === 1 ? "e" : "es"}{genreAvg ? ` · nota média ${notaEstrelas(genreAvg, MEDIA_CASAL)}` : ""}
           </p>
           <div className="retro-genrebars">
             {topGenres.map(([g, c]) => (
               <div key={g}>
                 <i style={{ height: `${Math.max(24, Math.round(c / topGenres[0][1] * 96))}px` }}/>
-                <span>{g.length > 9 ? g.slice(0, 8) + "…" : g}</span>
+                <span>{g.length > 9 ? capitalizarGenero(g.slice(0, 8)) + "…" : capitalizarGenero(g)}</span>
               </div>
             ))}
           </div>
@@ -4905,15 +4938,15 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
             {best.poster && <img src={`${TMDB_IMG}${best.poster}`} alt="" className="poster"/>}
             <img src={lumiSrc("holdingStar")} alt="" className="lumi-star"/>
           </div>
-          <div className="retro-story__title" style={{ fontSize: 36, marginTop: 24 }}>{best.title}</div>
-          <div style={{ fontSize: 15, color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best))} · a maior nota do ano</div>
+          <div className="retro-story__title" style={{ fontSize: "var(--tipo-39)", marginTop: 24 }}>{best.title}</div>
+          <div style={{ fontSize: "var(--tipo-16)", color: "var(--gold)", marginTop: 8, position: "relative" }}>★ {notaEstrelas(mediaEntry(best), MEDIA_CASAL)} · a maior nota do ano</div>
           {bestQuote && <p className="retro-story__sub">“{bestQuote.t.length > 60 ? bestQuote.t.slice(0, 60).trimEnd() + "…" : bestQuote.t}” — {bestQuote.u}</p>}
         </div>
       )}
 
       {cur === "records" && (
         <div className="retro-story__slide" key="records">
-          <div className="retro-story__eyebrow" style={{ color: "var(--teal)" }}>Os recordes de vocês</div>
+          <div className="retro-story__eyebrow" style={{ color: "var(--cor-luz)" }}>Os recordes de vocês</div>
           <div className="retro-records">
             {records.map(r => (
               <div key={r.t} className="retro-record">
@@ -4927,7 +4960,7 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
           </div>
           <div className="retro-story__hint" style={{ gap: 10 }}>
             <img src={lumiSrc("rindo")} alt="" style={{ width: 44, height: 44, objectFit: "contain" }}/>
-            <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: 16, color: "var(--lente)" }}>“Eu vi tudo. Cada sessão.”</span>
+            <span style={{ fontFamily: "var(--font-display)", fontStyle: "italic", fontSize: "var(--tipo-16)", color: "var(--lente)" }}>“Eu vi tudo. Cada sessão.”</span>
           </div>
         </div>
       )}
@@ -4936,22 +4969,22 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
         <div className="retro-story__slide" key="poster">
           <div ref={cardRef} className="retro-share-card">
             <div className="retro-story__eyebrow" style={{ color: "var(--lilac-retro)" }}>Retrospectiva {year}</div>
-            <div style={{ fontFamily: "var(--font-display)", fontSize: 28, fontWeight: 600, marginTop: 10, lineHeight: 1.1 }}>
+            <div style={{ fontFamily: "var(--font-display)", fontSize: "var(--tipo-31)", fontWeight: 600, marginTop: 10, lineHeight: 1.1 }}>
               {coupleLabel(couple)}
             </div>
             <div className="retro-share-card__stats">
               <div><div>{count}</div><div>noite{count !== 1 ? "s" : ""}</div></div>
               {totalMins > 0 && <div><div>{Math.round(totalMins / 60)}h</div><div>de sofá</div></div>}
-              {media > 0 && <div><div>★ {notaEstrelas(media)}</div><div>nota média</div></div>}
+              {media > 0 && <div><div>★ {notaEstrelas(media, MEDIA_CASAL)}</div><div>nota média</div></div>}
             </div>
-            {best && <div style={{ fontSize: 13, color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
+            {best && <div style={{ fontSize: "var(--tipo-14)", color: "var(--text-secondary)", marginTop: 14 }}>Filme do ano: <b style={{ color: "var(--pipoca)" }}>{best.title}</b></div>}
             <Lumi name="celebrating" size={130} breathe style={{ margin: "12px auto 0" }}/>
             <div style={{ display: "flex", justifyContent: "center", marginTop: 8 }}>
               <img src={lumiSrc("ui_silhueta")} alt="" style={{ width: 24, height: 24, objectFit: "contain", opacity: 0.7 }}/>
             </div>
           </div>
           <div className="retro-story__cta-stack">
-            <button className="pill pill--light pill--block" disabled={sharing}
+            <button className="pill pill--primary pill--block" disabled={sharing}
               onClick={e => { e.stopPropagation(); shareCard(); }}>
               {sharing ? "Gerando…" : "Compartilhar nos stories"}
             </button>
@@ -4970,16 +5003,16 @@ const RetroStory = ({ watched, users, couple, onClose }) => {
 
 function exportToPdf(watched, users, couple) {
   const sorted = [...watched].sort((a,b)=>new Date(b.date||b.createdAt)-new Date(a.date||a.createdAt));
-  const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?(rs.reduce((a,b)=>a+b,0)/rs.length).toFixed(1):null; };
-  const fmtDate = d => d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR",{day:"2-digit",month:"short",year:"numeric"}):"";
+  const avgR = w => { const rs=Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean); return rs.length?rs.reduce((a,b)=>a+b,0)/rs.length:null; };
+  const fmtDate = d => dataCurta(d, { ano: true });
   const totalMins = watched.reduce((s,w)=>s+(w.runtime||0),0);
   const cinemaCount = watched.filter(w=>w.where==="cinema").length;
   const all = watched.flatMap(w=>Object.values(w.reviews||{}).map(r=>r.rating).filter(Boolean));
-  const globalAvg = all.length?(all.reduce((a,b)=>a+b,0)/all.length).toFixed(1):null;
+  const globalAvg = all.length?all.reduce((a,b)=>a+b,0)/all.length:null;
 
   const rows = sorted.map(e => {
     const avg = avgR(e);
-    const stars = avg ? estrelasEmTexto(parseFloat(avg)) : "";
+    const stars = avg ? estrelasEmTexto(avg) : "";
     const uRatings = users.map(u=>{ const r=e.reviews?.[u]?.rating; return r?`${escapeHtml(u)}: ${estrelasEmTexto(r)}`:null; }).filter(Boolean).join(" · ");
     return `<tr>
       <td class="t">${escapeHtml(e.title)}</td>
@@ -4987,7 +5020,7 @@ function exportToPdf(watched, users, couple) {
       <td>${escapeHtml(e.year||"")}</td>
       <td>${e.where==="cinema"?"Cinema":"Streaming"}</td>
       <td class="nowrap">${fmtDate(e.date)}</td>
-      <td class="nowrap">${avg?`${avg} <span class="stars">${stars}</span>`:"—"}</td>
+      <td class="nowrap">${avg?`${notaEstrelas(avg, MEDIA_CASAL)} <span class="stars">${stars}</span>`:"—"}</td>
       <td class="small">${uRatings}</td>
     </tr>`;
   }).join("");
@@ -5022,7 +5055,7 @@ td.small{font-size:11px;color:#666}
   <div class="stat"><b>${watched.filter(w=>w.type==="tv").length}</b><span>Séries</span></div>
   <div class="stat"><b>${cinemaCount}</b><span>No cinema</span></div>
   ${totalMins>0?`<div class="stat"><b>${Math.floor(totalMins/60)}h ${totalMins%60}min</b><span>Assistidos</span></div>`:""}
-  ${globalAvg?`<div class="stat"><b>${globalAvg} ★</b><span>Nota média</span></div>`:""}
+  ${globalAvg?`<div class="stat"><b>${notaEstrelas(globalAvg, MEDIA_CASAL)} ★</b><span>Nota média</span></div>`:""}
 </div>
 <table><thead><tr>
   <th>Título</th><th>Tipo</th><th>Ano</th><th>Onde</th><th>Data</th><th>Nota</th><th>Avaliações</th>
@@ -5054,12 +5087,12 @@ const AnnualWrappedPrompt = ({ couple, onOpen, onClose }) => {
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <Lumi name="celebrating" size={180} breathe style={{ position: "relative" }}/>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)", marginTop: 18 }}>Surpresa anual</div>
-        <div className="retro-story__title" style={{ fontSize: 34, marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês... ✨</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-31)", marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês... ✨</div>
         <p className="retro-story__sub" style={{ maxWidth: 340 }}>
           Hoje é o dia de abrir o Sessão Wrapped {year}. Uma homenagem ao ano de vocês, em filmes, memórias e noites especiais.
         </p>
         <div className="retro-story__cta-stack">
-          <button className="pill pill--light pill--block" onClick={() => { onOpen(); onClose(); }}>Abrir Sessão Wrapped {year}</button>
+          <button className="pill pill--primary pill--block" onClick={() => { onOpen(); onClose(); }}>Abrir Sessão Wrapped {year}</button>
           <button className="pill pill--outline pill--block" onClick={onClose}>Guardar para depois</button>
         </div>
       </div>
@@ -5180,7 +5213,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
                           <span className="pelicula__titulo">{e.title}</span>
                           <span className="pelicula__meta">
                             {e.where === "cinema" ? "No cinema" : "Em casa"} · {e.type === "tv" ? "série" : "filme"}
-                            {nota > 0 && <b className="pelicula__nota">★ {notaEstrelas(nota)}</b>}
+                            {nota > 0 && <b className="pelicula__nota">★ {notaEstrelas(nota, MEDIA_CASAL)}</b>}
                           </span>
                           {critica && (
                             <span className="pelicula__critica">
@@ -5288,6 +5321,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   const unlocked = awards.filter(a => a.done);
   const lockedNext = awards.find(a => !a.done);
   const featured = [...unlocked.slice(-2), ...(lockedNext ? [lockedNext] : [])].slice(0, 3);
+  // telas largas mostram 5 selos: os 2 conquistados antes dos últimos (no celular ficam escondidos)
+  const featuredLargo = unlocked.slice(0, Math.max(0, unlocked.length - 2)).slice(-2).reverse();
 
   // gênero favorito
   const genreStats = {};
@@ -5353,15 +5388,15 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   // a ficha técnica do casal: só as linhas que têm o que dizer
   const ficha = [
     users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
-    favGenre && ["Gênero", favGenre[0], [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg)}` : null].filter(Boolean).join(" · ")],
-    mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal)}`],
+    favGenre && ["Gênero", capitalizarGenero(favGenre[0]), [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg, MEDIA_CASAL)}` : null].filter(Boolean).join(" · ")],
+    mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal, MEDIA_CASAL)}`],
     totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
     ["Na lista a dois", plural(watchlist.length, "título", "títulos")],
     sagaStats.count > 0 && ["Maratonas", plural(sagaStats.count, "franquia", "franquias"), sagaStats.hours ? `${sagaStats.hours}h` : null],
     sagaStats.biggest && ["Maior maratona", sagaStats.biggest.name, plural(sagaStats.biggest.count, "filme", "filmes")],
     cinemaStats?.topVenue && ["Cinema favorito", cinemaStats.topVenue[0], plural(cinemaStats.topVenue[1], "ida", "idas")],
     cinemaStats?.monthStreak > 1 && ["No cinema", `${cinemaStats.monthStreak} meses seguidos`],
-    cinemaStats?.topGenre && ["Gênero no cinema", cinemaStats.topGenre[0]],
+    cinemaStats?.topGenre && ["Gênero no cinema", capitalizarGenero(cinemaStats.topGenre[0])],
   ].filter(Boolean);
 
   return (
@@ -5425,6 +5460,12 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
               <span>{aw.label}</span>
             </button>
           ))}
+          {featuredLargo.map(aw => (
+            <button key={aw.id} type="button" className="medal medal--so-largo" onClick={() => setShowAwards(true)}>
+              <img src={lumiSrc(aw.lumi)} alt=""/>
+              <span>{aw.label}</span>
+            </button>
+          ))}
         </div>
       </section>
 
@@ -5471,7 +5512,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
                   <div className="pf-cinema-card__eyebrow">O favorito na tela grande</div>
                   <div className="pf-cinema-card__title">{cinemaStats.favMovie.title}</div>
                 </div>
-                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie))}</span>
+                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie), MEDIA_CASAL)}</span>
               </div>
             )}
             {cinemaStats.first && (
@@ -5646,6 +5687,15 @@ const DeleteAccountModal = ({ kind, staying, deleting, error, onCancel, onConfir
 };
 
 // configurações — "Lumi ajustável" (v3)
+// linha de ajuste liga/desliga: a linha inteira é o interruptor (toque de 44px+)
+const CfgSwitchRow = ({ icon, on, onToggle, disabled, children }) => (
+  <button type="button" role="switch" aria-checked={!!on} className="cfg-row" onClick={onToggle} disabled={disabled}>
+    <img src={icon} alt=""/>
+    <span className="cfg-row__label">{children}</span>
+    <span className={`toggle ${on ? "toggle--on" : ""}`} aria-hidden="true"><i/></span>
+  </button>
+);
+
 // "Lembretes de sexta": notificação local, só no app (a web não agenda notificações)
 const FridayReminderRow = ({ on, onChange }) => {
   const native = remindersAvailable();
@@ -5661,18 +5711,13 @@ const FridayReminderRow = ({ on, onChange }) => {
     onChange(granted);
   };
   return (
-    <div className="cfg-row" style={{ cursor: "default" }}>
-      <img src={lumiSrc("notification")} alt=""/>
-      <span className="cfg-row__label">
-        Lembretes de sexta
-        {!native && <small className="cfg-badge">no app</small>}
-        {native && permission === "denied"
-          ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
-          : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
-      </span>
-      <button className={`toggle ${active ? "toggle--on" : ""}`} onClick={toggle} disabled={!native}
-        aria-label="Lembretes de sexta" aria-pressed={active}><i/></button>
-    </div>
+    <CfgSwitchRow icon={lumiSrc("notification")} on={active} onToggle={toggle} disabled={!native}>
+      Lembretes de sexta
+      {!native && <small className="cfg-badge">no app</small>}
+      {native && permission === "denied"
+        ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
+        : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
+    </CfgSwitchRow>
   );
 };
 
@@ -5736,8 +5781,8 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         <div className="cfg-ingresso">
           <div className="cfg-ingresso__corpo">
             <div className="pf-avatars" style={{ justifyContent: "flex-start" }}>
-              <div className="pf-ava pf-ava--a" style={{ width: 40, height: 40, fontSize: 17, borderWidth: 2 }}>{couple.name1?.[0]?.toUpperCase()}</div>
-              {couple.name2 && <div className="pf-ava pf-ava--b" style={{ width: 40, height: 40, fontSize: 17, borderWidth: 2, marginLeft: -12 }}>{couple.name2[0]?.toUpperCase()}</div>}
+              <div className="pf-ava pf-ava--a" style={{ width: 40, height: 40, fontSize: "var(--tipo-16)", borderWidth: 2 }}>{couple.name1?.[0]?.toUpperCase()}</div>
+              {couple.name2 && <div className="pf-ava pf-ava--b" style={{ width: 40, height: 40, fontSize: "var(--tipo-16)", borderWidth: 2, marginLeft: -12 }}>{couple.name2[0]?.toUpperCase()}</div>}
             </div>
             <div className="cfg-ingresso__nomes">{coupleLabel(couple)}</div>
             <div className="cfg-ingresso__desde">{desde ? `juntos desde ${desde}` : sessaoDaysLine(couple.createdAt)}</div>
@@ -5768,25 +5813,15 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
             line={reacao?.line || "Eu comento as noites de vocês. Se preferir silêncio, é só desligar aqui embaixo."}/>
         </div>
         <div className="cfg-group">
-          <div className="cfg-row" style={{ cursor: "default" }}>
-            <img src={lumiSrc("headSmiling")} alt=""/>
-            <span className="cfg-row__label">
-              Comentários do Lumi
-              <small className="cfg-row__hint">as frases dele pelas telas do app</small>
-            </span>
-            <button className={`toggle ${prefs.lumiComments ? "toggle--on" : ""}`}
-              onClick={() => mudar("lumiComments", !prefs.lumiComments)} aria-label="Comentários do Lumi" aria-pressed={prefs.lumiComments}><i/></button>
-          </div>
+          <CfgSwitchRow icon={lumiSrc("headSmiling")} on={prefs.lumiComments} onToggle={() => mudar("lumiComments", !prefs.lumiComments)}>
+            Comentários do Lumi
+            <small className="cfg-row__hint">as frases dele pelas telas do app</small>
+          </CfgSwitchRow>
           <FridayReminderRow on={prefs.fridayReminders} onChange={v => mudar("fridayReminders", v)}/>
-          <div className="cfg-row" style={{ cursor: "default" }}>
-            <img src={lumiSrc("milestone365")} alt=""/>
-            <span className="cfg-row__label">
-              Lembranças de “nesse dia”
-              <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
-            </span>
-            <button className={`toggle ${prefs.onThisDay ? "toggle--on" : ""}`}
-              onClick={() => mudar("onThisDay", !prefs.onThisDay)} aria-label="Lembranças de nesse dia" aria-pressed={prefs.onThisDay}><i/></button>
-          </div>
+          <CfgSwitchRow icon={lumiSrc("milestone365")} on={prefs.onThisDay} onToggle={() => mudar("onThisDay", !prefs.onThisDay)}>
+            Lembranças de “nesse dia”
+            <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
+          </CfgSwitchRow>
         </div>
 
         {onSaveStreamings && (
@@ -6537,7 +6572,7 @@ export default function App() {
       const meses = entry.addedAt ? Math.floor((Date.now()-new Date(entry.addedAt))/2592000000) : 0;
       setCelebration({
         type:"episode", lumi:"hugHeart",
-        eyebrow:"saiu da watchlist",
+        eyebrow:"saiu da lista",
         title:"Virou memória ✦",
         quote: meses >= 1 ? `"${meses === 1 ? "1 mês" : meses+" meses"} de espera.\nValeu cada dia."` : `"${data.title} agora é\nparte da história de vocês."`,
         nextLabel:"guardada como", nextValue:`memória nº ${total}`,
@@ -7028,7 +7063,7 @@ export default function App() {
         )}
 
         {/* bottom nav v3 */}
-        <BarraAbas page={page} irPara={irPara} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
+        <BarraAbas page={page} irPara={aba => { setShowSettings(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
       </div>
     </PendentesCtx.Provider>
   );

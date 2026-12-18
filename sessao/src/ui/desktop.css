@@ -1,0 +1,191 @@
+/* ============================================================
+   Telas largas (a partir de 1024 px).
+   Barra lateral de 240 px no lugar da barra de abas, conteúdo de até 1120 px,
+   acervo em 5-6 pôsteres por linha, Início em duas colunas (ingresso e Lumi à
+   esquerda, canhotos à direita) e a gaveta como painel de 440 px ao lado.
+
+   Este arquivo é importado por último e tudo o que muda o layout está dentro de
+   @media (min-width: 1024px): abaixo disso (390 px, tablet) nada muda.
+   Largura da gaveta: 440 px, a mesma de gaveta.css e de LARGURA_GAVETA em desktop.js.
+   ============================================================ */
+
+/* a marca e o rótulo do "+" só existem na barra lateral */
+.v3-nav__marca,
+.v3-nav__fab-rotulo { display: none; }
+
+@media (min-width: 1024px) {
+  /* ---------- barra lateral ---------- */
+  .v3-nav {
+    top: 0;
+    right: auto;
+    bottom: 0;
+    left: 0;
+    width: 240px;
+    height: auto;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    padding: 24px 16px calc(24px + env(safe-area-inset-bottom, 0px));
+    border-top: 0;
+    border-right: 1px solid var(--border-subtle);
+    background: var(--cor-superficie-1);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+  .v3-nav__luz { display: none; }
+
+  .v3-nav__marca {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 0 14px 24px;
+  }
+  .v3-nav__marca-lumi { width: 36px; height: 36px; object-fit: contain; }
+  .v3-nav__marca-nome {
+    font-family: var(--font-display);
+    font-size: var(--tipo-20);
+    font-weight: 700;
+    color: var(--pipoca);
+  }
+
+  .v3-nav__item {
+    width: auto;
+    height: 48px;
+    flex-direction: row;
+    justify-content: flex-start;
+    gap: 14px;
+    padding: 0 14px;
+  }
+  .v3-nav__item:hover { background: var(--cor-superficie-2); color: var(--text-primary); }
+  .v3-nav__label { font-size: var(--tipo-16); }
+  .v3-nav__item--active,
+  .v3-nav__item--active.v3-nav__item--gold,
+  .v3-nav__item--active:hover {
+    background: var(--cor-luz-fundo);
+    color: var(--lente);
+  }
+  .v3-nav__item--active::before,
+  .v3-nav__item--active::after { display: none; }
+  .v3-nav__item--active svg,
+  .v3-nav__item--active .v3-nav__lumi { animation: none; }
+
+  /* o "+" vira o botão "Registrar", no pé da coluna */
+  .v3-nav__fab {
+    flex: 0 0 auto;
+    width: 100%;
+    height: 52px;
+    margin-top: auto;
+    border-radius: var(--raio-pilula);
+    gap: 10px;
+    font-family: var(--font-body);
+    font-size: var(--tipo-16);
+    font-weight: 700;
+  }
+  .v3-nav__fab-rotulo { display: inline; }
+
+  /* ---------- a tela ao lado da barra ---------- */
+  .v3-shell {
+    max-width: none;
+    margin: 0 0 0 240px;
+    padding: 28px 0 56px;
+    transition: margin-right 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  .v3-shell .app-shell__content {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 0 32px;
+  }
+  /* gaveta aberta ao lado: a tela de trás abre 440 px de espaço e a grade se reorganiza */
+  html[data-gaveta-lateral] .v3-shell { margin-right: 440px; }
+
+  /* avisos e barras que flutuam: centralizados na tela, não na janela */
+  .offline-bar,
+  .barra-envio,
+  .avisos,
+  .install-banner { left: calc(50% + 120px); }
+
+  /* ---------- acervo: 5 a 6 pôsteres por linha ---------- */
+  .acervo-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
+
+  /* ---------- início: ingresso e Lumi à esquerda, canhotos à direita ---------- */
+  .home {
+    display: grid;
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+  .home__dir > :first-child { margin-top: 0; }
+  .home__dir .cabine-sec:first-child { margin-top: 14px; }
+  .canhotos__trilho {
+    display: grid;
+    /* a 1024 px cada canhoto só tem ~96 px e o "Nº 11" quebra: 2 colunas; 3 a partir de 1280 */
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 14px;
+    margin: 0;
+    padding: 4px 0 12px;
+    overflow: visible;
+  }
+  .canhoto { flex: none; }
+  /* com a gaveta aberta sobram ~700 px: volta a uma coluna só */
+  html[data-gaveta-lateral] .home { display: block; }
+}
+
+@media (min-width: 1280px) {
+  .canhotos__trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+/* o 4º e o 5º selo do Casal só aparecem onde cabem (a partir de 1024 px) */
+.medal--so-largo { display: none; }
+
+/* ============================================================
+   Ajustes da rodada de revisão do P1 (telas de 1024 px ou mais)
+   ============================================================ */
+@media (min-width: 1024px) {
+  /* Configurações, Selos e Nossa história: a subpágina deixa de cobrir a tela
+     inteira e abre ao lado do menu, como o Casal. Com a gaveta lateral aberta
+     o espaço dela também fica livre (440 px). */
+  .subpage {
+    left: 240px;
+    padding: 28px 32px 56px;
+    transition: right 320ms cubic-bezier(0.32, 0.72, 0, 1);
+  }
+  html[data-gaveta-lateral] .subpage { right: 440px; }
+  .subpage__inner { max-width: 760px; }
+
+  /* Casal: os selos viram selos de verdade, de pé, 4 a 5 por linha (a 1024 px, 4) */
+  .pf-medals--selos {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(168px, 1fr));
+    gap: 16px;
+    padding: 6px 2px 10px;
+  }
+  .pf-medals--selos .medal {
+    aspect-ratio: 4 / 5;
+    justify-content: center;
+    gap: 12px;
+    padding: 16px 12px 14px;
+  }
+  .pf-medals--selos .medal img { width: 72px; height: 72px; }
+  .pf-medals--selos .medal:nth-child(4) { transform: rotate(1.5deg); }
+  .pf-medals--selos .medal:nth-child(5) { transform: rotate(-2deg); }
+  .pf-medals--selos .medal:nth-child(n + 4):hover { transform: rotate(0) translateY(-4px); }
+  .medal--so-largo { display: flex; }
+
+  /* Lista: os ingressos e cartões ficam em duas colunas (uma só quando falta largura) */
+  .wl-cards {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(440px, 1fr));
+    gap: 14px;
+    align-items: start;
+  }
+
+  /* com a gaveta aberta ao lado, o "Registrar" do menu vira contorno:
+     o único botão vermelho cheio da tela é o da gaveta */
+  html[data-gaveta-lateral] .v3-nav__fab {
+    background: transparent;
+    color: var(--text-primary);
+    border: 1px solid var(--border-strong);
+    box-shadow: none;
+  }
+}

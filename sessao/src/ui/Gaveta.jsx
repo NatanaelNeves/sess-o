@@ -1,14 +1,18 @@
-import { useCallback, useEffect, useLayoutEffect, useRef } from "react";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import useBackClose from "./useBackClose.js";
 import { travarRolagem } from "./janela.js";
-import { decidirInicio, decidirSoltura, elastico, velocidadeRecente } from "./gaveta.js";
+import { ehDesktop } from "./desktop.js";
+import { decidirInicio, decidirSoltura, elastico, velocidadeRecente, decidirTab } from "./gaveta.js";
 import "./gaveta.css";
 
 // A gaveta: no celular sobe de baixo e se fecha puxando a alça (ou o conteúdo,
-// quando ele está no topo); a partir de 720px vira um painel centralizado.
+// quando ele está no topo); a partir de 720px vira um painel centralizado; a
+// partir de 1024px é um painel de 440px à direita, sem escurecer nem travar a
+// tela de trás (a grade continua à vista e clicável: desktop.css abre espaço).
 // Fecha também com Esc, com o fundo e com o "voltar" do celular, e devolve o
 // foco a quem a abriu.
+const MARCA_LATERAL = "data-gaveta-lateral";
 
 const PAINEL = "(min-width: 720px)";
 const MENOS_MOVIMENTO = "(prefers-reduced-motion: reduce)";
@@ -38,12 +42,15 @@ export default function Gaveta({ onClose, label, banner, children }) {
   useEffect(() => { onCloseRef.current = onClose; });
   const saindo = useRef(false);
   const timer = useRef(0);
+  // painel lateral? Vale a largura de quando abriu (é ela que decide travar a rolagem e prender o foco)
+  const [lateral] = useState(() => ehDesktop());
 
   const pedirFechar = useCallback(() => {
     const raiz = raizRef.current;
     const folha = folhaRef.current;
     if (saindo.current || !raiz || !folha) return;
     saindo.current = true;
+    document.documentElement.removeAttribute(MARCA_LATERAL); // a tela de trás reocupa o espaço junto com a saída
     const terminar = () => {
       clearTimeout(timer.current);
       folha.removeEventListener("transitionend", aoTerminar);
@@ -71,25 +78,38 @@ export default function Gaveta({ onClose, label, banner, children }) {
     raiz.dataset.estado = "aberta";
   }, []);
 
+  // painel lateral: avisa a página para abrir 440px de espaço à direita
+  useEffect(() => {
+    if (!lateral) return undefined;
+    const html = document.documentElement;
+    html.setAttribute(MARCA_LATERAL, "");
+    return () => html.removeAttribute(MARCA_LATERAL);
+  }, [lateral]);
+
   // foco: entra na gaveta, fica preso nela e volta ao pôster na saída;
   // a página de trás não rola enquanto a gaveta está aberta
+  // (no painel lateral nada disso: a grade ao lado continua em uso)
   useEffect(() => {
     const retorno = document.activeElement;
     const folha = folhaRef.current;
     folha.focus({ preventScroll: true });
-    const soltarRolagem = travarRolagem();
+    const soltarRolagem = lateral ? () => {} : travarRolagem();
 
     const aoTeclar = e => {
       if (e.key === "Escape") { e.preventDefault(); pedirFechar(); return; }
-      if (e.key !== "Tab") return;
+      if (e.key !== "Tab" || lateral) return; // painel lateral: o Tab sai livre
       const itens = [...folha.querySelectorAll(FOCAVEIS)].filter(el => el.getClientRects().length > 0);
-      if (!itens.length) { e.preventDefault(); folha.focus(); return; }
       const primeiro = itens[0];
       const ultimo = itens[itens.length - 1];
       const atual = document.activeElement;
-      const dentro = folha.contains(atual);
-      if (e.shiftKey && (!dentro || atual === primeiro || atual === folha)) { e.preventDefault(); ultimo.focus(); }
-      else if (!e.shiftKey && (!dentro || atual === ultimo)) { e.preventDefault(); primeiro.focus(); }
+      const acao = decidirTab({
+        lateral, temItens: itens.length > 0, shift: e.shiftKey,
+        dentro: folha.contains(atual), noPrimeiro: atual === primeiro || atual === folha, noUltimo: atual === ultimo,
+      });
+      if (acao === "livre") return;
+      e.preventDefault();
+      if (acao === "folha") folha.focus();
+      else (acao === "primeiro" ? primeiro : ultimo).focus();
     };
     document.addEventListener("keydown", aoTeclar);
     return () => {
@@ -97,7 +117,7 @@ export default function Gaveta({ onClose, label, banner, children }) {
       soltarRolagem();
       if (retorno?.isConnected && typeof retorno.focus === "function") retorno.focus({ preventScroll: true });
     };
-  }, [pedirFechar]);
+  }, [pedirFechar, lateral]);
 
   // o arrasto: dedo por touch events (para poder impedir a rolagem nativa só
   // quando a gaveta é que deve andar), mouse e caneta por pointer events
@@ -214,14 +234,15 @@ export default function Gaveta({ onClose, label, banner, children }) {
   return createPortal(
     <div className="gaveta" ref={raizRef}>
       <div className="gaveta__fundo" ref={fundoRef} onClick={pedirFechar} aria-hidden="true"/>
-      <div className="gaveta__folha" ref={folhaRef} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+      <div className="gaveta__folha" ref={folhaRef} role="dialog" aria-modal={lateral ? "false" : "true"} aria-label={label} tabIndex={-1}>
         <div className="gaveta__alca" data-gaveta-alca aria-hidden="true"><span/></div>
         <button type="button" className="modal-close-float gaveta__fechar" onClick={pedirFechar} aria-label="Fechar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden="true">
             <path d="M18 6L6 18"/><path d="M6 6l12 12"/>
           </svg>
         </button>
-        <div className="gaveta__corpo">
+        <div className="gaveta__corpo"
+          onScroll={e => folhaRef.current?.toggleAttribute("data-rolou", e.currentTarget.scrollTop > 48)}>
           {banner}
           <div className="gaveta__conteudo">{children}</div>
         </div>

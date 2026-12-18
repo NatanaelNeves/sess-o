@@ -1,8 +1,9 @@
+import { notaEstrelas as nota } from "../estrelas.js";
+
 // A nota do casal como dois corações numa mesma régua: quanto mais parecidas as
 // notas, mais perto eles ficam — e quando são iguais, viram um coração só.
 const HEART = "M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z";
 
-const nota = v => (v * 2).toFixed(1).replace(".", ",");
 const inicial = name => (name?.[0] || "?").toUpperCase();
 
 const Coracao = ({ pos, initial, kind }) => (
@@ -35,11 +36,11 @@ export default function NotaDoCasal({ me, partner, verdict }) {
         <p className="ndc__status" aria-live="polite">{status}</p>
         <p className="ndc__media">
           <span>juntos</span>
-          <b>{avg ? nota(avg) : "—"}</b>
+          <b>{avg ? `★ ${nota(avg)}` : "—"}</b>
         </p>
       </div>
       <div className="ndc__regua" role="img"
-        aria-label={`Sua nota ${mine ? nota(mine) : "ainda não dada"}${partner ? `, nota de ${partner.name} ${theirs ? nota(theirs) : "ainda não dada"}` : ""}`}>
+        aria-label={`Sua nota ${mine ? `${nota(mine)} de 5 estrelas` : "ainda não dada"}${partner ? `, nota de ${partner.name} ${theirs ? `${nota(theirs)} de 5 estrelas` : "ainda não dada"}` : ""}`}>
         <span className="ndc__trilho"/>
         {both && !juntos && (
           <span className="ndc__ponte" style={{ left: `${pos(Math.min(mine, theirs))}%`, width: `${Math.abs(pos(mine) - pos(theirs))}%` }}/>
@@ -53,7 +54,7 @@ export default function NotaDoCasal({ me, partner, verdict }) {
           </>
         )}
       </div>
-      <div className="ndc__escala" aria-hidden="true"><span>0</span><span>5</span><span>10</span></div>
+      <div className="ndc__escala" aria-hidden="true"><span>0</span><span>2,5</span><span>5 ★</span></div>
     </div>
   );
 }

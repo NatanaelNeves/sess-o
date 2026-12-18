@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { TMDB_IMG, TMDB_LOGO } from "../tmdb.js";
+import NotaExterna from "./NotaExterna.jsx";
 
 const LIMIAR = 90; // px arrastados para o voto valer
 const SAIDA_MS = 260;
@@ -92,7 +93,7 @@ function Cartaz({ carta, className, style, children, ...rest }) {
         <strong>{carta.title}</strong>
         <span>
           {[carta.year, ...(carta.generos || []).slice(0, 2)].filter(Boolean).join(" · ")}
-          {carta.nota > 0 && <b> ★ {carta.nota.toFixed(1).replace(".", ",")}</b>}
+          {carta.nota > 0 && <> · <NotaExterna valor={carta.nota}/></>}
         </span>
         {carta.logos?.[0] && (
           <span className="bar__onde"><img src={`${TMDB_LOGO}${carta.logos[0]}`} alt=""/>{carta.provedores?.[0]}</span>

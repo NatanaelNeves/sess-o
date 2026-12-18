@@ -41,7 +41,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .lumi-state__cta:hover, .continue-hero__btn:hover, .ep-tracker__btn:hover, .ep-row:hover,
   .celebrate__btn:hover, .pill:hover, .v3-nav__fab:hover, .ns-result:hover, .story-wrapped:hover,
   .medal:hover, .acervo-featured:hover, .icon-round:hover, .casal-hero__gear:hover, .historia:hover,
-  .stars__icon.clickable:hover, .wl-swipe__track:hover .wl-swipe__knob { transform: none; }
+  .wl-swipe__track:hover .wl-swipe__knob { transform: none; }
   .acervo-item:hover .acervo-item__poster { transform: none; box-shadow: 0 10px 22px -14px rgba(0, 0, 0, 0.9); }
   .cabine:hover .fotocabine { transform: rotate(-4deg); }
   .pf-medals--selos .medal:nth-child(1):hover { transform: rotate(-1deg); }

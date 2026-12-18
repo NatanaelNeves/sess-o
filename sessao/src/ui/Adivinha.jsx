@@ -5,6 +5,7 @@ import { gostoDoCasal } from "../recs/gosto.js";
 import { montarProgramacao } from "../recs/candidatos.js";
 import { proximaPergunta, responder, horaDoPalpite, resumoDoPedido } from "../recs/adivinha.js";
 import { openExternal } from "../nativeShare.js";
+import NotaExterna from "./NotaExterna.jsx";
 import LumiCompanion from "./LumiCompanion.jsx";
 import Streamings from "./Streamings.jsx";
 import useBackClose from "./useBackClose.js";
@@ -226,7 +227,7 @@ export default function Adivinha({
               <h2 className="prog__titulo">{palpite.title}</h2>
               <p className="prog__meta">
                 {[palpite.year, ...(palpite.generos || []).slice(0, 2), palpite.type === "tv" ? "série" : null].filter(Boolean).join(" · ")}
-                {palpite.nota > 0 && <span className="prog__nota">★ {palpite.nota.toFixed(1).replace(".", ",")}</span>}
+                {palpite.nota > 0 && <NotaExterna className="prog__nota" valor={palpite.nota}/>}
               </p>
               <p className="prog__motivo">{palpite.motivo}</p>
 

@@ -7,6 +7,7 @@ import { itemDaLista } from "../recs/paraLista.js";
 import { openExternal } from "../nativeShare.js";
 import LumiCompanion from "./LumiCompanion.jsx";
 import Streamings from "./Streamings.jsx";
+import NotaExterna from "./NotaExterna.jsx";
 import useBackClose from "./useBackClose.js";
 import "./programacao.css";
 
@@ -170,7 +171,7 @@ export default function Programacao({
                 <h2 className="prog__titulo">{atual.title}</h2>
                 <p className="prog__meta">
                   {[atual.year, ...(atual.generos || []).slice(0, 2), atual.type === "tv" ? "série" : null].filter(Boolean).join(" · ")}
-                  {atual.nota > 0 && <span className="prog__nota">★ {atual.nota.toFixed(1).replace(".", ",")}</span>}
+                  {atual.nota > 0 && <NotaExterna className="prog__nota" valor={atual.nota}/>}
                 </p>
                 <p className="prog__motivo">{atual.motivo}</p>
                 {atual.overview && <p className="prog__sinopse">{atual.overview}</p>}

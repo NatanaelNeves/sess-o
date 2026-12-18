@@ -26,6 +26,10 @@ export const auth = Capacitor.isNativePlatform()
 // e-mails do Firebase Auth (senha nova, verificação) em português
 auth.languageCode = "pt-BR";
 export const db   = initializeFirestore(app, {
+  // o Safari do iPhone às vezes segura a conexão em tempo real (WebChannel) sem
+  // avisar, e as escritas ficam paradas no aparelho: detecta isso e troca para
+  // long polling, que é mais lento mas chega.
+  experimentalAutoDetectLongPolling: true,
   localCache: persistentLocalCache({
     tabManager: persistentMultipleTabManager(),
   }),

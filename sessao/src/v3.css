@@ -1872,8 +1872,6 @@
 
 /* avaliação: primeiro as estrelas, depois a frase */
 .ns-rate__row { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-.ns-rate__row .stars__icon { transition: transform 0.25s var(--spring); }
-.ns-rate__row .stars__icon:active { transform: scale(1.35); }
 .ns-rate__reveal { animation: riseIn 0.45s var(--ease-out-soft) both; margin-top: 4px; }
 
 /* CTA que respira */

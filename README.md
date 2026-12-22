@@ -41,6 +41,7 @@ Um app para vocês dois registrarem o que assistem juntos, avaliarem cada sessã
 | Front-end | React 19 + Vite |
 | Autenticação | Firebase Auth (Google, Apple no iPhone, e-mail e senha) |
 | Banco de dados | Cloud Firestore (tempo real + cache offline) |
+| Fotos e cópias de segurança | Azure Blob Storage privado, atrás de uma Azure Function (`sessao/services/api`) |
 | Dados de filmes | API do TMDB |
 | Hospedagem | Firebase Hosting |
 | Apps | Capacitor (Android em `capacitor-android/`, iOS em `ios/`) |
@@ -82,6 +83,8 @@ npm run preview    # serve o build localmente
 ```
 
 ## ☁️ Deploy
+
+A API das fotos e a infraestrutura do Azure são publicadas à parte, à mão: veja [`sessao/services/api/README.md`](sessao/services/api/README.md).
 
 O deploy é **automático**: todo push na branch `main` dispara o workflow [`.github/workflows/deploy.yml`](.github/workflows/deploy.yml), que roda lint e testes, publica as regras do Firestore e só então o site no Firebase Hosting.
 
@@ -139,6 +142,8 @@ gradlew assembleDebug       # gera app/build/outputs/apk/debug/app-debug.apk
    ├─ capacitor-android/ e ios/   # projetos nativos (Capacitor)
    ├─ firestore.rules   # regras de segurança do Firestore
    ├─ firestore-tests/  # testes das regras (emulador)
+   ├─ services/api/     # Azure Function das fotos e cópias de segurança
+   ├─ infra/            # infraestrutura do Azure (Bicep)
    └─ firebase.json     # config de hosting
 ```
 

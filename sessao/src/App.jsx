@@ -61,7 +61,9 @@ import { membrosDoCasal, notasParaTela, notasParaBanco, camposDaMinhaNota, notas
 import { quemQuerParaTela, camposDeQuemQuer, listaParaMigrar } from "./quemQuer.js";
 import { leaveKind, leaveUpdate, stayingName, loadErrorMessage } from "./coupleLeave.js";
 import { dataCurta, capitalizarGenero, generosEmTexto } from "./formatos.js";
-import { albumKinds, compressPhotoToDataUrl, loadAlbum, newAlbumId, removePhoto, savePhoto } from "./photoAlbum";
+import { albumKinds, compressPhotoToDataUrl, deleteCouplePhotos, forgetLocalPhotos, loadAlbum, newAlbumId, removePhoto, savePhoto, sendPendingPhotos, subscribePendingPhotos } from "./photoAlbum";
+import { planAlbumSave } from "./albumPlan.js";
+import { backupToday } from "./cloud.js";
 
 const coupleLabel = couple => [couple?.name1, couple?.name2].filter(Boolean).join(" & ");
 
@@ -1218,16 +1220,15 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
   const [cinemaTime, setCinemaTime] = useState(initial?.cinemaTime || initial?.time || "");
   const [seats, setSeats] = useState(initial?.seats || "");
   const [imax, setImax] = useState(initial?.imax || false);
-  // álbum: as fotos ficam em memória enquanto o casal preenche e só vão pro
-  // Firestore ao guardar — assim cancelar o formulário não deixa lixo
+  // álbum: as fotos ficam em memória enquanto o casal preenche e só são
+  // guardadas ao salvar — assim cancelar o formulário não deixa lixo
   const [albumId] = useState(() => initial?.albumId || newAlbumId());
+  // por foto: data URL = escolhida; null = a pessoa tirou; ausente = não mexeu (ou não carregou)
   const [photos, setPhotos] = useState({});
   const [uploading, setUploading] = useState(null);
   const [saving, setSaving] = useState(false);
   const [clap, setClap] = useState(false);
   const savedPhotos = useRef({});
-  // só depois que o álbum guardado chega é que podemos concluir que uma foto
-  // ausente foi REMOVIDA pelo casal — antes disso ela só ainda não carregou
   const [albumReady, setAlbumReady] = useState(false);
   const [reviews, setReviews] = useState(() => ({
     [currentUser]: {
@@ -1256,7 +1257,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
         setPhotos(p => ({ ...loaded, ...p }));
         setAlbumReady(true);
       })
-      .catch(err => console.error(err));
+      .catch(err => { console.error(err); if (alive) setAlbumReady(true); });
     return () => { alive = false; };
   }, [coupleId, initialAlbumId, initialKinds]);
 
@@ -1281,34 +1282,22 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
       setUploading(null);
     }
   };
-  const dropPhoto = kind => setPhotos(p => { const n = { ...p }; delete n[kind]; return n; });
+  const dropPhoto = kind => setPhotos(p => ({ ...p, [kind]: null }));
 
-  // grava só o que mudou: fotos novas entram, fotos tiradas do álbum saem
-  const persistAlbum = async () => {
+  // o que gravar, o que apagar e quais fotos a memória passa a ter (ver albumPlan.js)
+  const albumPlan = () => planAlbumSave({
+    kinds: PHOTO_KINDS.map(k => k.key), photos, saved: savedPhotos.current, initialKinds,
+  });
+
+  // devolve true se alguma foto ficou só neste aparelho, esperando para ser enviada
+  const persistAlbum = async ({ saves, deletes }) => {
     const resolvedCoupleId = resolvePhotoUploadCoupleId(coupleId, initial?.coupleId);
-    if (!resolvedCoupleId) return;
-    // se o álbum guardado ainda não chegou, nunca apagamos nada: uma foto
-    // ausente aqui significaria "ainda carregando", não "o casal tirou"
-    const podeApagar = albumReady || !initialKinds.length;
-    const writes = PHOTO_KINDS.map(({ key }) => {
-      const next = photos[key];
-      const prev = savedPhotos.current[key];
-      if (next && next !== prev) return savePhoto(resolvedCoupleId, albumId, key, next);
-      if (!next && podeApagar && initialKinds.includes(key)) return removePhoto(resolvedCoupleId, albumId, key);
-      return null;
-    }).filter(Boolean);
-    if (writes.length) await Promise.all(writes);
-  };
-
-  // quais fotos a entrada passa a ter. Enquanto o álbum não carregou, as que
-  // já existiam continuam valendo — senão salvar rápido perderia a referência
-  // delas e o acervo mostraria um álbum vazio com as imagens órfãs no banco
-  const albumFlags = () => {
-    const kinds = PHOTO_KINDS.filter(k => photos[k.key]).map(k => k.key);
-    const todas = albumReady || !initialKinds.length
-      ? kinds
-      : [...new Set([...kinds, ...initialKinds])];
-    return Object.fromEntries(todas.map(k => [k, true]));
+    if (!resolvedCoupleId) return false;
+    const results = await Promise.all([
+      ...saves.map(kind => savePhoto(resolvedCoupleId, albumId, kind, photos[kind])),
+      ...deletes.map(kind => removePhoto(resolvedCoupleId, albumId, kind)),
+    ]);
+    return results.includes("pendente");
   };
 
   // nota do casal ao vivo — inclui a nota do parceiro quando ela já existe (edição)
@@ -1362,8 +1351,9 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
       navigator.vibrate?.(12);
       await new Promise(r => setTimeout(r, 320));
     }
+    const plan = albumPlan();
     try {
-      await persistAlbum();
+      if (await persistAlbum(plan)) addToast?.(textoDaGuardada, "warning");
     } catch (err) {
       console.error(err);
       setSaving(false);
@@ -1382,9 +1372,9 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
       emotions,
       ...cinemaFields,
       // o álbum vale pra qualquer lugar — cinema, sofá, viagem. A entrada só
-      // registra QUAIS fotos existem; as imagens moram na coleção `photos`.
+      // registra QUAIS fotos existem; as imagens moram fora da memória (photoAlbum.js).
       albumId,
-      photos: albumFlags(),
+      photos: plan.flags,
       // séries em andamento: o marcador de episódio é definido no navegador real
       // (TMDB) pelo botão "Escolher onde pararam" — sem contador manual aqui.
       addedBy: initial?.addedBy || currentUser,
@@ -1525,8 +1515,10 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
                   ? <img src={photos[k.key]} alt={k.label}/>
                   : uploading === k.key
                     ? <span className="cine-photo__ph"><span className="cine-photo__spin"/>preparando…</span>
-                    : !albumReady && initialKinds.includes(k.key)
+                    : !albumReady && initialKinds.includes(k.key) && photos[k.key] !== null
                       ? <span className="cine-photo__ph"><span className="cine-photo__spin"/>abrindo…</span>
+                      : initialKinds.includes(k.key) && photos[k.key] !== null
+                      ? <span className="cine-photo__ph"><span className="cine-photo__icone"><Ic n={k.icone} s={20}/></span>já no álbum</span>
                       : <span className="cine-photo__ph"><span className="cine-photo__icone"><Ic n={k.icone} s={20}/></span>{k.label}</span>}
                 <input type="file" accept="image/*" hidden disabled={!!uploading}
                   onChange={e => {
@@ -1844,6 +1836,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   // a lista do acervo, que seria pesada demais
   const entryAlbumId = entry.albumId;
   const entryKinds = useMemo(() => albumKinds(entry), [entry]);
+  const [albumTry, setAlbumTry] = useState(0);
   useEffect(() => {
     if (fromWatchlist || !coupleId || !entryAlbumId || !entryKinds.length) return;
     let alive = true;
@@ -1851,7 +1844,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
       .then(a => { if (alive) setAlbum(a); })
       .catch(err => { console.error(err); if (alive) setAlbum({}); });
     return () => { alive = false; };
-  }, [fromWatchlist, coupleId, entryAlbumId, entryKinds]);
+  }, [fromWatchlist, coupleId, entryAlbumId, entryKinds, albumTry]);
 
   const poster   = entry.poster   ? `${TMDB_IMG}${entry.poster}` : null;
   const backdrop = entry.backdrop ? `${TMDB_BG}${entry.backdrop}` : null;
@@ -2019,6 +2012,14 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                     </a>
                   ))}
                 </div>
+              ) : entryKinds.length ? (
+                <button type="button" className="cine-album__empty" onClick={() => { setAlbum(null); setAlbumTry(n => n + 1); }}>
+                  <span className="cine-album__empty-icone" aria-hidden="true"><Ic n="camera" s={20}/></span>
+                  <span className="cine-album__empty-text">
+                    <strong>As fotos não abriram agora</strong>
+                    Elas continuam guardadas. Com internet, toque para tentar de novo
+                  </span>
+                </button>
               ) : (
                 <button type="button" className="cine-album__empty" onClick={onEdit}>
                   <span className="cine-album__empty-icone" aria-hidden="true"><Ic n="camera" s={20}/></span>
@@ -5792,7 +5793,9 @@ export default function App() {
   const [watchedBanco, setWatchedBanco] = useState([]);
   const [enviando, setEnviando] = useState(false);       // há escrita deste aparelho esperando o servidor
   const [pendentes, setPendentes] = useState(() => new Set()); // quais memórias, para a linha "Enviando…"
-  const faseDoEnvio = useFaseDaBarra(enviando);
+  const [fotosPendentes, setFotosPendentes] = useState(0);
+  useEffect(() => subscribePendingPhotos(setFotosPendentes), [authUser]);
+  const faseDoEnvio = useFaseDaBarra(enviando || fotosPendentes > 0);
   // as memórias como a tela usa: as notas de cada um sob o nome dele (veja notas.js).
   // reviewsBanco guarda o formato do banco, que as escritas precisam respeitar.
   const watched = useMemo(() => watchedBanco.map(e => ({ ...e, reviews: notasParaTela(e.reviews, couple), reviewsBanco: e.reviews || {} })),
@@ -5987,6 +5990,12 @@ export default function App() {
   }, [coupleId, listenTry, resetCouple]);
 
   const retryListen = () => { setDataError(null); setListenTry(t => t + 1); };
+
+  // cópia de segurança do diário no Azure, no máximo uma por dia; se falhar, fica para depois
+  useEffect(() => {
+    if (!coupleId || !online || dataReadyFor !== coupleId) return;
+    backupToday(coupleId).catch(error => console.error(error));
+  }, [coupleId, online, dataReadyFor]);
 
   // Notas antigas guardadas pelo nome: cada pessoa move as próprias para a chave da
   // conta quando abre o app (as regras só deixam mexer nas próprias). Silencioso: se
@@ -6186,6 +6195,7 @@ export default function App() {
   const leaveCoupleWrites = async () => {
     const update = leaveUpdate(couple, authUser?.uid, deleteField());
     if (!coupleId || !update) throw new Error("NOT_PAIRED");
+    await sendPendingPhotos(); // depois de sair não há mais permissão para enviar
     const watchedSnapshot = await getDocs(collection(db, "couples", coupleId, "watched"));
     const entriesWithReview = watchedSnapshot.docs.filter(item => tenhoNota(item.data().reviews, couple, authUser?.uid));
     for (const entries of chunkItems(entriesWithReview)) {
@@ -6205,6 +6215,7 @@ export default function App() {
     setHandingOff(true);
     try {
       await batch.commit();
+      await forgetLocalPhotos(coupleId);
       resetCouple();
     } finally {
       setHandingOff(false);
@@ -6248,9 +6259,10 @@ export default function App() {
       else await reauthenticateWithPopup(user, new GoogleAuthProvider());
 
       if (coupleId && leaveKindNow === "solo") {
-        // Só esta pessoa no diário: ele sai inteiro. As subcoleções precisam sair antes do
-        // documento do casal, que autoriza o acesso. As fotos moram no próprio Firestore
-        // (ver src/photoAlbum.js), então entram no mesmo lote de exclusão do acervo.
+        // Só esta pessoa no diário: ele sai inteiro. Primeiro as fotos e cópias no Azure
+        // (se falhar, nada é apagado) e depois as subcoleções, antes do documento do casal,
+        // que autoriza o acesso. "photos" guarda as fotos ainda não levadas para o Azure.
+        await deleteCouplePhotos(coupleId);
         const snapshots = await Promise.all(["watched", "watchlist", "photos", "sugestoes"]
           .map(name => getDocs(collection(db, "couples", coupleId, name))));
         const childRefs = snapshots.flatMap(snapshot => snapshot.docs.map(item => item.ref));
@@ -6857,7 +6869,7 @@ export default function App() {
         )}
 
         {/* escrita deste aparelho ainda não chegou ao servidor (com internet) */}
-        {online && <BarraEnvio fase={faseDoEnvio}/>}
+        {online && <BarraEnvio fase={faseDoEnvio} texto={!enviando && fotosPendentes > 0 ? "Enviando suas fotos…" : undefined}/>}
 
         {/* Install banner */}
         {showInstallBanner && (

@@ -16,7 +16,8 @@
     "android:bundle": "npm run android:sync && cd capacitor-android && gradlew bundleRelease",
     "ios:sync": "vite build && cap sync ios",
     "store:assets": "node scripts/store-assets.mjs",
-    "test:rules": "firebase emulators:exec --only firestore --project demo-sessao \"node --test firestore-tests/*.test.js\""
+    "test:rules": "firebase emulators:exec --only firestore --project demo-sessao \"node --test firestore-tests/*.test.js\"",
+    "test:api-emulator": "firebase emulators:exec --only firestore --project demo-sessao \"node --test services/api/emulator.integration.mjs\""
   },
   "dependencies": {
     "@capacitor-firebase/authentication": "^8.5.2",

@@ -1,5 +1,4 @@
 import { useState } from "react";
-import { lumiSrc } from "../lumi.jsx";
 import LumiCompanion from "./LumiCompanion.jsx";
 import "./cabine.css";
 
@@ -112,35 +111,6 @@ export function Canhotos({ items, total, quote, onSelect, onSeeAll }) {
           </button>
         ))}
       </div>
-    </section>
-  );
-}
-
-/** A parede de vocês: conquistas viram quadrinhos pendurados, o próximo espera vazio. */
-export function Parede({ frames, next, unlocked, onOpen }) {
-  const tilt = [-3, 2.5, -1.5];
-  return (
-    <section className="parede" aria-labelledby="parede-t">
-      <div className="cabine-sec">
-        <h3 id="parede-t" className="cabine-sec__title">Na parede de vocês</h3>
-        <button type="button" className="cabine-sec__link" onClick={onOpen}>ver as {unlocked}</button>
-      </div>
-      <button type="button" className="parede__quadros" onClick={onOpen} aria-label={`Ver conquistas: ${unlocked} desbloqueadas`}>
-        {frames.map((f, i) => (
-          <span key={f.id} className="quadro" style={{ "--tilt": `${tilt[i % 3]}deg` }}>
-            <span className="quadro__moldura"><img src={lumiSrc(f.lumi)} alt="" loading="lazy"/></span>
-            <span className="quadro__legenda">{f.label}</span>
-          </span>
-        ))}
-        {next && (
-          <span className="quadro quadro--vazio" style={{ "--tilt": "1deg" }}>
-            <span className="quadro__moldura">
-              <span className="quadro__progresso">{next.progress}/{next.target}</span>
-            </span>
-            <span className="quadro__legenda">{next.label}</span>
-          </span>
-        )}
-      </button>
     </section>
   );
 }

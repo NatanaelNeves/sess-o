@@ -483,25 +483,17 @@
 /* ============================================================
    CASAL — a cabine de fotos
    ============================================================ */
-.casal-hero {
-  position: relative;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  padding: 74px 0 4px;
-}
 .casal-hero__gear {
   position: absolute;
-  top: 66px;
-  right: 0;
+  top: 58px;
+  right: -6px;
   z-index: 2;
   width: 44px;
   height: 44px;
   border-radius: 50%;
   border: 1px solid var(--border-subtle);
-  background: transparent;
-  color: var(--text-secondary);
+  background: var(--cor-janela);
+  color: var(--cor-texto);
   display: grid;
   place-items: center;
   transition: color 0.2s ease, transform 0.6s var(--ease-out-soft);
@@ -586,20 +578,6 @@
   12% { opacity: 1; }
   100% { opacity: 0; }
 }
-
-.casal-hero__nomes {
-  margin-top: 14px;
-  font-family: var(--font-display);
-  font-size: var(--tipo-49);
-  font-weight: 700;
-  line-height: 0.98;
-  letter-spacing: -0.02em;
-  overflow-wrap: anywhere;
-  text-wrap: balance;
-}
-.casal-hero__amp { font-style: italic; font-weight: 500; color: var(--bochecha); }
-.casal-hero__juntos { margin-top: 8px; font-size: var(--tipo-16); font-weight: 650; color: var(--lente); }
-.casal-hero__dias { margin-top: 2px; font-size: var(--tipo-14); color: var(--text-tertiary); }
 .casal-hero__mesversario {
   display: inline-flex;
   align-items: center;
@@ -623,66 +601,6 @@
   45% { transform: scale(1.15); }
 }
 /* no dia do mesversário, corações sobem da cabine */
-.casal-hero__coracoes { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
-.casal-hero__coracoes i {
-  position: absolute;
-  bottom: 38%;
-  left: calc(50% + var(--x));
-  width: var(--s, 14px);
-  height: var(--s, 14px);
-  background: var(--bochecha);
-  -webkit-mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z'/></svg>") center / contain no-repeat;
-  mask: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'><path d='M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z'/></svg>") center / contain no-repeat;
-  opacity: 0;
-  animation: coracao-sobe 4s ease-in infinite;
-}
-.casal-hero__coracoes i:nth-child(1) { --x: -110px; --s: 12px; animation-delay: 0s; }
-.casal-hero__coracoes i:nth-child(2) { --x: 84px; --s: 16px; animation-delay: 0.7s; }
-.casal-hero__coracoes i:nth-child(3) { --x: -70px; --s: 18px; animation-delay: 1.5s; }
-.casal-hero__coracoes i:nth-child(4) { --x: 110px; --s: 11px; animation-delay: 2.1s; }
-.casal-hero__coracoes i:nth-child(5) { --x: -130px; --s: 15px; animation-delay: 2.8s; }
-.casal-hero__coracoes i:nth-child(6) { --x: 64px; --s: 13px; animation-delay: 3.4s; }
-@keyframes coracao-sobe {
-  0% { transform: translateY(0) scale(0.6); opacity: 0; }
-  15% { opacity: 0.85; }
-  100% { transform: translateY(-170px) scale(1.1) rotate(14deg); opacity: 0; }
-}
-
-/* os créditos no pé do cartaz */
-.casal-hero__creditos {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 2px 14px;
-  margin-top: 16px;
-  padding-top: 14px;
-  border-top: 1px solid var(--cor-borda);
-  font-family: var(--fonte-titulo);
-  font-size: var(--tipo-14);
-  line-height: 1.5;
-  color: var(--cor-texto-2);
-}
-
-/* a carteirinha do cineclube: três números num ingresso creme */
-.carteirinha {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  margin: 18px 0 0;
-  border-radius: var(--raio-s);
-  background: linear-gradient(170deg, #fbefdf, #f0d8b4);
-  color: #2b1716;
-  box-shadow: var(--brilho-luz);
-  -webkit-mask:
-    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
-  mask:
-    radial-gradient(circle 8px at 0 50%, transparent 97%, #000) left / 51% 100% no-repeat,
-    radial-gradient(circle 8px at 100% 50%, transparent 97%, #000) right / 51% 100% no-repeat;
-}
-.carteirinha div { display: flex; flex-direction: column-reverse; align-items: center; padding: 14px 6px 12px; min-width: 0; }
-.carteirinha div + div { border-left: 2px dashed rgba(43, 23, 22, 0.22); }
-.carteirinha dt { margin-top: 2px; font-size: var(--tipo-12); font-weight: 650; color: rgba(43, 23, 22, 0.68); }
-.carteirinha dd { margin: 0; font-family: var(--font-display); font-size: var(--tipo-25); font-weight: 700; line-height: 1.05; font-variant-numeric: tabular-nums; }
 
 /* as seções do perfil usam o cabeçalho das abas, sem prender no topo */
 .faixa--solta { margin-top: 30px; }
@@ -704,86 +622,9 @@
 .faixa__icone--coracao { color: var(--bochecha); }
 .faixa__icone--coracao svg { fill: currentColor; stroke: none; }
 
-/* conquistas viram selos postais, com a borda picotada */
-.pf-medals--selos { gap: 12px; padding: 4px 2px; margin-top: 0; }
-.pf-medals--selos .medal {
-  --furo: 3.5px;
-  border: 0;
-  border-radius: 0;
-  padding: 14px 8px 12px;
-  background: #fbefdf;
-  color: #2b1716;
-  font: inherit;
-  cursor: pointer;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
-  transition: transform 0.3s var(--ease-out-soft);
-}
-.pf-medals--selos .medal:nth-child(1) { transform: rotate(-1deg); }
-.pf-medals--selos .medal:nth-child(2) { transform: rotate(2deg); }
-.pf-medals--selos .medal:nth-child(3) { transform: rotate(-1.5deg); }
-.pf-medals--selos .medal:hover { transform: rotate(0) translateY(-4px); }
-.pf-medals--selos .medal:focus-visible { outline: 2px solid var(--lente); outline-offset: 3px; }
-.pf-medals--selos .medal img { width: 56px; height: 56px; border-radius: var(--raio-s); background: radial-gradient(circle at 50% 40%, #fff7ea, #efd9b8); }
-.pf-medals--selos .medal span { color: #2b1716; font-size: var(--tipo-12); font-weight: 650; line-height: 1.25; }
-.pf-medals--selos .medal--locked { opacity: 1; background: #3a2a2c; }
-.pf-medals--selos .medal--locked span { color: var(--text-secondary); }
-.pf-medals--selos .medal--locked img { opacity: 0.4; background: transparent; }
-
-/* nossa história: a porta para a linha do tempo e a retrospectiva */
-
-.pf-cinema-card__eyebrow { color: var(--lente); }
-.pf-cinema-card__nota {
-  flex: none;
-  padding: 4px 8px;
-  border-radius: var(--raio-s);
-  background: var(--lente);
-  color: #2b1716;
-  font-size: var(--tipo-14);
-  font-weight: 750;
-  font-variant-numeric: tabular-nums;
-}
-
-/* a ficha técnica: cada linha com o rótulo, o pontilhado e o valor */
-.ficha {
-  margin: 0;
-  padding: 6px 16px;
-  border-radius: var(--raio-m);
-  background: var(--bg-surface);
-  border: 1px solid var(--border-subtle);
-}
-.ficha__linha { display: flex; align-items: baseline; gap: 8px; padding: 10px 0; }
-.ficha__linha::after {
-  content: "";
-  order: 2;
-  flex: 1;
-  min-width: 14px;
-  border-bottom: 1.5px dotted var(--border-strong);
-  transform: translateY(-4px);
-}
-.ficha__linha dt { order: 1; flex: none; font-size: var(--tipo-14); color: var(--text-secondary); }
-.ficha__linha dd {
-  order: 3;
-  margin: 0;
-  max-width: 64%;
-  text-align: right;
-  font-family: var(--font-display);
-  font-size: var(--tipo-16);
-  font-weight: 650;
-  color: var(--pipoca);
-  font-variant-numeric: tabular-nums;
-}
-.ficha__linha dd small { font-family: var(--font-body); font-size: var(--tipo-12); font-weight: 500; color: var(--text-tertiary); }
-
 /* o que vocês sentiram */
 
 @media (prefers-reduced-motion: reduce) {
-  .casal-hero__coracoes { display: none; }
   .fotocabine--clique,
   .fotocabine--clique .fotocabine__quadro,
   .cabine__flash,
@@ -1220,61 +1061,6 @@
    ============================================================ */
 .aw-progress { margin-top: 14px; height: 6px; background: var(--bg-surface); box-shadow: var(--anel); }
 .aw-progress i { background: var(--lente); }
-.album-selos {
-  list-style: none;
-  margin: 0;
-  padding: 4px 2px;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 16px 12px;
-}
-/* conquistado: um selo postal de verdade, papel creme e borda picotada */
-.selo-postal {
-  --furo: 3.5px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 14px 8px 12px;
-  background: #fbefdf;
-  color: #2b1716;
-  text-align: center;
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
-  mask:
-    linear-gradient(#000 0 0) content-box,
-    radial-gradient(circle, transparent calc(var(--furo) - 0.5px), #000 var(--furo)) calc(var(--furo) * -1) calc(var(--furo) * -1) / calc(var(--furo) * 2.4) calc(var(--furo) * 2.4) round;
-  filter: drop-shadow(0 8px 12px rgba(0, 0, 0, 0.35));
-}
-.selo-postal:nth-child(3n + 1) { transform: rotate(-1.5deg); }
-.selo-postal:nth-child(3n + 2) { transform: rotate(1.2deg); }
-.selo-postal:nth-child(3n) { transform: rotate(-0.6deg); }
-.selo-postal img {
-  width: 58px;
-  height: 58px;
-  object-fit: contain;
-  border-radius: var(--raio-s);
-  background: radial-gradient(circle at 50% 40%, #fff7ea, #efd9b8);
-}
-.selo-postal span { font-size: var(--tipo-12); font-weight: 700; line-height: 1.25; }
-/* por conquistar: o lugar do selo no álbum, tracejado, esperando */
-.selo-vaga {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 12px 8px 10px;
-  border: 1.5px dashed var(--border-strong);
-  border-radius: var(--raio-s);
-  text-align: center;
-}
-.selo-vaga img { width: 48px; height: 48px; object-fit: contain; opacity: 0.32; filter: grayscale(1); }
-.selo-vaga__nome { font-size: var(--tipo-12); font-weight: 650; line-height: 1.25; color: var(--text-secondary); }
-.selo-vaga__progresso { display: flex; align-items: center; gap: 6px; width: 100%; margin-top: 2px; }
-.selo-vaga__barra { flex: 1; height: 4px; border-radius: var(--raio-pilula); background: var(--cor-borda); overflow: hidden; }
-.selo-vaga__barra i { display: block; height: 100%; border-radius: var(--raio-pilula); background: var(--lente); }
-.selo-vaga__conta { font-size: var(--tipo-12); font-weight: 700; color: var(--text-tertiary); font-variant-numeric: tabular-nums; }
 
 /* ============================================================
    CONTINUAR ASSISTINDO

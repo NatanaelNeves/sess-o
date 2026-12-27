@@ -476,10 +476,4 @@
   /* a cinemateca em duas estantes: cada mês é uma folha de três colunas */
   .arquivo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
   .arquivo .acervo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; }
-  /* o Casal em página de revista */
-  .casal { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 28px; align-items: start; }
-  .casal > * { grid-column: 1 / -1; }
-  .casal > .gala, .casal > .porta-historia { grid-column: auto; min-height: 236px; }
-  .casal > .porta-historia ~ .faixa { grid-column: auto; }
-  .casal > .gala + .porta-historia { align-self: stretch; }
 }

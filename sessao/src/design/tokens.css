@@ -129,6 +129,7 @@
     --cena-madeira: linear-gradient(#a8693d, #6b3c22 30%, #3d2114);   /* a prateleira da locadora */
     --cena-lousa: #14100f;             /* a lousa da claquete */
     --cena-papel: linear-gradient(170deg, var(--pipoca-50), #f0d8b4); /* ingresso, canhoto, foto revelada */
+    --cena-parede: radial-gradient(circle at 50% 50%, rgb(233 214 160 / 0.13) 0 1.5px, transparent 2px) 0 0 / 22px 22px, radial-gradient(circle at 50% 50%, rgb(233 214 160 / 0.08) 0 1.5px, transparent 2px) 11px 11px / 22px 22px, #21403c;   /* o papel de parede da sala */
     --cor-janela: #1e1316;             /* o fundo das janelas e da gaveta */
 
     /* ================================================================

@@ -7,7 +7,7 @@ import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn,
 import { version as appVersion } from "../package.json";
 import { authErrorMessage, hasPassword, reauthWithPassword, sendReset, signInWithEmail, signUpWithEmail, validateEmailForm, MIN_PASSWORD } from "./emailAuth.js";
 import { askReminderPermission, hapticMedium, hapticSelect, hapticSuccess, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
-import { relationshipLine, sessaoDaysLine, daysOnSessao, monthYear, proximoMesversario, mesversarioLine } from "./coupleDates.js";
+import { relationshipLine, sessaoDaysLine, monthYear, proximoMesversario, mesversarioLine } from "./coupleDates.js";
 import { SUPPORT_EMAIL, canShareText, openSitePage, publicOrigin, saveImage, saveTextFile, shareImage, shareText } from "./nativeShare.js";
 import {
   onAuthStateChanged, signInWithPopup, signInWithRedirect, getRedirectResult,
@@ -19,7 +19,11 @@ import {
 } from "firebase/firestore";
 import "./App.css";
 import { Lumi, lumiSrc } from "./lumi.jsx";
-import { Cabine, Tela, Canhotos, Parede } from "./ui/Cabine.jsx";
+import { Cabine, Tela, Canhotos } from "./ui/Cabine.jsx";
+import Parede, { Quadro } from "./ui/cena/Parede.jsx";
+import Cartaz from "./ui/cena/Cartaz.jsx";
+import { CreditosFinais, Espaguete, TelaGrande } from "./ui/cena/Casal.jsx";
+import { ALAS, coupleAchievements, quadrosDaParede, quaseLa } from "./conquistas.js";
 import { homeLumi } from "./ui/lumiMood.js";
 import { avisarLumi, esquecerDoLumi } from "./ui/lumiEventos.js";
 import useNovidades, { PREFIXO_VIU } from "./ui/useNovidades.js";
@@ -3441,7 +3445,6 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   // a parede: as conquistas mais recentes penduradas e a próxima esperando
   const achievements = coupleAchievements(watched, users, couple);
   const doneAch = achievements.filter(a => a.done);
-  const nextAch = achievements.find(a => !a.done && a.target > 1 && a.progress > 0) || achievements.find(a => !a.done) || null;
 
   const evening = today.getHours() >= 18;
   const tela = (() => {
@@ -3583,7 +3586,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       })}
 
       {total > 0 && (
-        <Parede frames={doneAch.slice(-3).reverse()} next={nextAch} unlocked={doneAch.length} onOpen={onGoProfile}/>
+        <Parede quadros={quadrosDaParede(achievements, 6)} feitas={doneAch.length} total={achievements.length} onOpen={onGoProfile}/>
       )}
       </div>
     </div>
@@ -3749,7 +3752,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
           <LumiState
             lumi="confuso"
             title={<>Hmm, ainda não<br/>assistiram esse</>}
-            text={<>Nenhuma memória com "{search}".<br/>Que tal marcar pra sexta?</>}
+            text={<>Procurei até na arca perdida e nada de "{search}".<br/>Que tal marcar pra sexta?</>}
             cta="＋ Adicionar à Lista"
             ctaVariant="outline"
             onCta={onAddToWatchlist}
@@ -4378,7 +4381,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
         <LumiState
           lumi="pointing"
           title="Lista a dois, ainda vazia"
-          text="Guardem aqui as próximas memórias que vocês querem criar juntos."
+          text="Todo grande roubo de pipoca começa com um plano. Guardem aqui o que querem ver juntos."
         />
       ) : (
         <>
@@ -4438,79 +4441,14 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
 };
 
 
-// ---------- conquistas do casal (12 medalhas do design) ----------
-const coupleAchievements = (watched, users, couple) => {
-  const total = watched.length;
-  const movies = watched.filter(w => w.type === "movie").length;
-  const cinema = watched.filter(w => w.where === "cinema").length;
-  const totalRuntime = watched.reduce((s, w) => s + (w.runtime || 0), 0);
-  const dates = watched.map(w => w.date || (w.createdAt || "").slice(0, 10)).filter(Boolean).sort();
-  // tempo de app conta da criação do diário (since é a data do relacionamento)
-  const dias365 = (daysOnSessao(couple?.createdAt) ?? 0) >= 365;
-  const virada = dates.some(d => d.slice(5) === "12-31" || d.slice(5) === "01-01");
-  const epDays = {};
-  watched.forEach(w => (w.episodeHistory || []).forEach(h => { if (h.date) epDays[h.date] = (epDays[h.date] || 0) + 1; }));
-  const maratona = Object.values(epDays).some(n => n >= 4);
-  const choramos = watched.some(w =>
-    (w.emotions || []).includes("choramos") ||
-    (() => {
-      const rs = users.map(u => w.reviews?.[u]?.rating || 0);
-      return rs.length === 2 && rs.every(r => r === 5) && (w.genres || []).some(g => /romance|drama/i.test(g));
-    })()
-  );
-  const semana3 = (() => {
-    const ds = dates.map(d => new Date(d + "T12:00:00").getTime()).sort((a, b) => a - b);
-    for (let i = 0; i + 2 < ds.length; i++) if (ds[i + 2] - ds[i] <= 7 * 86400000) return true;
-    return false;
-  })();
-  const criticas = watched.reduce((n, w) => n + Object.values(w.reviews || {}).filter(r => r.text?.trim()).length, 0);
-  const commonFavorite = watched.some(w => {
-    const a = w.reviews?.[users[0]]?.rating || 0;
-    const b = w.reviews?.[users[1]]?.rating || 0;
-    return a >= 4 && b >= 4;
-  });
-  const rewatch = watched.some(w => watched.filter(x => x.title === w.title).length > 1);
-  const equalRating = watched.some(w => {
-    const a = w.reviews?.[users[0]]?.rating || 0;
-    const b = w.reviews?.[users[1]]?.rating || 0;
-    return a > 0 && b > 0 && a === b;
-  });
-  const saga = watched.some(w => w.type === "tv" && w.status === "completed");
-  const cinemaEspecial = watched.some(w => w.where === "cinema" && w.imax);
-  const cinemaDates = watched.filter(w => w.where === "cinema").map(w => w.date || (w.createdAt || "").slice(0, 10)).filter(Boolean).sort();
-  const cinemaAno = cinemaDates.length >= 2 && (new Date(cinemaDates[cinemaDates.length - 1]) - new Date(cinemaDates[0])) >= 365 * 86400000;
-  return [
-    { id: "primeira", label: "Primeira sessão", lumi: "medal", done: total >= 1, progress: total, target: 1 },
-    { id: "primeiro-filme", label: "Primeiro filme juntos", lumi: "holdingStar", done: movies >= 1, progress: movies, target: 1 },
-    { id: "cinema1", label: "Primeira ida ao cinema", lumi: "camera", done: cinema >= 1, progress: cinema, target: 1 },
-    { id: "cinema-especial", label: "Primeira sessão especial", lumi: "fireworks", done: cinemaEspecial, progress: cinemaEspecial ? 1 : 0, target: 1 },
-    { id: "dezena", label: "10 filmes juntos", lumi: "aplaudindo", done: movies >= 10, progress: movies, target: 10 },
-    { id: "cinema10", label: "10 sessões no cinema", lumi: "camera", done: cinema >= 10, progress: cinema, target: 10 },
-    { id: "cinema-ano", label: "1 ano indo ao cinema", lumi: "milestone365", done: cinemaAno, progress: cinemaAno ? 1 : 0, target: 1 },
-    { id: "meio", label: "50 filmes juntos", lumi: "achievement", done: movies >= 50, progress: movies, target: 50 },
-    { id: "semana3", label: "3 dias seguidos", lumi: "correndo", done: semana3, progress: 3, target: 3 },
-    { id: "maratona", label: "Primeira maratona", lumi: "popcornFlying", done: maratona, progress: 1, target: 1 },
-    { id: "favorito", label: "Favorito em comum", lumi: "inLove", done: commonFavorite, progress: commonFavorite ? 1 : 0, target: 1 },
-    { id: "rewatch", label: "Reassistir especial", lumi: "holdingStar", done: rewatch, progress: rewatch ? 1 : 0, target: 1 },
-    { id: "horas100", label: "100 horas juntos", lumi: "milestone365", done: totalRuntime >= 6000, progress: Math.min(Math.round(totalRuntime / 60), 100), target: 100 },
-    { id: "anos365", label: "1 ano usando o Sessão", lumi: "milestone365", done: dias365, progress: dias365 ? 1 : 0, target: 1 },
-    { id: "igual", label: "Nota igual no mesmo filme", lumi: "stars", done: equalRating, progress: equalRating ? 1 : 0, target: 1 },
-    { id: "saga", label: "Completar uma saga", lumi: "holdingPopcorn", done: saga, progress: saga ? 1 : 0, target: 1 },
-    { id: "choramos", label: "Choramos juntos", lumi: "chorando_emocao", done: choramos, progress: choramos ? 1 : 0, target: 1 },
-    { id: "critico", label: "Críticos do sofá", lumi: "laptop", done: criticas >= 20, progress: criticas, target: 20 },
-    { id: "virada", label: "Virada a dois", lumi: "fireworks", done: virada, progress: virada ? 1 : 0, target: 1 },
-    { id: "cem", label: "100 filmes", lumi: "milestone100", done: movies >= 100, progress: movies, target: 100 },
-  ];
-};
-
-// conquistas — galeria completa (v3)
+// conquistas — a parede inteira, dividida por alas
 const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
   useBackClose(onClose);
   const subRef = useRef(null);
   const voltar = useVoltarDeslizando(subRef, onClose);
   const list = coupleAchievements(watched, users, couple);
   const conquistados = list.filter(a => a.done);
-  const faltando = list.filter(a => !a.done);
+  const perto = quaseLa(list);
   const movies = watched.filter(w => w.type === "movie").length;
   const faltam100 = Math.max(0, 100 - movies);
   return createPortal(
@@ -4520,56 +4458,38 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <h1 className="cfg-title">Conquistas</h1>
         </div>
-        <p className="historia-sub">{conquistados.length} de {list.length} selos já estão no álbum de vocês.</p>
+        <p className="historia-sub">{conquistados.length} de {list.length} já estão na parede de vocês.</p>
         <div className="aw-progress" role="progressbar" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={conquistados.length}
-          aria-label="Selos conquistados"><i style={{ width: `${Math.round(conquistados.length / list.length * 100)}%` }}/></div>
+          aria-label="Conquistas na parede"><i style={{ width: `${Math.round(conquistados.length / list.length * 100)}%` }}/></div>
 
-        {conquistados.length > 0 && (
-          <section className="faixa faixa--solta" aria-labelledby="selos-ok">
-            <h2 className="faixa__head" id="selos-ok">
-              <span className="faixa__icone" aria-hidden="true"><Ic n="star" s={15}/></span>
-              <span className="faixa__titulo">Conquistados</span>
-              <span className="faixa__conta">{conquistados.length}</span>
-            </h2>
-            <ul className="album-selos">
-              {conquistados.map(a => (
-                <li key={a.id} className="selo-postal">
-                  <img src={lumiSrc(a.lumi)} alt=""/>
-                  <span>{a.label}</span>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-
-        {faltando.length > 0 && (
-          <section className="faixa faixa--solta" aria-labelledby="selos-falta">
-            <h2 className="faixa__head" id="selos-falta">
-              <span className="faixa__icone" aria-hidden="true"><Ic n="star" s={15}/></span>
-              <span className="faixa__titulo">Por conquistar</span>
-              <span className="faixa__conta">{faltando.length}</span>
-            </h2>
-            <ul className="album-selos">
-              {faltando.map(a => (
-                <li key={a.id} className="selo-vaga">
-                  <img src={lumiSrc(a.lumi)} alt=""/>
-                  <span className="selo-vaga__nome">{a.label}</span>
-                  {a.target > 1 && (
-                    <span className="selo-vaga__progresso">
-                      <span className="selo-vaga__barra"><i style={{ width: `${Math.min(100, Math.round((a.progress || 0) / a.target * 100))}%` }}/></span>
-                      <span className="selo-vaga__conta">{a.progress || 0}/{a.target}</span>
-                    </span>
-                  )}
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
+        <div className="galeria galeria--inteira">
+          <span className="galeria__luz" aria-hidden="true"/>
+          {perto.length > 0 && (
+            <section className="galeria__ala" aria-labelledby="ala-perto">
+              <h2 id="ala-perto">Quase na parede</h2>
+              <ul className="galeria__lista">{perto.map(a => <li key={a.id}><Quadro c={a} legenda={a.como}/></li>)}</ul>
+            </section>
+          )}
+          {ALAS.map(ala => {
+            const daAla = list.filter(a => a.ala === ala.id);
+            const feitas = daAla.filter(a => a.done);
+            return (
+              <section key={ala.id} className="galeria__ala" aria-labelledby={`ala-${ala.id}`}>
+                <h2 id={`ala-${ala.id}`}>{ala.nome}<span>{feitas.length} de {daAla.length}</span></h2>
+                <ul className="galeria__lista">
+                  {[...feitas, ...daAla.filter(a => !a.done)].map(a => (
+                    <li key={a.id}><Quadro c={a} legenda={a.done ? a.prova : a.como}/></li>
+                  ))}
+                </ul>
+              </section>
+            );
+          })}
+        </div>
 
         {prefs?.lumiComments !== false && faltam100 > 0 && faltam100 <= 20 && (
           <div className="acervo-curador">
             <LumiCompanion mood="proud" size={58} className="lumi-co--inline"
-              line={`Faltam ${faltam100} ${faltam100 === 1 ? "filme" : "filmes"} para o selo dos 100 filmes. Tô torcendo!`}/>
+              line={`Faltam ${faltam100} ${faltam100 === 1 ? "filme" : "filmes"} para o quadro dos 100 filmes. Tô torcendo!`}/>
           </div>
         )}
       </div>
@@ -4875,13 +4795,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   const retroYears = anosDaRetrospectiva(watched);
   const retroAvailable = retroYears.length > 0;
 
-  // conquistas (3 em destaque: 2 últimas desbloqueadas + próxima bloqueada)
   const awards = coupleAchievements(watched, users, couple);
   const unlocked = awards.filter(a => a.done);
-  const lockedNext = awards.find(a => !a.done);
-  const featured = [...unlocked.slice(-2), ...(lockedNext ? [lockedNext] : [])].slice(0, 3);
-  // telas largas mostram 5 selos: os 2 conquistados antes dos últimos (no celular ficam escondidos)
-  const featuredLargo = unlocked.slice(0, Math.max(0, unlocked.length - 2)).slice(-2).reverse();
 
   // gênero favorito
   const genreStats = {};
@@ -4935,9 +4850,10 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   const lumiPose = POSES_CABINE[fotos % POSES_CABINE.length];
   const tirarFoto = () => { hapticMedium(); setFotos(f => f + 1); };
 
-  // a ficha técnica do casal: só as linhas que têm o que dizer
+  // os créditos finais: só as linhas que têm o que dizer
   const ficha = [
     users.length === 2 && ["Elenco", `${users[0]} e ${users[1]}`],
+    ["Sessões", plural(total, "noite", "noites")],
     favGenre && ["Gênero", capitalizarGenero(favGenre[0]), [plural(favGenre[1].n, "sessão", "sessões"), favAvg ? `nota ${notaEstrelas(favAvg, MEDIA_CASAL)}` : null].filter(Boolean).join(" · ")],
     mediaCasal > 0 && ["Nota média", `★ ${notaEstrelas(mediaCasal, MEDIA_CASAL)}`],
     totalMins > 0 && ["Duração", plural(Math.round(totalMins / 60), "hora", "horas")],
@@ -4965,157 +4881,83 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
       {showHistory && <StoryTimelinePage watched={watched} users={users}
         retroYears={retroYears} onOpenRetro={ano => setRetroAno(ano)} onClose={() => setShowHistory(false)}/>}
 
-      {/* a cabine de fotos do casal: tocar na tira tira uma foto nova */}
-      <header className={`casal-hero ${mesversario?.hoje ? "casal-hero--festa" : ""}`}>
+      {/* a abertura: o cartaz do filme deles, a tira da cabine de fotos e o resumo */}
+      <header className="casal__abertura">
         <button className="casal-hero__gear" onClick={onOpenSettings} aria-label="Configurações">
           <Ic n="settings" s={20}/>
         </button>
-        {mesversario?.hoje && (
-          <span className="casal-hero__coracoes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></span>
-        )}
-        <button type="button" className="cabine-foto" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
-          <span key={fotos} className={`fotocabine ${fotos ? "fotocabine--clique" : ""}`} aria-hidden="true">
-            <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
-            <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc(lumiPose)} alt=""/></span>
-            <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
-            {sinceLabel && <span className="fotocabine__data">♥ {sinceLabel}</span>}
-          </span>
-          {fotos > 0 && <span key={`flash-${fotos}`} className="cabine-foto__flash" aria-hidden="true"/>}
-        </button>
-        <h1 className="casal-hero__nomes">
-          {couple.name2 ? <>{couple.name1} <span className="casal-hero__amp">&amp;</span> {couple.name2}</> : coupleLabel(couple)}
-        </h1>
-        {relationship && <p className="casal-hero__juntos">{relationship}</p>}
-        <p className="casal-hero__dias">{sessaoDaysLine(couple.createdAt)}</p>
-        {mesversarioTexto && (
-          <p className={`casal-hero__mesversario ${mesversario.hoje ? "casal-hero__mesversario--hoje" : ""}`}>
-            <Ic n="heart" s={14}/> {mesversarioTexto}
-          </p>
-        )}
-        <p className="casal-hero__creditos">{creditos.map(c => <span key={c}>{c}</span>)}</p>
-      </header>
-
-      {/* a carteirinha do cineclube: três números num ingresso */}
-      <dl className="carteirinha">
-        <div><dt>sessões</dt><dd>{total}</dd></div>
-        <div><dt>horas juntos</dt><dd>{Math.round(totalMins / 60)}</dd></div>
-        <div><dt>em sintonia</dt><dd>{compat !== null ? `${compat}%` : "—"}</dd></div>
-      </dl>
-
-      {/* os selos postais das conquistas */}
-      <section className="faixa faixa--solta" aria-labelledby="casal-selos">
-        <h2 className="faixa__head" id="casal-selos">
-          <span className="faixa__icone" aria-hidden="true"><Ic n="star" s={15}/></span>
-          <span className="faixa__titulo">Selos de vocês</span>
-          <button className="faixa__acao" onClick={() => setShowAwards(true)} aria-label={`Ver todos os selos: ${unlocked.length} de ${awards.length} conquistados`}>
-            {unlocked.length} de {awards.length}<Ic n="chev" s={14} style={{ transform: "rotate(-90deg)" }}/>
+        <Cartaz nome1={couple.name2 ? couple.name1 : coupleLabel(couple)} nome2={couple.name2} genero={favGenre?.[0]} creditos={creditos} festa={mesversario?.hoje}/>
+        <div className="casal__resumo">
+          <button type="button" className="cabine-foto" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
+            <span key={fotos} className={`fotocabine ${fotos ? "fotocabine--clique" : ""}`} aria-hidden="true">
+              <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
+              <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc(lumiPose)} alt=""/></span>
+              <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
+              {sinceLabel && <span className="fotocabine__data">{sinceLabel}</span>}
+            </span>
+            {fotos > 0 && <span key={`flash-${fotos}`} className="cabine-foto__flash" aria-hidden="true"/>}
           </button>
-        </h2>
-        <div className="pf-medals pf-medals--selos">
-          {featured.map(aw => (
-            <button key={aw.id} type="button" className={`medal ${aw.done ? "" : "medal--locked"}`} onClick={() => setShowAwards(true)}>
-              <img src={lumiSrc(aw.lumi)} alt=""/>
-              <span>{aw.label}</span>
-            </button>
-          ))}
-          {featuredLargo.map(aw => (
-            <button key={aw.id} type="button" className="medal medal--so-largo" onClick={() => setShowAwards(true)}>
-              <img src={lumiSrc(aw.lumi)} alt=""/>
-              <span>{aw.label}</span>
-            </button>
-          ))}
+          <div>
+            {relationship && <p className="casal__juntos">{relationship}</p>}
+            <p className="casal__dias">{sessaoDaysLine(couple.createdAt)}</p>
+            <dl className="casal__numeros">
+              <div><dt>{total === 1 ? "sessão" : "sessões"}</dt><dd>{total}</dd></div>
+              <div><dt>horas juntos</dt><dd>{Math.round(totalMins / 60)}</dd></div>
+            </dl>
+            {mesversarioTexto && (
+              <p className={`casal-hero__mesversario ${mesversario.hoje ? "casal-hero__mesversario--hoje" : ""}`}>
+                <Ic n="heart" s={14}/> {mesversarioTexto}
+              </p>
+            )}
+          </div>
         </div>
-      </section>
+        {/* a sintonia: o fio do espaguete encurta conforme as notas se parecem */}
+        {a?.avg && b?.avg && (
+          <section className="casal__parte" aria-labelledby="casal-sintonia">
+            <h2 className="casal__titulo" id="casal-sintonia">Sintonia</h2>
+            <p className="casal__sub">Quanto mais parecidas as notas, mais curto o espaguete.</p>
+            <Espaguete a={{ name: a.name, nota: notaEstrelas(a.avg, MEDIA_CASAL) }} b={{ name: b.name, nota: notaEstrelas(b.avg, MEDIA_CASAL) }}
+              compat={compat} fala={insight || `${a.name} e ${b.name}, a média de cada um nas notas.`}/>
+          </section>
+        )}
+      </header>
 
       {/* o Sessão Wrapped do ano atual, na temporada (dezembro) */}
       {temporadaDoWrapped() && retroYears.includes(yearNow) && (
         <ConviteWrapped ano={yearNow} onAbrir={() => setRetroAno(yearNow)}/>
       )}
 
+      <Parede quadros={quadrosDaParede(awards, 9)}
+        feitas={unlocked.length} total={awards.length} onOpen={() => setShowAwards(true)}/>
+
       {/* a linha do tempo e a retrospectiva */}
       <PortaHistoria cartazes={cartazesDaHistoria} onAbrir={() => setShowHistory(true)}
         texto={retroAvailable ? `A linha do tempo das noites de vocês e a retrospectiva de ${retroYears[0]}` : "A linha do tempo das noites de vocês"}/>
 
-      {/* sintonia: a média de cada um na mesma régua de corações */}
-      {a?.avg && b?.avg && (
-        <section className="faixa faixa--solta" aria-labelledby="casal-sintonia">
-          <h2 className="faixa__head" id="casal-sintonia">
-            <span className="faixa__icone faixa__icone--coracao" aria-hidden="true"><Ic n="heart" s={15}/></span>
-            <span className="faixa__titulo">Sintonia</span>
-            {compat !== null && <span className="faixa__conta">{compat}%</span>}
-          </h2>
-          <NotaDoCasal me={{ name: a.name, rating: a.avg }} partner={{ name: b.name, rating: b.avg }}
-            verdict={insight || `${a.name} e ${b.name}, a média de cada um nas notas.`}/>
-        </section>
-      )}
-
-      {/* nosso cinema */}
       {cinemaStats && (
-        <section className="faixa faixa--solta" aria-labelledby="casal-cinema">
-          <h2 className="faixa__head" id="casal-cinema">
-            <span className="faixa__icone" aria-hidden="true"><Ic n="ticket" s={15}/></span>
-            <span className="faixa__titulo">Nosso cinema</span>
-            <span className="faixa__conta">{plural(cinemaStats.n, "ida", "idas")}</span>
-          </h2>
-          <div className="pf-cinema-card">
-            {cinemaStats.favMovie && (
-              <div className="pf-cinema-card__row">
-                {cinemaStats.favMovie.poster
-                  ? <img src={`${TMDB_IMG}${cinemaStats.favMovie.poster}`} alt="" className="pf-cinema-card__poster"/>
-                  : <div className="pf-cinema-card__poster"/>}
-                <div style={{ flex: 1, minWidth: 0 }}>
-                  <div className="pf-cinema-card__eyebrow">O favorito na tela grande</div>
-                  <div className="pf-cinema-card__title">{cinemaStats.favMovie.title}</div>
-                </div>
-                <span className="pf-cinema-card__nota">★ {notaEstrelas(mediaEntry(cinemaStats.favMovie), MEDIA_CASAL)}</span>
-              </div>
-            )}
-            {cinemaStats.first && (
-              <div className="pf-cinema-card__first">
-                <img src={lumiSrc("holdingPopcorn")} alt=""/>
-                <span>Primeira ida juntos: {cinemaStats.first.title}, {fmtShortDate(cinemaStats.first.date || (cinemaStats.first.createdAt || "").slice(0, 10))}</span>
-              </div>
-            )}
-          </div>
+        <section className="casal__parte casal__metade" aria-labelledby="casal-cinema">
+          <h2 className="casal__titulo" id="casal-cinema">Nosso cinema</h2>
+          <p className="casal__sub">{cinemaStats.n === 1 ? "Uma ida à sala escura, os dois lado a lado." : `${cinemaStats.n} idas à sala escura, os dois lado a lado.`}</p>
+          <TelaGrande filme={cinemaStats.favMovie} nota={cinemaStats.favMovie && notaEstrelas(mediaEntry(cinemaStats.favMovie), MEDIA_CASAL)}
+            primeira={cinemaStats.first && `Primeira ida juntos: ${cinemaStats.first.title}, ${fmtShortDate(cinemaStats.first.date || (cinemaStats.first.createdAt || "").slice(0, 10))}`}/>
         </section>
       )}
 
       {total > 0 && (
         <>
-          {/* a ficha técnica: linhas impressas com picote, no lugar dos cartões de números */}
-          <section className="faixa faixa--solta" aria-labelledby="casal-ficha">
-            <h2 className="faixa__head" id="casal-ficha">
-              <span className="faixa__icone" aria-hidden="true"><Ic n="film" s={15}/></span>
-              <span className="faixa__titulo">Ficha técnica</span>
-            </h2>
-            <dl className="ficha">
-              {ficha.map(([rotulo, valor, extra]) => (
-                <div key={rotulo} className="ficha__linha">
-                  <dt>{rotulo}</dt>
-                  <dd>{valor}{extra && <small> · {extra}</small>}</dd>
-                </div>
-              ))}
-            </dl>
-          </section>
-
           {/* o ano de vocês: cada sessão acende uma poltrona da plateia */}
-          <section className="faixa faixa--solta" aria-labelledby="casal-ano">
-            <h2 className="faixa__head" id="casal-ano">
-              <span className="faixa__icone" aria-hidden="true"><Ic n="grid4" s={15}/></span>
-              <span className="faixa__titulo">O ano de vocês</span>
-              <span className="faixa__conta">{yearNow}</span>
-            </h2>
+          <section className="casal__parte casal__metade" aria-labelledby="casal-ano">
+            <h2 className="casal__titulo" id="casal-ano">O ano de vocês</h2>
+            <p className="casal__sub">Cada sessão de {yearNow} acende uma poltrona.</p>
             <Plateia porMes={perMonth} agora={monthNow}
               rotulo={`Sessões por mês em ${yearNow}: ${perMonth.map((n, m) => `${MESES[m]} ${n}`).join(", ")}`}/>
           </section>
 
           {/* as emoções das noites de vocês */}
           {emotionCounts.length > 0 && (
-            <section className="faixa faixa--solta" aria-labelledby="casal-emocoes">
-              <h2 className="faixa__head" id="casal-emocoes">
-                <span className="faixa__icone faixa__icone--coracao" aria-hidden="true"><Ic n="heart" s={15}/></span>
-                <span className="faixa__titulo">O que vocês sentiram</span>
-              </h2>
+            <section className="casal__parte" aria-labelledby="casal-emocoes">
+              <h2 className="casal__titulo" id="casal-emocoes">O que vocês sentiram</h2>
+              <p className="casal__sub">O elenco das noites, na ordem de quem mais apareceu.</p>
               <Elenco emocoes={emotionCounts.slice(0, 6)}/>
               {emotionLine && (
                 <div className="acervo-curador">
@@ -5124,6 +4966,16 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
               )}
             </section>
           )}
+
+          {/* os créditos sobem, e tem cena depois deles */}
+          <section className="casal__fim" aria-labelledby="casal-ficha">
+            <h2 className="casal__titulo" id="casal-ficha">Créditos finais</h2>
+            <CreditosFinais linhas={ficha}/>
+            <div className="casal__pos">
+              <img src={lumiSrc("peeking")} alt="" loading="lazy"/>
+              <p>Ainda estão aqui? Acabou! Podem ir. Ou escolham o próximo.</p>
+            </div>
+          </section>
         </>
       )}
     </div>
@@ -6123,7 +5975,7 @@ function Sessao({ abrindo, onCarregou }) {
     setAddModal(null);
     // marcos: celebra ao cruzar totais especiais (100 filmes, 50 sessões...)
     const total = watched.length + 1;
-    avisarLumi("filme", { total });
+    avisarLumi("filme", { total, titulo: data.title });
     const movies = watched.filter(w=>w.type==="movie").length + (data.type==="movie" ? 1 : 0);
     const milestone =
       movies === 100 ? { lumi:"milestone100", title:"100 filmes", quote:'"Cem histórias vividas juntos.\nQue coleção linda."' } :
@@ -6281,7 +6133,7 @@ function Sessao({ abrindo, onCarregou }) {
     catch (e) { aoFalhar(e); return; } // a janela continua aberta, para tentar de novo
     setAddModal(null);
     addToast(situacao === "pendente" ? "Guardado neste aparelho, sobe quando a conexão voltar" : "Adicionado à lista", situacao === "pendente" ? "warning" : "info");
-    avisarLumi("lista", { quantos: 1 });
+    avisarLumi("lista", { quantos: 1, titulo: data.title });
   };
 
   // "Eu também quero" — adiciona a pessoa atual ao wantedBy do título
@@ -6318,7 +6170,7 @@ function Sessao({ abrindo, onCarregou }) {
         return addDoc(collection(db, "couples", coupleId, "watchlist"), { ...itemDaLista(c, pessoas), ...camposDeQuemQuer(pessoas, pessoas[0], couple) });
       }));
       addToast(cartas.length === 1 ? "Guardado na lista a dois" : `${cartas.length} títulos guardados na lista`, "success");
-      avisarLumi("lista", { quantos: cartas.length });
+      avisarLumi("lista", { quantos: cartas.length, titulo: cartas[0]?.title });
     } catch (e) {
       console.error(e);
       addToast("Não foi possível guardar na lista", "error");

@@ -1,6 +1,8 @@
 // O "cérebro" do Lumi: decide humor e fala a partir do que está acontecendo de
 // verdade no app. Funções puras — o componente só desenha o que sai daqui.
 
+import { piscadela, saudacaoDoDia } from "./referencias.js";
+
 // humor -> pose do kit (public/assets/kit/<pose>.webp)
 export const MOOD_POSE = {
   happy: "feliz",
@@ -49,6 +51,8 @@ export function homeLumi({ total, mainCard, sessionState, title, partner, partne
     return { mood: "excited", line: "Já estou contando os dias pro cinema.", sleepy };
   }
   if (mainCard === "continue") return { mood: "popcorn", line: `Falta pouco pra terminarem ${title}.`, sleepy };
+  const dia = saudacaoDoDia(now);   // Star Wars, Natal, sexta-feira 13…
+  if (dia) return { ...dia, sleepy };
   return now.getHours() >= 18
     ? { mood: "happy", line: "Noite perfeita pra uma sessão, né?", sleepy }
     : { mood: "happy", line: "Hoje é um ótimo dia pra um filme.", sleepy };
@@ -60,6 +64,9 @@ export const TAP_REACTIONS = [
   { mood: "winking", line: "Psiu: tô de olho na pipoca de vocês." },
   { mood: "veryHappy", line: "Oi, oi! Que bom ver vocês." },
   { mood: "proud", line: "Projetor ligado e calibrado" },
+  { mood: "excited", line: "Que a pipoca esteja com vocês!" },
+  { mood: "winking", line: "Fiz uma pipoca que vocês não vão recusar." },
+  { mood: "laughing", line: "Ao infinito e à pipoca!" },
 ];
 export const LOVE_REACTION = { mood: "loving", line: "Vocês dois, hein?" };
 export const SHY_REACTION = { mood: "shy", line: "Ei… assim eu fico sem graça." };
@@ -83,7 +90,7 @@ export function reacaoAosToques(seguidos, { rapidos = false, vez = 0 } = {}) {
 // O que acontece de verdade no app. Cada evento vira { mood, line, gesto, ms } ou null (nada a dizer).
 //   checkin { titulo }                 abriram o check-in do dia da sessão
 //   nota    { minha, dela, antes }     dei a minha nota (0 a 5); `dela` é a do par, se já existir
-//   filme   { total }                  uma memória entrou no acervo
+//   filme   { total, titulo }          uma memória entrou no acervo (clássico rende piscadela)
 //   lista   { quantos }                títulos guardados na lista a dois
 //   sessao  { dias }                   marcaram (ou remarcaram) a ida ao cinema; dias até lá
 //   notaDoPar { par, quantas, titulo, dela, minha }  o par deu nota. O Lumi avisa, mas nunca conta quanto
@@ -120,10 +127,10 @@ const EVENTOS = {
   checkin: ({ titulo }) => ({ mood: "waving", gesto: "acenar", coracoes: false,
     line: titulo && titulo.length <= 28 ? `Boa sessão! Depois me contem como foi ${titulo}.` : "Boa sessão! Depois me contem tudo." }),
   nota: daNota,
-  filme: ({ total = 0 }) => ({ mood: "veryHappy", gesto: "festejar",
-    line: total === 1 ? "A primeira memória de vocês! Eu tava esperando por essa." : total > 1 ? `Mais uma pro acervo! Já são ${total}.` : "Mais uma pro acervo!" }),
-  lista: ({ quantos = 1 }) => ({ mood: "winking", gesto: "concordar",
-    line: quantos > 1 ? `Guardei os ${quantos} na lista. Haja pipoca!` : "Tá na lista! Já quero ver também." }),
+  filme: ({ total = 0, titulo }) => ({ mood: "veryHappy", gesto: "festejar",
+    line: total === 1 ? "A primeira memória de vocês! Eu tava esperando por essa." : piscadela(titulo) || (total > 1 ? `Mais uma pro acervo! Já são ${total}.` : "Mais uma pro acervo!") }),
+  lista: ({ quantos = 1, titulo }) => ({ mood: "winking", gesto: "concordar",
+    line: quantos > 1 ? `Guardei os ${quantos} na lista. Haja pipoca!` : piscadela(titulo) || "Tá na lista! Já quero ver também." }),
 };
 export function reacaoAoEvento(tipo, dados = {}) {
   const r = Object.hasOwn(EVENTOS, tipo) ? EVENTOS[tipo](dados) : null;

@@ -868,22 +868,6 @@
 .wrapped-intro__title { position: relative; z-index: 1; font-family: var(--font-display); font-size: var(--tipo-49); font-weight: 700; line-height: 0.95; margin-top: 12px; color: #fff; }
 .wrapped-intro__name { position: relative; z-index: 1; font-size: var(--tipo-20); font-weight: 700; margin-top: 12px; color: #e8d8c5; }
 .wrapped-intro__text { position: relative; z-index: 1; max-width: 320px; margin-top: 10px; font-size: var(--tipo-14); line-height: 1.5; color: var(--text-secondary); }
-.pf-medals { display: flex; gap: 12px; margin-top: 10px; }
-.medal {
-  flex: 1;
-  border-radius: var(--raio-l);
-  background: var(--bg-surface);
-  border: 1px solid var(--cor-luz-borda);
-  padding: 12px 8px;
-  display: flex; flex-direction: column; align-items: center; gap: 6px;
-  transition: transform 0.2s var(--ease-out-soft);
-}
-.medal:hover { transform: translateY(-2px); }
-.medal img { width: 52px; height: 52px; object-fit: contain; }
-.medal span { font-size: var(--tipo-12); color: var(--gold-soft); text-align: center; font-weight: 600; }
-.medal--locked { border-color: var(--border-subtle); opacity: 0.45; }
-.medal--locked img { filter: grayscale(1); }
-.medal--locked span { color: var(--text-secondary); font-weight: 400; }
 
 /* estatísticas */
 .stats-chart { border-radius: var(--raio-l); background: var(--bg-surface); border: 1px solid var(--cor-borda); padding: 16px; margin-top: 16px; }
@@ -1251,35 +1235,6 @@
   cursor: pointer;
 }
 .home-sec-head__link:hover { color: var(--gold-soft); }
-
-/* Perfil: nosso cinema — uma seção só */
-.pf-cinema-card {
-  border-radius: var(--raio-l);
-  background: linear-gradient(155deg, #2e1d21, #1d1215);
-  border: 1px solid var(--cor-luz-borda);
-  padding: 14px;
-}
-.pf-cinema-card__row { display: flex; gap: 12px; align-items: center; }
-.pf-cinema-card__poster {
-  width: 42px; height: 58px;
-  border-radius: var(--raio-s);
-  object-fit: cover;
-  flex-shrink: 0;
-  background: linear-gradient(160deg, #1c2a4a, #0c1220);
-}
-.pf-cinema-card__eyebrow { font-size: var(--tipo-12); letter-spacing: 1px; text-transform: uppercase; color: var(--amber-hi); font-weight: 700; }
-.pf-cinema-card__title { font-weight: 700; font-size: var(--tipo-16); margin-top: 2px; }
-.pf-cinema-card__title b { color: var(--gold-soft); font-weight: 700; }
-.pf-cinema-card__first {
-  margin-top: 10px;
-  padding-top: 10px;
-  border-top: 1px solid var(--veu-1);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.pf-cinema-card__first img { width: 30px; height: 30px; object-fit: contain; flex-shrink: 0; }
-.pf-cinema-card__first span { font-family: var(--font-display); font-style: italic; font-size: var(--tipo-14); color: #c9b8a3; line-height: 1.3; }
 
 /* Perfil: atalhos de lista */
 

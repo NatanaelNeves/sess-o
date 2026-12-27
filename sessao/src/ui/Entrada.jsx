@@ -1,14 +1,15 @@
-// A entrada do Sessão: a fachada de um cinema de rua à noite, que também é a
-// página de apresentação do app. O letreiro anuncia o que está em cartaz (vocês
-// dois); logo abaixo, em palavras simples, o que o Sessão é e o que tem dentro;
-// a bilheteria entrega um ingresso cujo canhoto é o login. Rolando, a programação
-// mostra cada parte do app funcionando — a luz do projetor acompanha a sessão em
-// cartaz, e as cenas dá para usar de verdade.
+// A entrada do Sessão no site, para quem ainda está conhecendo: uma rua à noite, o
+// cinema aceso e um casal chegando. Rolando, cada parte do app é um quadro colorido
+// de um rolo de filme, e as cenas com instrução dá para usar de verdade.
 // Quem chega por um convite vê o letreiro e o ingresso falando com ela.
+// Quem já instalou não passa por aqui: abre direto na sala (EntradaApp.jsx).
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
 import NotaDoCasal from "./NotaDoCasal.jsx";
-import { Letras } from "./cena/Letreiro.jsx";
+import BotoesDeEntrar, { GoogleIcon } from "./BotoesDeEntrar.jsx";
+import Fachada from "./cena/Fachada.jsx";
+import { Quadro } from "./cena/Parede.jsx";
+import { coupleAchievements } from "../conquistas.js";
 import "./entrada.css";
 
 const reduzMovimento = () =>
@@ -22,31 +23,10 @@ const rolarAte = (el, block = "center") => {
   const alto = el.getBoundingClientRect().height > window.innerHeight - 140;
   el.scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: alto ? "start" : block });
 };
-const irPara = (id, block) => rolarAte(document.getElementById(`ent-${id}`), block);
-
-const GoogleIcon = () => (
-  <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-    <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
-    <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
-    <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l3.66-2.84z" fill="#FBBC05"/>
-    <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
-  </svg>
-);
-
-const AppleIcon = () => (
-  <svg width="16" height="19" viewBox="0 0 814 1000" aria-hidden="true">
-    <path fill="currentColor" d="M788 341c-6 4-108 62-108 190 0 149 131 202 135 203-1 3-21 72-69 142-43 62-88 124-156 124s-86-40-165-40c-77 0-104 41-166 41s-106-57-156-127C45 792 0 668 0 551c0-189 123-289 244-289 64 0 118 42 158 42 38 0 98-45 171-45 28 0 128 3 194 82zM554 165c30-36 52-86 52-136 0-7-1-14-2-19-49 2-108 33-143 74-28 32-54 82-54 133 0 8 1 15 2 18 3 1 9 1 14 1 44 0 99-29 131-71z"/>
-  </svg>
-);
 
 const HEART = "M12 21s-7.5-4.6-9.6-9.2C.9 8.4 3 5 6.4 5c2.1 0 3.6 1.2 4.4 2.6h2.4C14 6.2 15.5 5 17.6 5 21 5 23.1 8.4 21.6 11.8 19.5 16.4 12 21 12 21z";
 const Coracao = ({ className }) => <svg viewBox="0 0 24 24" aria-hidden="true" className={className}><path d={HEART}/></svg>;
 const Xis = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" fill="none"/></svg>;
-const Seta = ({ lado }) => (
-  <svg viewBox="0 0 24 24" aria-hidden="true">
-    <path d={lado === "esq" ? "M15 5l-7 7 7 7" : "M9 5l7 7-7 7"} stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/>
-  </svg>
-);
 const Visto = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5" stroke="currentColor" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>;
 const Desce = () => <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 9l6 6 6-6" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" fill="none"/></svg>;
 const Poltrona = ({ acesa }) => (
@@ -76,18 +56,7 @@ const Ingresso = ({ onGoogle, onApple, onEmail, loading, convite, id, compacto =
     )}
     {!compacto && <div className="ent-ingresso__picote" aria-hidden="true"><i/><i/></div>}
     <div className="ent-ingresso__canhoto" id={id}>
-      <button type="button" className="ent-botao ent-botao--google" onClick={onGoogle} disabled={loading}>
-        {loading ? <span className="login-google__spinner" aria-hidden="true"/> : <GoogleIcon/>}
-        {loading ? "Entrando…" : convite ? "Entrar com Google e aceitar" : "Continuar com Google"}
-      </button>
-      {onApple && (
-        <button type="button" className="ent-botao ent-botao--google" onClick={onApple} disabled={loading}>
-          <AppleIcon/> Continuar com a Apple
-        </button>
-      )}
-      <button type="button" className="ent-botao ent-botao--contorno" onClick={onEmail} disabled={loading}>
-        Entrar com e-mail
-      </button>
+      <BotoesDeEntrar onGoogle={onGoogle} onApple={onApple} onEmail={onEmail} loading={loading} convite={convite}/>
       <p className="ent-ingresso__nota">
         <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 11V8a5 5 0 0 1 10 0v3M6 11h12v9H6z" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinejoin="round"/></svg>
         Privado: só vocês dois veem o diário.
@@ -376,7 +345,7 @@ const Programacao = () => {
     <section className="ent-programacao" aria-labelledby="ent-prog-titulo">
       <div className="ent-programacao__cabeca">
         <h2 id="ent-prog-titulo" className="ent-h2">O que vocês fazem no Sessão</h2>
-        <p className="ent-programacao__aviso">Filmes e números de exemplo. As cenas com instrução dá pra usar.</p>
+        <p className="ent-programacao__aviso">Filmes e números de exemplo. Os quadros com instrução dá pra usar.</p>
       </div>
       <nav className="ent-agenda" aria-label="Partes do Sessão">
         <div className="ent-agenda__trilho" ref={agenda}>
@@ -434,60 +403,23 @@ const TambemTem = () => (
   </section>
 );
 
-// O rolo das conquistas: as medalhas reais do app, quadro a quadro.
-const CONQUISTAS = [
-  ["Primeira sessão", "medal"],
-  ["Primeira ida ao cinema", "camera"],
-  ["Choramos juntos", "chorando_emocao"],
-  ["Nota igual no mesmo filme", "stars"],
-  ["Completar uma saga", "holdingPopcorn"],
-  ["Favorito em comum", "inLove"],
-  ["3 dias seguidos", "correndo"],
-  ["100 horas juntos", "milestone365"],
-  ["Críticos do sofá", "laptop"],
-];
+// As conquistas do app, penduradas na mesma parede que o casal vai ter.
+const TODAS = coupleAchievements([], [], null);
+const EXPOSTAS = ["galaxia", "namorados", "trilogia", "guerra-civil", "terror", "natal", "meia-noite", "semana7", "comedia"]
+  .map(id => ({ ...TODAS.find(c => c.id === id), done: true }));
 
-const RoloDeConquistas = () => {
-  const rolo = useRef(null);
-  const anda = direcao => {
-    const el = rolo.current;
-    if (el) el.scrollBy({ left: direcao * el.clientWidth * 0.8, behavior: reduzMovimento() ? "auto" : "smooth" });
-  };
-  return (
-    <section className="ent-creditos" id="ent-conquistas" aria-labelledby="ent-creditos-titulo">
-      <div className="ent-creditos__cabeca">
-        <div>
-          <h2 id="ent-creditos-titulo" className="ent-h2">Cada marco vira medalha</h2>
-          <p className="ent-creditos__texto">São mais de 15 conquistas, e cada uma chega com uma comemoração do Lumi.</p>
-        </div>
-        <div className="ent-creditos__setas">
-          <button type="button" onClick={() => anda(-1)} aria-label="Conquistas anteriores"><Seta lado="esq"/></button>
-          <button type="button" onClick={() => anda(1)} aria-label="Próximas conquistas"><Seta/></button>
-        </div>
-      </div>
-      <div className="ent-rolo">
-        <ul className="ent-rolo__quadros" ref={rolo} tabIndex={0} aria-label="Algumas conquistas do Sessão">
-          {CONQUISTAS.map(([nome, pose]) => (
-            <li key={nome} className="ent-rolo__quadro">
-              <img src={lumiSrc(pose)} alt=""/>
-              <span>{nome}</span>
-            </li>
-          ))}
-        </ul>
-      </div>
-    </section>
-  );
-};
-
-// "O que tem no Sessão": cada item leva à parte da página que mostra aquilo.
-const DENTRO = [
-  ["Diário de sessões", "registrar"],
-  ["Notas dos dois", "notas"],
-  ["Lista a dois", "lista"],
-  ["O que ver hoje", "sugestoes"],
-  ["Retrospectiva", "retrospectiva"],
-  ["Conquistas", "conquistas", "start"],
-];
+const ParedeDeAmostra = () => (
+  <section className="ent-parede" id="ent-conquistas" aria-labelledby="ent-parede-titulo">
+    <div className="ent-parede__txt">
+      <h2 id="ent-parede-titulo" className="ent-h2">{TODAS.length} conquistas esperando moldura</h2>
+      <p>De “Primeira sessão” a “100 filmes”, com uma ala inteira para quem ama os clássicos. O Lumi comemora cada uma e pendura na parede de vocês.</p>
+    </div>
+    <div className="galeria">
+      <span className="galeria__luz" aria-hidden="true"/>
+      <ul className="galeria__quadros">{EXPOSTAS.map(c => <li key={c.id}><Quadro c={c} legenda={c.como}/></li>)}</ul>
+    </div>
+  </section>
+);
 
 const PASSOS = [
   ["Entre com a sua conta", "Google, e-mail ou Apple. Cada pessoa tem a sua."],
@@ -512,8 +444,7 @@ const DUVIDAS = [
   ["De onde vêm os filmes?", "Do TMDB, um catálogo aberto de filmes e séries, com capa, ano e duração."],
 ];
 
-export default function Entrada({ onGoogle, onApple, onEmail, loading = false, convite = "", onInstall = null, mostrarInstalar = true, onPagina, contato }) {
-  const titulo = convite ? ["Guardaram um", "lugar pra você"] : ["Em cartaz:", "vocês dois"];
+export default function Entrada({ onGoogle, onApple, onEmail, loading = false, convite = "", onInstall = null, onPagina, contato }) {
   const ingresso = { onGoogle, onApple, onEmail, loading, convite };
   const [barra, setBarra] = useState(false);
 
@@ -531,20 +462,6 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
     return () => io.disconnect();
   }, []);
 
-  const bilheteria = (
-    <div className="ent-bilheteria">
-      <div className="ent-bilheteria__guiche">
-        <span className="ent-bilheteria__placa" aria-hidden="true">Bilheteria</span>
-        <div className="ent-bilheteria__vidro">
-          <img src={lumiSrc(convite ? "hugHeart" : "peeking")} alt=""
-            className={`ent-bilheteria__lumi ${convite ? "ent-bilheteria__lumi--convite" : ""}`}/>
-        </div>
-        <span className="ent-bilheteria__boca" aria-hidden="true"/>
-      </div>
-      <Ingresso {...ingresso} id="bilheteria"/>
-    </div>
-  );
-
   const irParaBilheteria = () => {
     document.getElementById("bilheteria")?.scrollIntoView({ behavior: reduzMovimento() ? "auto" : "smooth", block: "center" });
     document.querySelector("#bilheteria .ent-botao")?.focus({ preventScroll: true });
@@ -558,59 +475,32 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
       </header>
 
       <main>
-        {/* a fachada: o letreiro, o que o Sessão é, o que tem dentro e a bilheteria */}
-        <section className="ent-fachada" aria-labelledby="ent-titulo">
-          <div className="ent-letreiro">
-            <span className="ent-letreiro__lampadas ent-letreiro__lampadas--cima" aria-hidden="true"/>
-            <span className="ent-letreiro__lampadas ent-letreiro__lampadas--baixo" aria-hidden="true"/>
-            <h1 id="ent-titulo" className="ent-letreiro__painel" aria-label={titulo.join(" ")}>
-              <Letras linhas={titulo}/>
-            </h1>
-          </div>
-
-          <div className="ent-fachada__colunas">
-            <div className="ent-oque">
-              <p className="ent-oque__frase">
-                {convite ? "Um diário de filmes e séries, só de vocês dois." : "O diário de filmes e séries de vocês dois."}
-              </p>
-              <p className="ent-oque__texto">
-                {convite
-                  ? "Sua pessoa te chamou. Entre com a sua conta e o convite já vem preenchido. Depois é registrar as sessões, dar a sua nota e escolher juntos o que ver."
-                  : "Registrem cada sessão, cada um dá a sua nota e, quando bater a dúvida do que ver hoje, o Lumi ajuda a escolher."}
-              </p>
-              <ul className="ent-garantias">
-                <li><Visto/>Grátis para os dois</li>
-                <li><Visto/>Só vocês veem</li>
-                <li><Visto/>{mostrarInstalar ? "Abre no navegador" : "Sem anúncios"}</li>
-              </ul>
-            </div>
-
-            {/* quem veio por convite tem um lugar esperando: a bilheteria vem antes */}
-            {convite && bilheteria}
-
-            <div className="ent-dentro">
-              <h2 id="ent-dentro-titulo" className="ent-dentro__titulo">O que tem no Sessão</h2>
-              <ul className="ent-dentro__lista" aria-labelledby="ent-dentro-titulo">
-                {DENTRO.map(([nome, id, bloco]) => (
-                  <li key={id}>
-                    <button type="button" className="ent-dentro__item" onClick={() => irPara(id, bloco)}>{nome}<Desce/></button>
-                  </li>
-                ))}
-              </ul>
-              <button type="button" className="ent-dentro__duvidas" onClick={() => irPara("duvidas", "start")}>
-                Os dois precisam ter conta? Veja as dúvidas
-              </button>
-            </div>
-
-            {!convite && bilheteria}
-          </div>
-        </section>
+        <Fachada convite={convite}>
+          <p className="ent-oque__frase">
+            {convite ? "Um diário de filmes e séries, só de vocês dois." : "O diário de filmes e séries de vocês dois."}
+          </p>
+          <p className="ent-oque__texto">
+            {convite
+              ? "Sua pessoa te chamou. Entre com a sua conta e o convite já vem preenchido."
+              : "Guardem cada sessão, deem as duas notas e deixem o Lumi ajudar a escolher o próximo."}
+          </p>
+          {/* quem veio por convite recebe o ingresso com o código */}
+          {convite
+            ? <Ingresso {...ingresso} id="bilheteria"/>
+            : <div className="ent-oque__entrar" id="bilheteria"><BotoesDeEntrar {...ingresso} escuro/></div>}
+          <ul className="ent-garantias">
+            <li><Visto/>Grátis para os dois</li>
+            <li><Visto/>Só vocês veem</li>
+            <li><Visto/>Sem anúncios</li>
+          </ul>
+          <button type="button" className="ent-oque__desce" onClick={() => rolarAte(document.querySelector(".ent-programacao"), "start")}>Ver o que tem dentro<Desce/></button>
+        </Fachada>
 
         <Programacao/>
 
         <TambemTem/>
 
-        <RoloDeConquistas/>
+        <ParedeDeAmostra/>
 
         {/* entrada franca: como o casal começa */}
         <section className="ent-franca" aria-labelledby="ent-franca-titulo">
@@ -657,30 +547,28 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
           </div>
         </section>
 
-        {mostrarInstalar && (
-          <section className="ent-instalar" aria-labelledby="ent-instalar-titulo">
-            <img src={lumiSrc("projector")} alt="" className="ent-instalar__lumi"/>
-            <div>
-              <h2 id="ent-instalar-titulo" className="ent-h2">A cabine no seu celular</h2>
-              <p className="ent-instalar__intro">O Sessão abre no navegador e instala como app, sem passar por loja.</p>
-              {onInstall && (
-                <button type="button" className="ent-botao ent-botao--contorno-escuro ent-instalar__agora" onClick={onInstall}>
-                  Instalar agora
-                </button>
-              )}
-              <dl className="ent-instalar__jeitos">
-                <div>
-                  <dt>Android</dt>
-                  <dd>No Chrome, toque nos três pontinhos e em <b>Instalar app</b>.</dd>
-                </div>
-                <div>
-                  <dt>iPhone</dt>
-                  <dd>No Safari, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>.</dd>
-                </div>
-              </dl>
-            </div>
-          </section>
-        )}
+        <section className="ent-instalar" aria-labelledby="ent-instalar-titulo">
+          <img src={lumiSrc("projector")} alt="" className="ent-instalar__lumi"/>
+          <div>
+            <h2 id="ent-instalar-titulo" className="ent-h2">A cabine no seu celular</h2>
+            <p className="ent-instalar__intro">O Sessão abre no navegador e instala como app, sem passar por loja.</p>
+            {onInstall && (
+              <button type="button" className="ent-botao ent-botao--contorno-escuro ent-instalar__agora" onClick={onInstall}>
+                Instalar agora
+              </button>
+            )}
+            <dl className="ent-instalar__jeitos">
+              <div>
+                <dt>Android</dt>
+                <dd>No Chrome, toque nos três pontinhos e em <b>Instalar app</b>.</dd>
+              </div>
+              <div>
+                <dt>iPhone</dt>
+                <dd>No Safari, toque em Compartilhar e em <b>Adicionar à Tela de Início</b>.</dd>
+              </div>
+            </dl>
+          </div>
+        </section>
 
         {/* a última chamada: o canhoto de novo */}
         <section className="ent-fim" aria-labelledby="ent-fim-titulo">

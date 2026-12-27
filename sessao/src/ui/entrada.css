@@ -1,7 +1,6 @@
-/* A entrada do Sessão — a fachada de um cinema de rua à noite.
-   Rua cacau (o mesmo fundo do app, sem roxo) com o halo âmbar do letreiro; letreiro de painel iluminado com letras
-   de encaixe e lâmpadas que correm; a bilheteria entrega um ingresso creme com
-   canhoto (o login); a programação mostra cenas do app em cartazes coloridos. */
+/* A entrada do Sessão no site. A rua e o cinema ficam em cena/fachada.css; aqui estão o
+   letreiro, o ingresso (creme, com canhoto: o login), o rolo de filme com as partes do
+   app e o resto da página. A entrada do app instalado é entradaApp.css. */
 
 .ent {
   /* papel */
@@ -29,6 +28,7 @@
 
 /* ── topo ─────────────────────────────────────────────────────────────── */
 .ent-topo {
+  position: relative; z-index: 6;
   display: flex; align-items: center; justify-content: space-between;
   max-width: 1080px; margin: 0 auto;
   padding: calc(10px + env(safe-area-inset-top)) 16px 6px;
@@ -118,73 +118,7 @@
 .ent-garantias li { display: inline-flex; align-items: center; gap: 6px; }
 .ent-garantias svg { width: 15px; height: 15px; flex: none; color: var(--lente); }
 
-/* o que tem dentro: cada item desce até a parte da página que mostra aquilo */
-.ent-dentro { margin-top: 26px; }
-.ent-dentro__titulo { margin: 0 0 10px; font-family: var(--font-body); font-weight: 600; font-size: var(--tipo-14); color: #d9c8dc; }
-.ent-dentro__lista { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; }
-.ent-dentro__item {
-  display: inline-flex; align-items: center; gap: 6px;
-  min-height: 44px; padding: 0 10px 0 15px;
-  border: 1px solid rgba(251, 239, 223, 0.26); border-radius: var(--raio-botao);
-  background: rgba(251, 239, 223, 0.07); color: var(--pipoca);
-  font-weight: 600; font-size: var(--tipo-14);
-  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
-}
-.ent-dentro__item svg { width: 16px; height: 16px; flex: none; color: var(--lente); }
-.ent-dentro__item:hover { border-color: var(--lente); background: var(--cor-luz-fundo); }
-.ent-dentro__item:focus-visible, .ent-dentro__duvidas:focus-visible { outline: 2px solid var(--lente); outline-offset: 3px; }
-.ent-dentro__duvidas {
-  min-height: 44px; margin-top: 6px; padding: 0;
-  border: 0; background: none;
-  color: #d9c8dc; font-size: var(--tipo-14);
-  text-decoration: underline; text-decoration-color: rgba(251, 239, 223, 0.35); text-underline-offset: 4px;
-}
-.ent-dentro__duvidas:hover { color: var(--pipoca); text-decoration-color: var(--lente); }
-
-/* ── a bilheteria e o ingresso que ela entrega ───────────────────────── */
-.ent-bilheteria { width: 100%; max-width: 400px; margin: 26px auto 0; text-align: left; }
-.ent-bilheteria__guiche {
-  position: relative;
-  padding: 34px 14px 14px;
-  border-radius: 200px 200px 18px 18px / 120px 120px 18px 18px;
-  background: var(--bombom);
-  box-shadow: var(--sombra-3);
-}
-.ent-bilheteria__placa {
-  position: absolute; top: 10px; left: 50%; transform: translateX(-50%);
-  padding: 2px 14px;
-  border-radius: var(--raio-pilula);
-  border: 1px solid var(--cor-luz-forte);
-  background: var(--cacau);
-  color: var(--lente);
-  font-family: var(--font-display); font-style: italic; font-size: var(--tipo-14);
-  white-space: nowrap;
-}
-.ent-bilheteria__vidro {
-  position: relative;
-  height: 96px; margin-top: 10px;
-  overflow: hidden;
-  border-radius: 120px 120px 6px 6px / 64px 64px 6px 6px;
-  background:
-    linear-gradient(112deg, rgba(255, 236, 220, 0) 38%, var(--cor-borda) 45%, rgba(255, 236, 220, 0) 53%),
-    radial-gradient(ellipse 60% 70% at 50% 100%, var(--cor-luz-fundo), transparent 70%),
-    #120b0d;
-  box-shadow: none;
-}
-.ent-bilheteria__lumi {
-  position: absolute; left: 50%; bottom: 0;
-  width: 116px; height: auto; transform: translateX(-50%);
-  filter: drop-shadow(0 8px 14px rgba(0, 0, 0, 0.5));
-}
-.ent-bilheteria__lumi--convite { bottom: -24px; }
-/* a boca do guichê, por onde o ingresso sai */
-.ent-bilheteria__boca {
-  display: block; height: 10px; margin: 12px 18px 0;
-  border-radius: var(--raio-pilula);
-  background: #0d0809;
-  box-shadow: none;
-}
-
+/* ── o ingresso ──────────────────────────────────────────────────────── */
 /* o ingresso */
 .ent-ingresso {
   position: relative;
@@ -301,39 +235,52 @@
   text-wrap: balance;
 }
 
-/* ── a programação da noite ──────────────────────────────────────────── */
-.ent-programacao { max-width: 1000px; margin: 88px auto 0; }
-.ent-programacao__cabeca { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 4px 16px; }
-.ent-programacao__cabeca .ent-h2 { margin-bottom: 12px; }
-.ent-programacao__aviso { margin: 0 0 12px; font-size: var(--tipo-14); color: var(--text-tertiary); }
-.ent-sessoes { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border-default); }
-.ent-sessao {
-  display: grid;
-  grid-template-columns: 1fr;
-  grid-template-areas: "hora" "corpo" "cena";
-  padding: 26px 0 30px;
-  border-bottom: 1px solid var(--border-default);
-  scroll-margin-top: 58px; /* a agenda fixa */
+/* ── a programação: cada parte do app é um quadro de um rolo de filme ── */
+.ent-programacao { max-width: 1120px; margin: 72px auto 0; scroll-margin-top: 20px; }
+.ent-programacao__cabeca .ent-h2 { margin-bottom: 8px; }
+.ent-programacao__aviso { margin: 0 0 10px; font-size: var(--tipo-14); color: var(--cor-texto-2); }
+/* o rolo: preto, com as perfurações dos dois lados */
+.ent-sessoes {
+  list-style: none; margin: 6px -16px 0; padding: 14px 24px;
+  display: grid; gap: 14px;
+  background:
+    repeating-linear-gradient(#efe0c6 0 11px, transparent 11px 25px) 7px 0 / 9px 100% no-repeat,
+    repeating-linear-gradient(#efe0c6 0 11px, transparent 11px 25px) calc(100% - 7px) 0 / 9px 100% no-repeat,
+    var(--cena-pelicula);
 }
-.ent-tambem, .ent-creditos, .ent-duvidas { scroll-margin-top: 24px; }
+.ent-sessao {
+  --q: #0f3b40; --t: var(--pipoca); --t2: #c7e3df; --m: #ffc774;
+  display: grid; grid-template-areas: "hora" "corpo" "cena";
+  padding: 24px 18px 22px; border-radius: 6px;
+  background: radial-gradient(90% 60% at 80% 100%, rgb(255 236 200 / 0.14), transparent 70%), var(--q);
+  color: var(--t);
+  scroll-margin-top: 76px; /* a agenda fixa */
+}
+#ent-decidir { --q: #6d1722; --t2: #f6d3cd; --m: #ffd88a; }
+#ent-registrar { --q: #f0e0c2; --t: #2a1810; --t2: #54402f; --m: #a5262b; }
+#ent-notas { --q: #43204a; --t2: #e8d3ea; --m: #f5b3ac; }
+#ent-lista { --q: #e2a932; --t: #2a1810; --t2: #45300f; --m: #6d1722; }
+#ent-retrospectiva { --q: #1e2f6e; --t2: #d3dbf6; --m: #ffc774; }
+#ent-nesse-dia { --q: #35502f; --t2: #dce8d2; --m: #ffd88a; }
+.ent-parede, .ent-tambem, .ent-duvidas { scroll-margin-top: 24px; }
 .ent-sessao__hora {
   grid-area: hora;
-  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px;
+  display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px;
   margin: 0;
-  font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-20); line-height: 1.1;
-  color: var(--lente);
+  font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-39); line-height: 1;
+  color: var(--m);
   font-variant-numeric: tabular-nums lining-nums;
 }
 /* ao lado da hora, que parte do app é aquela */
-.ent-sessao__oque { font-family: var(--font-body); font-weight: 600; font-size: var(--tipo-16); line-height: 1.3; color: var(--text-secondary); }
-.ent-sessao__corpo { grid-area: corpo; margin-top: 6px; }
-.ent-sessao__titulo { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: var(--tipo-25); line-height: 1.2; text-wrap: balance; }
-.ent-sessao__texto { margin: 6px 0 0; max-width: 58ch; font-size: var(--tipo-16); line-height: 1.6; color: var(--text-secondary); }
+.ent-sessao__oque { font-family: var(--font-body); font-weight: 650; font-size: var(--tipo-16); line-height: 1.3; color: var(--t2); }
+.ent-sessao__corpo { grid-area: corpo; margin-top: 12px; }
+.ent-sessao__titulo { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-25); line-height: 1.12; text-wrap: balance; }
+.ent-sessao__texto { margin: 8px 0 0; max-width: 52ch; font-size: var(--tipo-16); line-height: 1.55; color: var(--t2); }
 /* o que vem junto: texto com um visto, para não parecer botão */
-.ent-tem { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--tipo-14); font-weight: 600; }
+.ent-tem { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: var(--tipo-14); font-weight: 650; }
 .ent-tem li { display: inline-flex; align-items: center; gap: 6px; }
-.ent-tem svg { width: 15px; height: 15px; flex: none; color: var(--lente); }
-.ent-sessao__cena { grid-area: cena; margin-top: 18px; min-width: 0; }
+.ent-tem svg { width: 15px; height: 15px; flex: none; color: var(--m); }
+.ent-sessao__cena { grid-area: cena; margin-top: 20px; min-width: 0; color: var(--pipoca); }
 
 /* a agenda fixa: em que horário a pessoa está, e atalho para os outros */
 .ent-agenda {
@@ -360,22 +307,6 @@
   box-shadow: var(--brilho-luz);
 }
 .ent-agenda__hora:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; }
-
-/* o holofote: a sessão no meio da tela entra no ar, as outras ficam na penumbra */
-.ent-sessao { position: relative; }
-.ent-sessao::before {
-  content: ""; position: absolute; inset: 0 -16px; z-index: -1;
-  background: radial-gradient(ellipse 70% 60% at 70% 55%, var(--cor-luz-fundo), transparent 70%);
-  opacity: 0; transition: opacity 0.6s var(--ease);
-  pointer-events: none;
-}
-.ent-sessao.is-no-ar::before { opacity: 1; }
-.ent-sessao__hora { transition: text-shadow 0.5s var(--ease), color 0.5s var(--ease); }
-.ent-sessao.is-no-ar .ent-sessao__hora { text-shadow: 0 0 18px rgba(255, 181, 74, 0.65); }
-.ent-sessao:not(.is-no-ar) .ent-sessao__hora { color: var(--cor-luz-forte); }
-.ent-sessao__cena { transition: opacity 0.5s var(--ease), filter 0.5s var(--ease); }
-.ent-sessao:not(.is-no-ar) .ent-sessao__cena { opacity: 0.55; filter: saturate(0.6); }
-.ent-sessoes { isolation: isolate; }
 
 /* a cena: um recorte do app, cada uma com seu próprio desenho */
 .ent-cena { position: relative; min-height: 170px; border-radius: var(--raio-l); }
@@ -692,11 +623,12 @@
 .ent-instalar__jeitos dd { margin: 4px 0 0; font-size: var(--tipo-16); line-height: 1.55; color: var(--text-secondary); }
 .ent-instalar__jeitos b { color: var(--pipoca); }
 
-/* ── a última chamada ────────────────────────────────────────────────── */
-.ent-fim { max-width: 420px; margin: 104px auto 0; text-align: center; }
-.ent-fim__titulo { margin: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-39); line-height: 1.05; }
-.ent-fim__texto { margin: 10px 0 22px; font-size: var(--tipo-16); color: var(--text-secondary); }
-.ent-fim .ent-ingresso { margin: 0; animation: none; text-align: left; }
+/* ── a última chamada: a cortina ─────────────────────────────────────── */
+.ent-fim { margin: 104px -16px 0; padding: 72px 16px 76px; text-align: center; background: radial-gradient(60% 70% at 50% 45%, rgb(255 226 178 / 0.3), rgb(20 6 10 / 0.35) 80%), var(--cena-veludo); }
+.ent-fim > * { max-width: 420px; margin-inline: auto; }
+.ent-fim__titulo { margin-block: 0; font-family: var(--font-display); font-weight: 700; font-size: var(--tipo-39); line-height: 1.05; text-shadow: 0 2px 14px rgb(0 0 0 / 0.6); }
+.ent-fim__texto { margin-block: 10px 22px; font-size: var(--tipo-16); font-weight: 600; text-shadow: 0 1px 8px rgb(0 0 0 / 0.7); }
+.ent-fim .ent-ingresso { margin-block: 0; animation: none; text-align: left; }
 
 /* ── rodapé ──────────────────────────────────────────────────────────── */
 .ent-rodape {
@@ -722,55 +654,13 @@
 .ent-tambem__lista dt { font-family: var(--font-display); font-weight: 600; font-size: var(--tipo-20); line-height: 1.25; }
 .ent-tambem__lista dd { margin: 3px 0 0; font-size: var(--tipo-16); line-height: 1.5; color: var(--text-secondary); }
 
-/* ── o rolo das conquistas ───────────────────────────────────────────── */
-.ent-creditos { max-width: 1000px; margin: 96px auto 0; }
-.ent-creditos__cabeca { display: flex; align-items: flex-end; justify-content: space-between; gap: 16px; }
-.ent-creditos__cabeca .ent-h2 { margin-bottom: 8px; }
-.ent-creditos__texto { margin: 0; max-width: 46ch; font-size: var(--tipo-16); line-height: 1.55; color: var(--text-secondary); }
-.ent-creditos__setas { display: none; gap: 8px; }
-.ent-creditos__setas button {
-  display: grid; place-items: center; width: 46px; height: 46px; border-radius: 50%;
-  border: 1.5px solid rgba(251, 239, 223, 0.3); background: transparent; color: var(--pipoca);
-  transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
-}
-.ent-creditos__setas button:hover { border-color: var(--pipoca); background: rgba(251, 239, 223, 0.06); }
-.ent-creditos__setas button:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; }
-.ent-creditos__setas svg { width: 20px; height: 20px; }
-
-/* a película: atravessa a tela, com as perfurações em cima e embaixo */
-.ent-rolo {
-  position: relative;
-  width: 100vw; margin: 22px 0 0 calc(50% - 50vw);
-  padding: 22px 0;
-  background: #0d0809;
-  transform: rotate(-1.2deg);
-  box-shadow: var(--sombra-3);
-}
-.ent-rolo::before, .ent-rolo::after {
-  content: ""; position: absolute; left: 0; right: 0; height: 8px;
-  background: linear-gradient(90deg, rgba(246, 236, 217, 0.85) 0 11px, transparent 11px) 6px 0 / 24px 8px repeat-x;
-  border-radius: var(--raio-s);
-}
-.ent-rolo::before { top: 7px; }
-.ent-rolo::after { bottom: 7px; }
-.ent-rolo__quadros {
-  display: flex; gap: 10px; margin: 0; padding: 0 16px;
-  list-style: none;
-  overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding: 0 16px;
-  scrollbar-width: none;
-}
-.ent-rolo__quadros::-webkit-scrollbar { display: none; }
-.ent-rolo__quadros:focus-visible { outline: 2px solid var(--lente); outline-offset: 4px; }
-.ent-rolo__quadro {
-  flex: none; scroll-snap-align: start;
-  width: 148px; padding: 12px 10px 14px;
-  border-radius: var(--raio-s);
-  background: radial-gradient(ellipse 80% 60% at 50% 35%, var(--cor-luz-fundo), transparent 70%), #1d1316;
-  box-shadow: var(--anel);
-  text-align: center;
-}
-.ent-rolo__quadro img { width: 88px; height: 88px; object-fit: contain; display: block; margin: 0 auto; }
-.ent-rolo__quadro span { display: block; margin-top: 8px; font-family: var(--font-display); font-weight: 600; font-size: var(--tipo-16); line-height: 1.2; }
+/* ── a parede de conquistas ─────────────────────────────────────────── */
+.ent-parede { max-width: 1000px; margin: 96px auto 0; }
+.ent-parede__txt { max-width: 560px; }
+.ent-parede__txt .ent-h2 { margin-bottom: 8px; }
+.ent-parede__txt p { margin: 0; font-size: var(--tipo-16); line-height: 1.55; color: var(--text-secondary); }
+.ent-parede .galeria { margin-top: 24px; }
+.ent-parede .galeria__quadros { margin: 0; list-style: none; cursor: default; }
 
 /* ── dúvidas ─────────────────────────────────────────────────────────── */
 .ent-duvidas { max-width: 1000px; margin: 96px auto 0; }
@@ -822,35 +712,26 @@
 
 /* ── telas largas ────────────────────────────────────────────────────── */
 @media (min-width: 760px) {
-  .ent-topo { padding-inline: 32px; }
+  .ent-topo { max-width: 1224px; padding-inline: 32px; }
   .ent main { padding: 0 32px; }
-  .ent-letreiro { padding: 30px 26px; border-radius: var(--raio-l); }
-  .ent-letreiro__lampadas { left: 26px; right: 26px; }
-  .ent-letreiro__lampadas--cima { top: 9px; }
-  .ent-letreiro__lampadas--baixo { bottom: 9px; }
-  .ent-letreiro__painel { padding: 18px 20px 20px; }
   .ent-oque__texto { font-size: var(--tipo-20); }
+  .ent-fim { margin-inline: -32px; }
   .ent-tambem__lista { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 
+  .ent-sessoes { margin-inline: 0; padding: 18px 38px; gap: 18px; background-position: 13px 0, calc(100% - 13px) 0, 0 0; }
   .ent-sessao {
-    grid-template-columns: 150px minmax(0, 1fr) 340px;
-    grid-template-areas: "hora corpo cena";
-    column-gap: 28px;
-    padding: 34px 0 38px;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas: "hora cena" "corpo cena";
+    grid-template-rows: auto 1fr;
+    column-gap: 44px;
+    min-height: 380px; padding: 40px;
   }
-  .ent-sessao__hora { flex-direction: column; align-items: flex-start; gap: 6px; font-size: var(--tipo-31); padding-top: 2px; }
-  .ent-sessao__corpo { margin-top: 0; }
+  .ent-sessao:nth-child(even) { grid-template-areas: "cena hora" "cena corpo"; }
+  .ent-sessao__hora { font-size: var(--tipo-61); }
   .ent-sessao__titulo { font-size: var(--tipo-31); }
-  .ent-sessao__cena { margin-top: 0; }
-  .ent-sessao::before { inset: 0 -32px; }
-
+  .ent-sessao__cena { align-self: center; justify-self: center; width: 100%; max-width: 430px; margin-top: 0; }
   .ent-agenda { margin: 0 -32px; }
   .ent-agenda__trilho { justify-content: center; padding: 0 32px 6px; }
-
-  .ent-creditos__setas { display: flex; }
-  .ent-rolo__quadros { padding: 0 max(32px, calc(50vw - 500px)); scroll-padding: 0 max(32px, calc(50vw - 500px)); gap: 14px; }
-  .ent-rolo__quadro { width: 176px; }
-  .ent-rolo__quadro img { width: 104px; height: 104px; }
 
   .ent-barra { display: none; }
   .ent-rodape { padding-bottom: calc(28px + env(safe-area-inset-bottom)); }
@@ -868,27 +749,9 @@
   .ent-instalar__jeitos { grid-template-columns: 1fr 1fr; gap: 24px; }
 }
 
-/* a fachada em duas colunas: à esquerda o que é e o que tem, à direita a bilheteria */
-@media (min-width: 900px) {
-  .ent-fachada__colunas {
-    grid-template-columns: minmax(0, 1fr) 400px;
-    grid-template-areas: "oque bilheteria" "dentro bilheteria";
-    grid-template-rows: auto 1fr;
-    column-gap: 56px;
-    margin-top: 40px;
-    text-align: left;
-  }
-  .ent-oque { grid-area: oque; margin-top: 14px; }
-  .ent-oque__frase { max-width: 15ch; margin-inline: 0; font-size: var(--tipo-49); }
-  .ent-oque__texto { margin-inline: 0; }
-  .ent-garantias, .ent-dentro__lista { justify-content: flex-start; }
-  .ent-dentro { grid-area: dentro; }
-  .ent-bilheteria { grid-area: bilheteria; margin: 0; }
-}
-
 @media (prefers-reduced-motion: reduce) {
   .ent-letreiro__lampadas, .ent-letreiro__painel, .ent-ingresso { animation: none; }
-  .ent-sala, .ent-dentro__item { transition: none; }
-  .ent-cartaz, .ent-barra, .ent-sessao::before, .ent-sessao__cena, .ent-sessao__hora, .ent-agenda__hora, .ent-poltrona, .ent-lista li, .ent-duvida__sinal::before, .ent-duvida__sinal::after { transition: none; }
+  .ent-sala { transition: none; }
+  .ent-cartaz, .ent-barra, .ent-agenda__hora, .ent-poltrona, .ent-lista li, .ent-duvida__sinal::before, .ent-duvida__sinal::after { transition: none; }
   .ent-botao, .ent-prova__coracao, .ent-prova__coracao svg, .ent-ingresso__canhoto { transition: none; }
 }

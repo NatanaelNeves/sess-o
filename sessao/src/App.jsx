@@ -6,7 +6,7 @@ import { TMDB_IMG, TMDB_BG, TMDB_MINI, TMDB_QUADRO, tmdbRequest, tmdbCached } fr
 import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn, nativeReauth, nativeSignOut } from "./nativeAuth.js";
 import { version as appVersion } from "../package.json";
 import { authErrorMessage, hasPassword, reauthWithPassword, sendReset, signInWithEmail, signUpWithEmail, validateEmailForm, MIN_PASSWORD } from "./emailAuth.js";
-import { askReminderPermission, hapticMedium, hapticSelect, hapticSuccess, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
+import { abertoComoApp, askReminderPermission, hapticMedium, hapticSelect, hapticSuccess, hapticTap, listenForActions, reminderPermission, remindersAvailable, syncReminders } from "./nativeDevice.js";
 import { relationshipLine, sessaoDaysLine, monthYear, proximoMesversario, mesversarioLine } from "./coupleDates.js";
 import { SUPPORT_EMAIL, canShareText, openSitePage, publicOrigin, saveImage, saveTextFile, shareImage, shareText } from "./nativeShare.js";
 import {
@@ -34,6 +34,7 @@ import Adivinha from "./ui/Adivinha.jsx";
 import Escolher, { FaixaEscolher } from "./ui/Escolher.jsx";
 import Roleta from "./ui/Roleta.jsx";
 import Entrada from "./ui/Entrada.jsx";
+import EntradaApp from "./ui/EntradaApp.jsx";
 import { itemDaLista, querendoJuntos } from "./recs/paraLista.js";
 import Streamings from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
@@ -2838,6 +2839,10 @@ const V3Demo = () => {
   if (pageParam === "montar") return <CoupleSetup authUser={{ displayName: "Ana" }} onCreate={async () => {}} onJoin={async () => {}} onSignOut={noop}/>;
   if (pageParam === "convite") return <InviteScreen inviteCode="PIPOCA42" couple={{ ...DEMO_COUPLE, name2: "" }} onContinue={noop} onSignOut={noop}/>;
   if (pageParam === "carregando") return <div className="v3-shell"><ContentSkeleton/></div>;
+  if (pageParam === "entrada-app" || pageParam === "entrada-app-convite") return (
+    <EntradaApp onGoogle={noop} onApple={new URLSearchParams(window.location.search).has("apple") ? noop : null} onEmail={noop}
+      convite={pageParam === "entrada-app-convite" ? "PIPOCA42" : ""} onPagina={noop} contato="contato@exemplo.com"/>
+  );
   if (pageParam === "entrada" || pageParam === "entrada-convite") return (
     <Entrada onGoogle={noop} onApple={null} onEmail={noop} convite={pageParam === "entrada-convite" ? "PIPOCA42" : ""}
       onInstall={noop} onPagina={noop} contato="contato@exemplo.com"/>
@@ -3173,16 +3178,19 @@ const EmailAuthSheet = ({ onClose }) => {
   );
 };
 
-// A entrada: a fachada do cinema (ui/Entrada.jsx) explica o Sessão antes do login.
+// Duas entradas: no site, a rua do cinema explica o Sessão (ui/Entrada.jsx); no app
+// instalado, a pessoa já está na sala e só escolhe como entrar (ui/EntradaApp.jsx).
 // Quem chega pelo link de convite vê o letreiro falando com ela.
 const LoginScreen = ({ onLogin, onAppleLogin, loading, onInstall }) => {
   const [emailOpen, setEmailOpen] = useState(false);
+  const [noApp] = useState(abertoComoApp);
+  const entrar = {
+    onGoogle: onLogin, onApple: canSignInWithApple() ? onAppleLogin : null, onEmail: () => setEmailOpen(true),
+    loading, convite: pendingInvite(), onPagina: openSitePage, contato: SUPPORT_EMAIL,
+  };
   return (
     <>
-      <Entrada onGoogle={onLogin} onApple={canSignInWithApple() ? onAppleLogin : null}
-        onEmail={() => setEmailOpen(true)} loading={loading} convite={pendingInvite()}
-        onInstall={onInstall} mostrarInstalar={!isNativeApp()}
-        onPagina={openSitePage} contato={SUPPORT_EMAIL}/>
+      {noApp ? <EntradaApp {...entrar}/> : <Entrada {...entrar} onInstall={onInstall}/>}
       {emailOpen && <EmailAuthSheet onClose={() => setEmailOpen(false)}/>}
     </>
   );

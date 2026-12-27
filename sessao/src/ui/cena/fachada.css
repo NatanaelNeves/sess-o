@@ -1,0 +1,63 @@
+/* A primeira tela do site: a rua à noite e o cinema aceso. */
+.rua { position: relative; isolation: isolate; overflow: hidden; margin: calc(-62px - env(safe-area-inset-top)) -16px 0; padding: calc(74px + env(safe-area-inset-top)) 16px 34px; background: linear-gradient(#0d1030, var(--cena-rua) 240px, #33213f 470px, var(--cor-fundo) 660px); }
+.rua__estrelas { position: absolute; inset: 0 0 50%; z-index: -3; background: radial-gradient(circle at 12% 30%, var(--cena-estrela) 0 1px, transparent 1.6px) 0 0 / 130px 110px, radial-gradient(circle at 70% 62%, var(--cena-estrela) 0 0.8px, transparent 1.4px) 40px 20px / 90px 130px; }
+.rua__cidade { position: absolute; left: 0; top: 130px; z-index: -2; width: 100%; height: 320px; }
+/* a calçada molhada devolve a luz do letreiro */
+.rua__chao { position: absolute; left: 0; right: 0; top: 452px; height: 210px; z-index: -1; background: radial-gradient(50% 60% at 50% 0, rgb(255 190 96 / 0.42), transparent 75%), repeating-linear-gradient(rgb(255 236 220 / 0.05) 0 2px, transparent 2px 13px), linear-gradient(#241a30, var(--cor-fundo)); }
+
+.fachada { position: relative; max-width: 440px; margin: 0 auto; padding-top: 58px; }
+.fachada .ent-letreiro { z-index: 3; margin: 0 -4px; padding: 22px 14px; border-radius: 12px 12px 4px 4px; background: linear-gradient(#6d1822, #3a0d15); box-shadow: 0 0 80px rgb(255 190 96 / 0.45), var(--sombra-3); }
+.fachada .ent-letreiro__painel { font-size: var(--tipo-39); }
+/* a lâmina com o nome, presa na quina do prédio */
+.fachada__lamina { position: absolute; z-index: 2; left: 14px; top: 16px; display: flex; gap: 3px; padding: 7px 10px; border: 2px solid #ffd88a; border-radius: 6px; background: #8e1d28; box-shadow: 0 0 26px rgb(239 107 111 / 0.6); font-family: var(--fonte-titulo); font-size: var(--tipo-25); line-height: 1; color: #fff3d6; }
+.fachada__lamina b { width: 0.86em; text-align: center; text-shadow: 0 0 10px #ffb54a; animation: fachada-neon 7s calc(var(--i) * 90ms) steps(1) infinite; }
+@keyframes fachada-neon { 0%, 3%, 5%, 100% { opacity: 1; } 2%, 4% { opacity: 0.35; } }
+.fachada__lumi { position: absolute; z-index: 4; right: 10px; top: -28px; width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.5)); }
+
+.fachada__parede { position: relative; display: grid; grid-template-columns: 1fr 1.35fr 1fr; align-items: end; gap: 14px; height: 218px; margin: 0 8px; padding: 0 14px; background: radial-gradient(80% 70% at 50% 0, rgb(255 206 122 / 0.6), transparent 80%), repeating-linear-gradient(#5b2830 0 13px, #4a1f27 13px 15px); }
+.fachada__cartaz { align-self: center; overflow: hidden; aspect-ratio: 2 / 3; border: 4px solid #c9a35b; border-radius: 3px; box-shadow: 0 0 22px rgb(255 214 150 / 0.5); }
+.fachada__cartaz svg { display: block; width: 100%; height: 100%; }
+.fachada__porta { display: grid; grid-template-columns: repeat(4, 1fr); gap: 3px; height: 176px; padding: 5px 5px 0; border-radius: 10px 10px 0 0; background: #c9a35b; }
+.fachada__porta i { background: linear-gradient(#ffedc2, #ffc262 55%, #e88f34); box-shadow: inset 0 -46px 40px -20px rgb(150 50 20 / 0.55); animation: fachada-luz 5s ease-in-out infinite; }
+.fachada__porta i:first-child { border-radius: 6px 0 0 0; } .fachada__porta i:last-child { border-radius: 0 6px 0 0; }
+@keyframes fachada-luz { 50% { filter: brightness(1.1); } }
+.fachada__casal { position: absolute; z-index: 3; left: 50%; bottom: -20px; width: 136px; translate: -50% 0; filter: drop-shadow(0 10px 6px rgb(0 0 0 / 0.45)); }
+
+.rua .ent-oque { max-width: 440px; margin: 52px auto 0; text-align: center; }
+.rua .ent-oque__frase { font-size: var(--tipo-31); font-weight: 700; }
+.ent-oque__entrar { display: grid; gap: 10px; margin-top: 20px; }
+.rua .ent-ingresso { margin: 22px 0 0; text-align: left; }
+.ent-oque__desce { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; margin-top: 8px; padding: 0 8px; border: 0; background: none; color: var(--lente-300); font: inherit; font-size: var(--tipo-16); font-weight: 650; cursor: pointer; }
+.ent-oque__desce svg { width: 20px; height: 20px; }
+.ent-oque__desce:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; border-radius: var(--raio-s); }
+
+@media (max-width: 359px) {
+  .fachada .ent-letreiro__painel { font-size: var(--tipo-31); }
+  .fachada--convite .ent-letreiro__painel { font-size: var(--tipo-25); }
+  .fachada__lamina { font-size: var(--tipo-20); }
+}
+@media (min-width: 760px) {
+  .rua { margin-inline: -32px; padding-inline: 32px; }
+  .fachada, .rua .ent-oque { max-width: 520px; }
+}
+@media (min-width: 900px) {
+  .rua { background: linear-gradient(#0d1030, var(--cena-rua) 45%, #33213f 78%, var(--cor-fundo)); min-height: min(820px, 100dvh); padding-top: 110px; display: grid; align-items: center; }
+  .rua__cidade { top: auto; bottom: 170px; height: 420px; -webkit-mask: linear-gradient(90deg, rgb(0 0 0 / 0.12) 42%, #000 58%); mask: linear-gradient(90deg, rgb(0 0 0 / 0.12) 42%, #000 58%); }
+  .rua__chao { top: auto; bottom: 0; height: 172px; background: radial-gradient(34% 90% at 72% 0, rgb(255 190 96 / 0.4), transparent 80%), repeating-linear-gradient(rgb(255 236 220 / 0.05) 0 2px, transparent 2px 15px), linear-gradient(#241a30, var(--cor-fundo)); }
+  .rua__palco { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); align-items: center; gap: 64px; width: 100%; max-width: 1160px; margin: 0 auto; }
+  .fachada { order: 2; width: 100%; max-width: 600px; }
+  .fachada .ent-letreiro__painel { font-size: clamp(var(--tipo-49), 4.4vw, var(--tipo-61)); }
+  .fachada__parede { height: 300px; gap: 22px; padding: 0 26px; }
+  .fachada__porta { height: 246px; }
+  .fachada__casal { width: 186px; bottom: -34px; }
+  .fachada__lumi { width: 128px; height: 128px; top: -50px; right: 24px; }
+  .fachada__lamina { left: 26px; font-size: var(--tipo-31); }
+  .rua .ent-oque { margin: 0; text-align: left; }
+  .rua .ent-oque__frase { max-width: 12ch; font-size: var(--tipo-61); line-height: 1; letter-spacing: -0.025em; }
+  .rua .ent-oque__texto { margin: 18px 0 0; }
+  .rua .ent-garantias { justify-content: flex-start; }
+  .ent-oque__desce { padding: 0; }
+  .ent-oque__entrar { max-width: 360px; margin-top: 26px; }
+  .rua .ent-ingresso { max-width: 380px; }
+}
+@media (prefers-reduced-motion: reduce) { .fachada__lamina b, .fachada__porta i { animation: none; } }

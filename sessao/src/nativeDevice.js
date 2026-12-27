@@ -22,6 +22,10 @@ const vibrar = padrao => {
   try { navigator.vibrate?.(padrao); } catch { /* sem vibração */ }
 };
 // trocar de aba, filtro ou interruptor: um "clique" quase imperceptível
+/** Aberto como app: o do celular (Capacitor) ou o site instalado na tela de início. */
+export const abertoComoApp = () => isNative()
+  || !!globalThis.matchMedia?.("(display-mode: standalone)").matches || globalThis.navigator?.standalone === true;
+
 export const hapticSelect = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(4); };
 export const hapticTap = () => { if (isNative()) quiet(Haptics.impact({ style: ImpactStyle.Light })); else vibrar(8); };
 // um toque com corpo: a foto da cabine, o Lumi pulando

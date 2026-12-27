@@ -51,6 +51,7 @@ import Marquise from "./ui/cena/Letreiro.jsx";
 import RoloRecente from "./ui/cena/RoloRecente.jsx";
 import Plateia from "./ui/cena/Plateia.jsx";
 import Elenco from "./ui/cena/Elenco.jsx";
+import Balcao from "./ui/cena/Balcao.jsx";
 import { ConviteWrapped, PortaHistoria } from "./ui/cena/Convites.jsx";
 import Contagem from "./ui/cena/Contagem.jsx";
 import Projetor from "./ui/cena/Projetor.jsx";
@@ -933,52 +934,6 @@ async function tmdbEmCartaz() {
   const d = await tmdbCached("/movie/now_playing", { language: "pt-BR", region: "BR" });
   return (d.results || []).filter(r => r.poster_path).slice(0, 12).map(r => ({ ...r, media_type: "movie" }));
 }
-
-// O + é a bilheteria do casal: três objetos de cinema, um para cada tempo.
-// O canhoto usado é o que já viram, o ingresso com a data de hoje é a ida ao
-// cinema, o cartaz de "em breve" é o que querem ver um dia.
-// Vai num portal para ficar acima da barra de navegação de qualquer tela.
-const AddSheet = ({ onEscolha, onClose }) => {
-  const [hoje] = useState(() => new Date());
-  const mes = hoje.toLocaleDateString("pt-BR", { month: "short" }).replace(".", "");
-  const escolher = acao => { hapticSelect(); onEscolha(acao); };
-  return (
-    <Gaveta onClose={onClose} label="Adicionar">
-      <div className="bilheteria-gaveta">
-        <p className="add-sheet__titulo">O que vocês querem guardar?</p>
-
-        <div className="bilheteria">
-          <button type="button" className="bilheteria__obj" onClick={() => escolher("watched")}>
-            <span className="obj-canhoto" aria-hidden="true">
-              <span className="obj-canhoto__nota">★</span>
-              <i/><i/>
-            </span>
-            <span className="bilheteria__quando">Já vimos</span>
-            <span className="bilheteria__o-que">Registrar e dar a nota</span>
-          </button>
-          <button type="button" className="bilheteria__obj bilheteria__obj--agora" onClick={() => escolher("cinema")}>
-            <span className="obj-ingresso" aria-hidden="true">
-              <b>{hoje.getDate()}</b>
-              <small>{mes}</small>
-            </span>
-            <span className="bilheteria__quando">Vamos ao cinema</span>
-            <span className="bilheteria__o-que">Guardar o ingresso</span>
-          </button>
-          <button type="button" className="bilheteria__obj" onClick={() => escolher("watchlist")}>
-            <span className="obj-cartaz" aria-hidden="true"><i/></span>
-            <span className="bilheteria__quando">Queremos ver</span>
-            <span className="bilheteria__o-que">Guardar na lista a dois</span>
-          </button>
-        </div>
-
-        <button className="add-sheet__escolher" onClick={() => escolher("escolher")}>
-          <img src={lumiSrc("roulette")} alt="" aria-hidden="true"/>
-          <span>Não sabem o que ver? <b>Escolher o que ver hoje</b></span>
-        </button>
-      </div>
-    </Gaveta>
-  );
-};
 
 const VITRINE_CINEMA = { titulo: "Em cartaz nos cinemas", carregar: tmdbEmCartaz };
 // o que está em alta, para a lista a dois não abrir vazia
@@ -2779,7 +2734,7 @@ const DemoApp = () => {
       </div>
       {checkin && <CheckinModal item={checkin} onRegister={() => setCheckin(null)} onTicket={noop} onClose={() => setCheckin(null)}/>}
       {jogo && demoJogos(setJogo, () => setJogo(null))[jogo]}
-      {mais && <AddSheet onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
+      {mais && <Balcao onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
       <BarraAbas page={page} irPara={aba => { setAjustes(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
@@ -2874,7 +2829,7 @@ const V3Demo = () => {
       settings: <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED}
         prefs={demoPrefs} onPref={noop} onSaveStreamings={async () => {}} onClose={noop} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>,
       // &semstreamings mostra a escolha dos streamings antes das sugestões
-      mais: <AddSheet onEscolha={noop} onClose={noop}/>,
+      mais: <Balcao onEscolha={noop} onClose={noop}/>,
       marcarcinema: <SearchModal headTitle="Marcar ida ao cinema" headSub="qual filme vocês vão ver?" headLumi="cinemaSign"
         vitrine={VITRINE_CINEMA} onSelect={noop} onClose={noop}/>,
       // ?v3demo&p=wrapped[&wrapped=pouco|mes|sintonia]: a retrospectiva em tela cheia, com dados de exemplo
@@ -6533,7 +6488,7 @@ function Sessao({ abrindo, onCarregou }) {
 
         {/* sheet de adicionar (FAB) */}
         {menuOpen && (
-          <AddSheet onClose={() => setMenuOpen(false)}
+          <Balcao onClose={() => setMenuOpen(false)}
             onEscolha={acao => {
               setMenuOpen(false);
               if (acao === "escolher") setShowEscolher(true);

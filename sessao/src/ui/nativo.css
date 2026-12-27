@@ -44,18 +44,14 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
   .acervo-item .acervo-item__poster,
   .programa__item,
   .wl-card__main,
-  .bilheteria__obj,
   .search-pill__clear,
   .casal-hero__gear,
-  .faixa__acao,
-  .add-sheet__escolher {
+  .faixa__acao {
     transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background 160ms ease, opacity 160ms ease;
   }
   .acervo-item:active .acervo-item__poster { transform: scale(0.95); }
   .programa__item:active { transform: scale(0.985); background: var(--veu-1); }
   .wl-card__main:active { transform: scale(0.985); }
-  .add-sheet__escolher:active { transform: scale(0.98); }
-  .bilheteria__obj:active { transform: scale(0.95); }
   .casal-hero__gear:active, .search-pill__clear:active { transform: scale(0.88); }
   .faixa__acao:active { opacity: 0.6; }
   .cfg-row:active { background: var(--veu-1); }

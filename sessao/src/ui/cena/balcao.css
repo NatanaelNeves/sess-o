@@ -1,0 +1,65 @@
+/* O balcão da bilheteria: a gaveta do +. */
+.balcao__titulo { margin: 4px 0 22px; padding: 0 44px; font-family: var(--fonte-titulo); font-size: var(--tipo-25); font-weight: 700; line-height: 1.15; text-align: center; text-wrap: balance; }
+.balcao { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: 10px; padding: 0 2px; }
+.balcao__obj { position: relative; isolation: isolate; display: flex; flex-direction: column; align-items: center; min-height: 188px; padding: 12px 8px 18px; border: 0; border-radius: var(--raio-s); background: none; color: var(--pipoca); font: inherit; text-align: center; cursor: pointer; filter: drop-shadow(0 8px 10px rgb(0 0 0 / 0.45)); transform-origin: 50% 100%; transition: transform 180ms var(--curva-saida); animation: balcao-chega 420ms var(--curva-saida) both; -webkit-tap-highlight-color: transparent; }
+.balcao__obj:nth-child(2) { animation-delay: 60ms; } .balcao__obj:nth-child(3) { animation-delay: 120ms; }
+@keyframes balcao-chega { from { opacity: 0; translate: 0 26px; } }
+.balcao__obj::before { content: ""; position: absolute; inset: 0; z-index: -1; border-radius: inherit; }
+.balcao__obj:active { transform: scale(0.95); }
+.balcao__obj:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
+.balcao__arte { display: grid; place-items: center; width: 100%; height: 78px; }
+.balcao__nome { margin-top: 10px; font-family: var(--fonte-titulo); font-size: var(--tipo-16); font-weight: 700; line-height: 1.12; }
+.balcao__oque { margin-top: 4px; font-size: var(--tipo-14); line-height: 1.25; text-wrap: balance; }
+
+/* já viram: o canhoto de papel, rasgado embaixo e carimbado */
+.balcao__obj--canhoto { color: var(--tinta-900); }
+.balcao__obj--canhoto::before { background: linear-gradient(transparent 92px, rgb(43 23 22 / 0.3) 92px 93.5px, transparent 93.5px), var(--cena-papel); -webkit-mask: radial-gradient(circle 5px at 50% 100%, transparent 96%, #000) 50% 0 / 13px 100%; mask: radial-gradient(circle 5px at 50% 100%, transparent 96%, #000) 50% 0 / 13px 100%; }
+.balcao__obj--canhoto .balcao__oque { color: #5a3f33; }
+.balcao__carimbo { display: grid; place-items: center; width: 58px; height: 58px; border: 2.5px solid #a5262b; border-radius: 50%; outline: 1.5px solid #a5262b; outline-offset: -7px; font-size: var(--tipo-31); line-height: 1; color: #a5262b; rotate: -12deg; }
+
+/* vão ao cinema: o letreiro aceso, com a data de hoje. É o mais alto do balcão */
+.balcao__obj--letreiro { min-height: 204px; padding-top: 22px; }
+.balcao__obj--letreiro::before { background: radial-gradient(circle, #ffe2a0 0 1.8px, transparent 2.6px) 50% 5px / 11px 10px repeat-x, radial-gradient(circle, #ffe2a0 0 1.8px, transparent 2.6px) 50% calc(100% - 5px) / 11px 10px repeat-x, linear-gradient(#a3242f, #5c121c); box-shadow: 0 0 34px rgb(255 181 74 / 0.4); }
+.balcao__obj--letreiro .balcao__oque { color: #ffe3cf; }
+.balcao__data { align-content: center; width: 78px; height: 72px; border-radius: 6px; background: linear-gradient(#fffaf0, #ffe9c4); box-shadow: 0 0 18px rgb(255 214 150 / 0.55); color: var(--tinta-900); }
+.balcao__data b { font-family: var(--fonte-titulo); font-size: var(--tipo-39); font-weight: 700; line-height: 0.92; }
+.balcao__data small { font-size: var(--tipo-14); font-weight: 700; line-height: 1.1; color: #a5262b; }
+
+/* querem ver: o cartaz de "em breve" na moldura */
+.balcao__obj--cartaz { padding-top: 6px; }
+.balcao__obj--cartaz::before { background: linear-gradient(#2a3272, #171b45); box-shadow: inset 0 0 0 3px #c9a35b; }
+.balcao__obj--cartaz .balcao__arte { width: calc(100% + 6px); height: 84px; overflow: hidden; border-radius: 4px 4px 0 0; }
+.balcao__obj--cartaz svg { display: block; width: 100%; height: 100%; }
+.balcao__obj--cartaz .balcao__oque { color: #d3dbf6; }
+
+.balcao__tampo { display: block; height: 14px; margin: -5px -4px 0; border-radius: 4px; background: var(--cena-madeira); box-shadow: inset 0 1px 0 rgb(255 226 178 / 0.35), 0 10px 18px rgb(0 0 0 / 0.4); }
+
+/* não sabem o que ver: a tela já está ligada, esperando os dois */
+.telinha { position: relative; display: block; width: 100%; margin-top: 8px; padding: 0 16px; border: 0; border-radius: var(--raio-s); background: #12090b; color: var(--tinta-900); font: inherit; text-align: left; cursor: pointer; overflow: hidden; transition: transform 180ms var(--curva-saida); -webkit-tap-highlight-color: transparent; }
+.telinha:active { transform: scale(0.98); }
+.telinha:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
+.telinha__tela { position: relative; display: flex; align-items: center; min-height: 118px; padding: 14px 104px 14px 22px; background: radial-gradient(85% 120% at 40% 40%, #fff6e2, var(--cena-tela) 55%, #e9b978); }
+.telinha__txt { display: grid; justify-items: start; gap: 10px; }
+.telinha__pergunta { font-family: var(--fonte-titulo); font-size: var(--tipo-20); font-weight: 700; line-height: 1.12; text-wrap: balance; }
+.telinha__acao { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: var(--raio-s); background: var(--tinta-900); color: #ffe2a8; font-size: var(--tipo-14); font-weight: 700; white-space: nowrap; }
+.telinha__acao svg { transition: transform 180ms var(--curva-saida); }
+.telinha__lumi { position: absolute; right: 12px; bottom: -8px; width: 96px; height: 110px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 4px 8px rgb(80 40 10 / 0.4)); }
+.telinha__cortina { position: absolute; top: 0; bottom: 0; width: 24px; background: var(--cena-veludo); box-shadow: 0 0 14px rgb(0 0 0 / 0.55); transition: transform 320ms var(--curva-saida); }
+.telinha__cortina--e { left: 0; transform-origin: 0 0; } .telinha__cortina--d { right: 0; transform-origin: 100% 0; }
+
+@media (hover: hover) {
+  .balcao__obj:hover { transform: translateY(-5px); }
+  .telinha:hover .telinha__cortina { transform: scaleX(0.6); }
+  .telinha:hover .telinha__acao svg { transform: translateX(3px); }
+}
+@media (max-width: 359px) {
+  .balcao__titulo { font-size: var(--tipo-20); }
+  .balcao { gap: 6px; }
+  .balcao__obj { padding-inline: 4px; }
+  .telinha__tela { padding: 12px 74px 12px 16px; }
+  .telinha__lumi { right: 14px; width: 60px; height: 74px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .balcao__obj { animation: none; }
+  .balcao__obj, .telinha, .telinha__cortina, .telinha__acao svg { transition: none; }
+}

@@ -24,7 +24,10 @@ export default function LumiEmCena({ humor, pose, gesto, vez = 0, className = ""
 
   useEffect(() => {
     if (!vivo || !gesto) return;
-    const t = setTimeout(() => fazer(gesto), CHEGADA_MS);
+    let t;
+    // atrás da abertura ninguém vê: espera ela sair
+    const chegar = () => { t = setTimeout(() => (document.querySelector(".abertura") ? chegar() : fazer(gesto)), CHEGADA_MS); };
+    chegar();
     return () => clearTimeout(t);
   }, [vivo, gesto, vez]);
 

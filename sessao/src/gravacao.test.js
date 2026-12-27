@@ -60,6 +60,21 @@ test("o servidor recusa a tempo: falhou, e o aviso de falha é chamado", async (
   assert.deepEqual(falhas, ["negado"]);
 });
 
+test("a escrita que estoura na hora de chamar também é falha avisada, não erro solto", async () => {
+  const falhas = [];
+  const fim = await acompanharEnvio(() => { throw new Error("campo inválido"); }, { aoFalhar: e => falhas.push(e.message) });
+  assert.equal(fim, "falhou");
+  assert.deepEqual(falhas, ["campo inválido"]);
+});
+
+test("saga inteira: sem conexão não fica esperando para sempre; se um filme é recusado, avisa uma vez", async () => {
+  assert.equal(await acompanharEnvio(() => Promise.all([demora(1), new Promise(() => {})]), { prazoMs: 20 }), "guardada");
+  const falhas = [];
+  const fim = await acompanharEnvio(() => Promise.all([demora(1), Promise.reject(new Error("negado")), Promise.reject(new Error("negado"))]), { aoFalhar: e => falhas.push(e.message) });
+  assert.equal(fim, "falhou");
+  assert.deepEqual(falhas, ["negado"]);
+});
+
 test("recusa depois do prazo: o botão já mostrou Guardada, o aviso de falha ainda chega", async () => {
   const fases = []; const falhas = [];
   const tarde = new Promise((_, rej) => setTimeout(() => rej(new Error("negado depois")), 30));

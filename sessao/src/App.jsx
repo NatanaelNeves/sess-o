@@ -79,7 +79,7 @@ import { getPhotoUploadErrorMessage, resolvePhotoUploadCoupleId } from "./photoU
 import { generateInviteCode, normalizeInviteCode, isInviteCodeValid, INVITE_CODE_LENGTH } from "./inviteCode.js";
 import { chunkItems } from "./accountDeletion.js";
 import { MEDIA_CASAL, notaEstrelas, estrelasDaNota, estrelasEmTexto, passoDaNota, textoDaNota, valorDaPosicao, notaExterna, textoNotaExterna } from "./estrelas.js";
-import { acompanharEnvio, esperarServidor, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
+import { acompanharEnvio, esperarServidor, guardadoNoAparelho, rotuloDoEnvio, textoDaGuardada } from "./gravacao.js";
 import { PendentesCtx, useFaseDaBarra } from "./ui/envio.js";
 import BarraEnvio from "./ui/BarraEnvio.jsx";
 import { anosDaRetrospectiva, deveOferecerSurpresa, temporadaDoWrapped } from "./retrospectiva.js";
@@ -1352,24 +1352,31 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
       return;
     }
 
-    onSave({
-      id: initial?.id || Date.now().toString(),
-      ...movie,
-      where, date, reviews: buildReviewPayload({ currentUserName: ownerName, previousReviews: initial?.reviews || {}, nextReview: reviewPayload[ownerName] }),
-      seasonsWatched,
-      status: movie.type === "tv" ? seriesStatus : "completed",
-      watchedTogether: together,
-      emotions,
-      ...cinemaFields,
-      // o álbum vale pra qualquer lugar — cinema, sofá, viagem. A entrada só
-      // registra QUAIS fotos existem; as imagens moram fora da memória (photoAlbum.js).
-      albumId,
-      photos: plan.flags,
-      // séries em andamento: o marcador de episódio é definido no navegador real
-      // (TMDB) pelo botão "Escolher onde pararam" — sem contador manual aqui.
-      addedBy: initial?.addedBy || currentUser,
-      createdAt: initial?.createdAt || new Date().toISOString(),
-    });
+    // onSave devolve false quando o servidor recusou (e já avisou): o formulário volta
+    // a ficar livre, com tudo preenchido, para tentar de novo
+    let guardou = false;
+    try {
+      guardou = await onSave({
+        id: initial?.id || Date.now().toString(),
+        ...movie,
+        where, date, reviews: buildReviewPayload({ currentUserName: ownerName, previousReviews: initial?.reviews || {}, nextReview: reviewPayload[ownerName] }),
+        seasonsWatched,
+        status: movie.type === "tv" ? seriesStatus : "completed",
+        watchedTogether: together,
+        emotions,
+        ...cinemaFields,
+        // o álbum vale pra qualquer lugar — cinema, sofá, viagem. A entrada só
+        // registra QUAIS fotos existem; as imagens moram fora da memória (photoAlbum.js).
+        albumId,
+        photos: plan.flags,
+        // séries em andamento: o marcador de episódio é definido no navegador real
+        // (TMDB) pelo botão "Escolher onde pararam" — sem contador manual aqui.
+        addedBy: initial?.addedBy || currentUser,
+        createdAt: initial?.createdAt || new Date().toISOString(),
+      }) !== false;
+    } finally {
+      if (!guardou) { setSaving(false); setClap(false); }
+    }
   };
 
   if (step === 0) return <SearchModal onSelect={m => { setMovie(m); setStep(1); }} onClose={onClose} vitrine={VITRINE_ALTA}/>;
@@ -2353,33 +2360,41 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mode, seasons, entry.lastEpisode]);
 
-  const persist = payload =>
-    updateDoc(doc(db, "couples", coupleId, "watched", entry.id), payload)
-      .catch(e => { console.error(e); addToast?.("Não foi possível salvar o episódio", "error"); });
+  // Espera o servidor só alguns segundos, para o botão não ficar preso sem conexão.
+  // Devolve false se foi recusado (já avisado); aí nada pode dizer "guardado".
+  const persist = async (payload, aviso, tipo) => {
+    setSaving(true);
+    const situacao = await acompanharEnvio(() => updateDoc(doc(db, "couples", coupleId, "watched", entry.id), payload),
+      { aoFalhar: e => { console.error(e); addToast?.("Não foi possível salvar o episódio. Tente de novo.", "error"); } });
+    setSaving(false);
+    if (situacao === "falhou") return false;
+    if (situacao === "guardada") addToast?.(guardadoNoAparelho, "warning");
+    else addToast?.(aviso, tipo);
+    return true;
+  };
 
   // "Concluímos este episódio": avança o marcador e registra no ritmo (log)
   const completeEpisode = async ep => {
-    setSaving(true);
     const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: isoLocal(new Date()), together };
     // ritmo = log recente das sessões, mantido consistente com o marcador (nada depois de ep)
     const history = (entry.episodeHistory || [])
       .filter(h => episodeWatched(h.season, h.episode, ep) && !(h.season === ep.season && h.episode === ep.episode));
-    await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" });
-    setSaving(false);
-    addToast?.(`Até T${ep.season} E${ep.episode} guardado`, "success");
+    await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" },
+      `Até T${ep.season} E${ep.episode} guardado`, "success");
     // o próximo é recalculado pelo efeito (entry.lastEpisode muda via snapshot)
   };
 
   // browse: define o marcador no episódio tocado.
   // Tudo ATÉ ele conta como assistido; episódios posteriores ficam desmarcados.
   const setMarkerTo = async ep => {
+    if (saving) return;
     const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: isoLocal(new Date()), together };
     const history = (entry.episodeHistory || [])
       .filter(h => episodeWatched(h.season, h.episode, ep) && !(h.season === ep.season && h.episode === ep.episode));
-    await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" });
     const wasBack = marker && !episodeWatched(marker.season, marker.episode, ep);
-    addToast?.(wasBack ? `Marcador recuado para T${ep.season} E${ep.episode}` : `Assistido até T${ep.season} E${ep.episode}`, "info");
-    setMode("continue");
+    const guardou = await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" },
+      wasBack ? `Marcador recuado para T${ep.season} E${ep.episode}` : `Assistido até T${ep.season} E${ep.episode}`, "info");
+    if (guardou) setMode("continue");
   };
 
   const stillUrl = p => p ? `https://image.tmdb.org/t/p/w300${p}` : null;
@@ -3492,7 +3507,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         <WatchedForm users={users} currentUser={currentUser} coupleId={coupleId} addToast={addToast} prefs={prefs}
           initial={{ ...editing, movie: editing }}
           title="Editar registro"
-          onSave={e => { onEdit(e); setEditing(null); }}
+          onSave={async e => { const ok = await onEdit(e); if (ok !== false) setEditing(null); return ok; }}
           onClose={() => setEditing(null)}/>
       )}
 
@@ -3659,7 +3674,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
         <WatchedForm users={users} currentUser={currentUser} coupleId={coupleId} addToast={addToast} prefs={prefs}
           initial={{ ...editing, movie: editing }}
           title="Editar registro"
-          onSave={e => { onEdit(e); setEditing(null); }}
+          onSave={async e => { const ok = await onEdit(e); if (ok !== false) setEditing(null); return ok; }}
           onClose={() => setEditing(null)}/>
       )}
 
@@ -5917,6 +5932,18 @@ function Sessao({ abrindo, onCarregou }) {
   };
 
   // data operations (Firestore)
+  // Escreve uma memória (nova ou editada) e avisa quem preencheu se não deu certo.
+  const guardarMemoria = async escrever => {
+    let aberto = true; // o formulário ainda está na tela?
+    const situacao = await acompanharEnvio(escrever, { aoFalhar: e => {
+      console.error(e);
+      addToast(aberto ? "Não foi possível guardar. O que você preencheu continua aqui, tente de novo." : "Não foi possível guardar a memória","error");
+    } });
+    aberto = false;
+    if (situacao === "guardada") addToast(textoDaGuardada,"warning");
+    return situacao;
+  };
+
   const addWatched = async entry => {
     // descarta o "id" gerado no cliente — o Firestore gera o ID real do documento
     const data = { ...entry };
@@ -5927,9 +5954,9 @@ function Sessao({ abrindo, onCarregou }) {
     const watchlistId = addModal?.watchlistId;
     // espera o servidor só 4 s: sem conexão o addDoc nunca resolve e o formulário ficaria
     // preso em "Enviando…". Passado o prazo a memória já está no aparelho; avisa e segue.
-    const situacao = await esperarServidor(addDoc(collection(db,"couples",coupleId,"watched"), data), 4000,
-      e => { console.error(e); addToast("Não foi possível guardar a memória","error"); });
-    if (situacao === "pendente") addToast(textoDaGuardada,"warning");
+    // Se o servidor recusar antes disso, devolve false e o formulário continua aberto.
+    const situacao = await guardarMemoria(() => addDoc(collection(db,"couples",coupleId,"watched"), data));
+    if (situacao === "falhou") return false;
     // agora que a sessão foi salva, remove o título da watchlist (se veio de lá)
     if (watchlistId) {
       deleteDoc(doc(db,"couples",coupleId,"watchlist",watchlistId))
@@ -6014,8 +6041,9 @@ function Sessao({ abrindo, onCarregou }) {
     const { id, reviewsBanco, ...data } = entry;
     const banco = watched.find(w => w.id === id)?.reviewsBanco || reviewsBanco || {};
     data.reviews = notasParaBanco({ tela: data.reviews || {}, banco, couple, uid: authUser?.uid });
-    await setDoc(doc(db,"couples",coupleId,"watched",id), data);
-    addToast("Registro atualizado","info");
+    const situacao = await guardarMemoria(() => setDoc(doc(db,"couples",coupleId,"watched",id), data));
+    if (situacao === "falhou") return false;
+    if (situacao === "chegou") addToast("Registro atualizado","info");
     contarNotaAoLumi(id, entry.reviews?.[currentUser]?.rating);
   };
 
@@ -6062,15 +6090,18 @@ function Sessao({ abrindo, onCarregou }) {
       const tag = { id: col.id, name: col.name, poster: full.poster || col.poster || null, total: full.parts.length };
       const toAdd = full.parts.filter(p => !watchedIds.has(p.id) && !listIds.has(p.id));
       if (!toAdd.length) { setAddModal(null); addToast("Vocês já têm essa saga toda", "info"); return; }
-      await Promise.all(toAdd.map((p, i) => addDoc(collection(db, "couples", coupleId, "watchlist"), {
+      // sem conexão o Firestore nunca responde: espera só alguns segundos e segue
+      const situacao = await acompanharEnvio(() => Promise.all(toAdd.map((p, i) => addDoc(collection(db, "couples", coupleId, "watchlist"), {
         tmdbId: p.id, type: "movie", title: p.title, poster: p.poster, year: p.year,
         collection: tag, sagaOrder: full.parts.findIndex(x => x.id === p.id),
         priority: meta.priority || "normal",
         ...camposDeQuemQuer([meta.suggestedBy || currentUser], meta.suggestedBy || currentUser, couple),
         addedAt: new Date(Date.now() + i).toISOString(),
-      })));
+      }))), { aoFalhar: e => { console.error(e); addToast("Não foi possível guardar a saga na lista", "error"); } });
+      if (situacao === "falhou") return; // a janela continua aberta, para tentar de novo
       setAddModal(null);
-      addToast(`${sagaCleanName(col.name)} na lista (${toAdd.length} filmes)`, "success");
+      if (situacao === "guardada") addToast(guardadoNoAparelho, "warning");
+      else addToast(`${sagaCleanName(col.name)} na lista (${toAdd.length} filmes)`, "success");
       avisarLumi("lista", { quantos: toAdd.length });
     } catch (e) {
       console.error(e);
@@ -6095,7 +6126,7 @@ function Sessao({ abrindo, onCarregou }) {
     try { situacao = await esperarServidor(addDoc(collection(db,"couples",coupleId,"watchlist"), data), 4000, aoFalhar); }
     catch (e) { aoFalhar(e); return; } // a janela continua aberta, para tentar de novo
     setAddModal(null);
-    addToast(situacao === "pendente" ? "Guardado neste aparelho, sobe quando a conexão voltar" : "Adicionado à lista", situacao === "pendente" ? "warning" : "info");
+    addToast(situacao === "pendente" ? guardadoNoAparelho : "Adicionado à lista", situacao === "pendente" ? "warning" : "info");
     avisarLumi("lista", { quantos: 1, titulo: data.title });
   };
 

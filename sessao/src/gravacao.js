@@ -28,10 +28,12 @@ export function esperarServidor(escrita, prazoMs = 4000, aoFalhar) {
 //            → "guardada" (passou o prazo: só neste aparelho, sai quando a conexão voltar)
 //            → "falhou" (o servidor recusou)
 // `aoMudar` recebe cada estado; resolve com o estado final.
+// `escrita` pode ser uma função: assim o erro que o Firestore lança na hora (campo
+// inválido) também vira "falhou", em vez de escapar.
 export async function acompanharEnvio(escrita, { prazoMs = 4000, aoMudar = () => {}, aoFalhar } = {}) {
   aoMudar("enviando");
   try {
-    const situacao = await esperarServidor(escrita, prazoMs, aoFalhar);
+    const situacao = await esperarServidor(typeof escrita === "function" ? escrita() : escrita, prazoMs, aoFalhar);
     const fim = situacao === "confirmada" ? "chegou" : "guardada";
     aoMudar(fim);
     return fim;
@@ -43,6 +45,8 @@ export async function acompanharEnvio(escrita, { prazoMs = 4000, aoMudar = () =>
 }
 
 export const textoDaGuardada = "Guardada neste aparelho. Envio quando a conexão voltar.";
+// o mesmo aviso para o que não é crítica nem memória (filme na lista, saga, episódio)
+export const guardadoNoAparelho = "Guardado neste aparelho, sobe quando a conexão voltar";
 
 // o que o botão diz em cada estado; fora deles, volta ao texto normal
 export function rotuloDoEnvio(estado, parceiro, padrao = "") {

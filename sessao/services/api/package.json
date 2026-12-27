@@ -1,0 +1,19 @@
+{
+  "name": "sessao-api",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "main": "azure.mjs",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@azure/functions": "^4.17.1",
+    "@azure/identity": "^4.14.1",
+    "@azure/storage-blob": "^12.34.0",
+    "jose": "^6.3.1"
+  }
+}

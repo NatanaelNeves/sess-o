@@ -1,0 +1,8 @@
+.env
+.env.*
+local.settings.json
+*.test.mjs
+*.integration.mjs
+testSupport.mjs
+README.md
+node_modules/.cache/

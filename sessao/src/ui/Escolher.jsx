@@ -1,84 +1,46 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TMDB_MINI } from "../tmdb.js";
 import { lumiSrc } from "../lumi.jsx";
-import LumiCompanion from "./LumiCompanion.jsx";
 import useBackClose from "./useBackClose.js";
 import "./escolher.css";
 
 /**
- * "O que vamos ver hoje?": os quatro jeitos de escolher, cada um como uma sala.
- * Só uma fica acesa por vez — a que vocês tocaram — e ela explica em três
- * passos como funciona, quanto tempo leva e quem decide. As outras ficam no
- * escuro, só com a situação que resolvem.
+ * "O que vamos ver hoje?": os quatro jeitos de escolher, todos à vista. O que separa
+ * um do outro é quem decide, então é isso que cada sala diz em letra grande. Um toque
+ * já entra; o jeito que ainda não dá para usar explica o que falta.
  */
-export default function Escolher({ users, watchlist = [], streamings = [], prefs, onSessao, onAdivinha, onMatch, onRoleta, onClose }) {
+export default function Escolher({ users, watchlist = [], streamings = [], onSessao, onAdivinha, onMatch, onRoleta, onClose }) {
   useBackClose(onClose);
-  const [acesa, setAcesa] = useState("sessao");
-  const cartazes = watchlist.filter(w => w.poster).slice(0, 3).map(w => w.poster);
-  const doisNoApp = users.length >= 2;
+  const cartazes = watchlist.filter(w => w.poster).map(w => w.poster);
   const naLista = watchlist.length;
-  const semStreamings = streamings.length === 0;
 
   const jeitos = [
     {
-      id: "sessao",
-      arte: <ArteSalas cartazes={cartazes}/>,
-      situacao: "Não sabem nem por onde começar?",
-      nome: "Sessão de hoje",
-      selo: "Comecem por aqui",
-      passos: [
-        semStreamings ? "Vocês marcam os streamings que assinam. É só na primeira vez." : "O Lumi olha os streamings que vocês assinam.",
-        "Ele separa três filmes pelo gosto de vocês, cada um numa sala.",
-        "Deslizem entre as salas e escolham o da noite.",
-      ],
-      fatos: [["relogio", "Na hora"], ["coracao", "Decide pelo gosto de vocês"]],
-      acao: "Ver a sessão de hoje",
-      abrir: onSessao,
+      id: "sessao", quem: "O Lumi decide", nome: "Sessão de hoje", tempo: "Na hora",
+      quando: "Sem ideia nenhuma?",
+      texto: `Ele separa três filmes pelo gosto de vocês, ${streamings.length ? "nos streamings que vocês assinam" : "depois que vocês marcarem os streamings"}.`,
+      arte: <ArteSalas cartazes={cartazes}/>, abrir: onSessao,
     },
     {
-      id: "adivinha",
-      arte: <ArteParede/>,
-      situacao: "Sabem o clima, mas não o filme?",
-      nome: "O Lumi adivinha",
-      passos: [
-        "Respondam juntos perguntas como: hoje é dia de rir? Topam um susto?",
-        "Cada resposta apaga os cartazes que não combinam.",
-        "Quando sobra um, o Lumi revela o filme.",
-      ],
-      fatos: [["relogio", "Uns 2 minutos"], ["balao", "Decide pelo humor de hoje"]],
-      acao: "Começar as perguntas",
-      abrir: onAdivinha,
+      id: "adivinha", quem: "O clima decide", nome: "O Lumi adivinha", tempo: "2 minutos",
+      quando: "Só sabem o clima?",
+      texto: "Respondam sim ou não, juntos. Cada resposta apaga cartazes, até sobrar um.",
+      arte: <ArteParede cartazes={cartazes}/>, abrir: onAdivinha,
     },
     {
-      id: "match",
-      arte: <ArteIngresso iniciais={users.map(u => u[0])}/>,
-      situacao: "Cada um quer uma coisa?",
-      nome: "Match a dois",
-      passos: [
-        "Um de vocês desliza 12 cartazes: para a direita é quero, para a esquerda é passo.",
-        "Passa o celular, e o outro vota sem ver os votos.",
-        "O que os dois quiserem vira o filme da noite.",
-      ],
-      fatos: [["relogio", "Uns 3 minutos"], ["pessoas", "Decide pelo voto de cada um"]],
-      acao: "Começar o match",
-      abrir: onMatch,
-      bloqueio: doisNoApp ? null : "Fica liberado quando sua pessoa entrar no diário.",
+      id: "match", quem: "Os dois decidem", nome: "Match a dois", tempo: "3 minutos",
+      quando: "Cada um quer uma coisa?",
+      texto: "Cada um vota em segredo, no mesmo celular. Ganha o filme que os dois quiserem.",
+      arte: <ArteIngresso iniciais={users.map(u => u[0])}/>, abrir: onMatch,
+      bloqueio: users.length >= 2 ? null : "Abre quando sua pessoa entrar no diário.",
     },
     {
-      id: "roleta",
-      arte: <ArteRoleta/>,
-      situacao: "Já têm a lista, só falta escolher?",
-      nome: "Roleta da lista",
-      passos: [
-        `Os títulos da lista a dois entram na roda${naLista > 12 ? ", até 12 por vez" : ""}.`,
-        "Vocês giram e deixam a sorte decidir.",
-        "O sorteado aparece no cartaz, pronto para a sessão.",
-      ],
-      fatos: [["relogio", "Na hora"], ["lista", naLista ? `Entre os ${naLista} da lista` : "Da lista a dois"]],
-      acao: "Girar a roleta",
-      abrir: onRoleta,
-      bloqueio: naLista >= 2 ? null : "Guardem pelo menos dois títulos na lista a dois para girar.",
+      id: "roleta", quem: "A sorte decide", nome: "Roleta da lista", tempo: "Na hora",
+      quando: "Já têm a lista cheia?",
+      texto: naLista >= 2 ? `${naLista > 12 ? "Doze" : "Os"} títulos da lista de vocês entram na roda. É só girar.` : "Os títulos da lista de vocês entram na roda. É só girar.",
+      arte: <ArteRoleta/>, abrir: onRoleta,
+      bloqueio: naLista >= 2 ? null : "Abre com dois títulos guardados na lista.",
     },
   ];
 
@@ -86,49 +48,28 @@ export default function Escolher({ users, watchlist = [], streamings = [], prefs
     <div className="subpage esc">
       <div className="subpage__inner">
         <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar"><Icone n="voltar"/></button>
+          <button type="button" className="cfg-back" onClick={onClose} aria-label="Voltar"><Icone n="voltar"/></button>
+          <h1 className="cfg-title">O que vamos ver hoje?</h1>
         </div>
-
-        <h1 className="esc__titulo">O que vamos ver hoje?</h1>
-        <div className="esc__lumi">
-          <LumiCompanion mood="pointing" size={60} className="lumi-co--inline" talk={prefs?.lumiComments !== false}
-            line="Cada jeito resolve um tipo de indecisão. Toquem no que parece com a noite de vocês."/>
+        <div className="esc__topo">
+          <p className="esc__sub">São quatro jeitos de escolher. O que muda é <b>quem decide</b>.</p>
+          <img src={lumiSrc("thinking")} alt="" className="esc__lumi"/>
         </div>
 
         <ul className="esc__salas">
-          {jeitos.map(j => {
-            const aberta = acesa === j.id;
-            return (
-              <li key={j.id} className={`esc__sala ${aberta ? "esc__sala--acesa" : ""}`}>
-                <button type="button" className="esc__porta" aria-expanded={aberta} aria-controls={`esc-${j.id}`}
-                  onClick={e => {
-                    setAcesa(j.id);
-                    // a sala que acendeu pode abrir abaixo da dobra: traz ela inteira para a tela
-                    const sala = e.currentTarget.closest("li");
-                    const suave = !window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
-                    setTimeout(() => sala?.scrollIntoView({ block: "nearest", behavior: suave ? "smooth" : "auto" }), 30);
-                  }}>
-                  <span className="esc__arte">{j.arte}</span>
-                  <span className="esc__cabeca">
-                    <span className="esc__situacao">{j.situacao}</span>
-                    <span className="esc__nome">{j.nome}{j.selo && <span className="esc__selo">{j.selo}</span>}</span>
-                  </span>
-                  <Icone n="seta"/>
-                </button>
-
-                {/* o conteúdo só existe na sala acesa: as apagadas ficam curtas */}
-                <div id={`esc-${j.id}`} className="esc__dentro" role="region" aria-label={`Como funciona: ${j.nome}`} hidden={!aberta}>
-                  <ol className="esc__passos">
-                    {j.passos.map(p => <li key={p}>{p}</li>)}
-                  </ol>
-                  <Fatos itens={j.fatos}/>
-                  {j.bloqueio
-                    ? <p className="esc__nota">{j.bloqueio}</p>
-                    : <button type="button" className="esc__acao" onClick={j.abrir}>{j.acao}</button>}
-                </div>
-              </li>
-            );
-          })}
+          {jeitos.map((j, i) => (
+            <li key={j.id} style={{ "--i": i }}>
+              <button type="button" className={`esc__sala esc__sala--${j.id}`} onClick={j.abrir} disabled={!!j.bloqueio}>
+                <span className="esc__txt">
+                  <span className="esc__quando">{j.quando}</span>
+                  <span className="esc__quem">{j.quem}</span>
+                  <span className="esc__como">{j.bloqueio || j.texto}</span>
+                  <span className="esc__nome"><b>{j.nome}</b> {j.tempo}</span>
+                </span>
+                <span className="esc__arte">{j.arte}</span>
+              </button>
+            </li>
+          ))}
         </ul>
       </div>
     </div>,
@@ -136,25 +77,49 @@ export default function Escolher({ users, watchlist = [], streamings = [], prefs
   );
 }
 
-/** A faixa que leva para "O que vamos ver hoje?", na Home e na lista a dois. */
-export function FaixaEscolher({ onAbrir, titulo = "O que vamos ver hoje?", texto = "Quatro jeitos de decidir juntos, com a ajuda do Lumi." }) {
-  return (
-    <button type="button" className="esc-faixa" onClick={onAbrir}>
-      <img src={lumiSrc("roulette")} alt="" className="esc-faixa__lumi"/>
-      <span className="esc-faixa__texto">
-        <span className="esc-faixa__titulo">{titulo}</span>
-        <span className="esc-faixa__sub">{texto}</span>
-      </span>
-      <Icone n="seta"/>
-    </button>
-  );
-}
+const ATALHOS = [["sessao", "O Lumi"], ["adivinha", "O clima"], ["match", "Nós dois"], ["roleta", "A sorte"]];
 
-function Fatos({ itens }) {
+/**
+ * "Não conseguem decidir?", no Início e na Lista: os quatro jeitos no balcão, a um toque
+ * de cada um. onAbrir(jeito) entra direto; sem jeito, abre a tela que explica todos.
+ * Com `seguir`, um atalho flutua quando a faixa sai da tela.
+ */
+export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false }) {
+  const faixa = useRef(null);
+  const [passou, setPassou] = useState(false);
+  useEffect(() => {
+    if (!seguir || !faixa.current || !("IntersectionObserver" in window)) return;
+    // só depois que a faixa sobe e some: ela embaixo da dobra ainda não foi vista
+    const olho = new IntersectionObserver(([e]) => setPassou(!e.isIntersecting && e.boundingClientRect.top < 0));
+    olho.observe(faixa.current);
+    return () => olho.disconnect();
+  }, [seguir]);
+  const artes = {
+    sessao: <ArteSalas cartazes={cartazes}/>, adivinha: <ArteParede cartazes={cartazes}/>,
+    match: <ArteIngresso iniciais={iniciais}/>, roleta: <ArteRoleta/>,
+  };
   return (
-    <span className="esc__fatos">
-      {itens.map(([icone, texto]) => <span key={texto}><Icone n={icone}/>{texto}</span>)}
-    </span>
+    <section ref={faixa} className="esc-faixa" aria-labelledby="esc-faixa-titulo">
+      <button type="button" className="esc-faixa__topo" onClick={() => onAbrir()}>
+        <span>
+          <span id="esc-faixa-titulo" className="esc-faixa__titulo">Não conseguem decidir?</span>
+          <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>
+        </span>
+        <img src={lumiSrc("thinking")} alt="" className="esc-faixa__lumi"/>
+      </button>
+      <div className="esc-faixa__balcao">
+        {ATALHOS.map(([id, rotulo]) => (
+          <button key={id} type="button" className="esc-faixa__jeito" onClick={() => onAbrir(id)}>
+            <span className="esc-faixa__objeto">{artes[id]}</span>
+            <span className="esc-faixa__placa">{rotulo}</span>
+          </button>
+        ))}
+      </div>
+      {seguir && passou && createPortal(
+        <button type="button" className="esc-atalho" onClick={() => onAbrir()}>
+          <img src={lumiSrc("headNeutral")} alt=""/>Não conseguem decidir?
+        </button>, document.body)}
+    </section>
   );
 }
 
@@ -174,10 +139,14 @@ function ArteSalas({ cartazes = [] }) {
 }
 
 const ACESOS = new Set([1, 6, 8, 11]);
-function ArteParede() {
+function ArteParede({ cartazes = [] }) {
+  const acesos = [...ACESOS];
   return (
     <span className="arte-parede" aria-hidden="true">
-      {Array.from({ length: 12 }, (_, i) => <i key={i} className={ACESOS.has(i) ? "acesa" : ""}/>)}
+      {Array.from({ length: 12 }, (_, i) => {
+        const capa = cartazes[acesos.indexOf(i)];
+        return <i key={i} className={ACESOS.has(i) ? "acesa" : ""}>{ACESOS.has(i) && capa && <img src={`${TMDB_MINI}${capa}`} alt=""/>}</i>;
+      })}
     </span>
   );
 }
@@ -216,12 +185,6 @@ function ArteRoleta() {
 
 const CAMINHOS = {
   voltar: "M19 12H5M12 19l-7-7 7-7",
-  seta: "M9 6l6 6-6 6",
-  relogio: "M12 7v5l3 2M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0z",
-  pessoas: "M16 19v-1a4 4 0 0 0-4-4H7a4 4 0 0 0-4 4v1M9.5 10a3 3 0 1 0 0-6 3 3 0 0 0 0 6zM21 19v-1a4 4 0 0 0-3-3.9M16 4.1a3 3 0 0 1 0 5.8",
-  lista: "M6 3h12v18l-6-4-6 4z",
-  coracao: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z",
-  balao: "M21 12a8 8 0 0 1-11.6 7.1L4 20.5l1.4-4.6A8 8 0 1 1 21 12z",
 };
 function Icone({ n }) {
   return (

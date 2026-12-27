@@ -3,6 +3,7 @@ import { createPortal } from "react-dom";
 import { TMDB_IMG } from "../tmdb.js";
 import { lumiSrc } from "../lumi.jsx";
 import useBackClose from "./useBackClose.js";
+import CabecaDoJogo from "./CabecaDoJogo.jsx";
 import "./programacao.css";
 import "./roleta.css";
 
@@ -25,7 +26,7 @@ const encurtar = (s, max = 16) => (s.length > max ? `${s.slice(0, max - 1).trimE
  * a moldura de lâmpadas da cabine, que corre enquanto gira; o sorteado aparece
  * no cartaz aceso.
  */
-export default function Roleta({ watchlist, onClose, onRegistrar }) {
+export default function Roleta({ watchlist, onClose, onRegistrar, onOutroJeito }) {
   useBackClose(onClose);
   const [tipo, setTipo] = useState("all");
   const [rotacao, setRotacao] = useState(0);
@@ -68,10 +69,7 @@ export default function Roleta({ watchlist, onClose, onRegistrar }) {
   return createPortal(
     <div className="subpage prog rol">
       <div className="subpage__inner prog__inner">
-        <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar"><Icone n="voltar"/></button>
-          <h1 className="cfg-title">Roleta da lista</h1>
-        </div>
+        <CabecaDoJogo titulo="Roleta da lista" quem="A sorte decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
 
         {fase !== "resultado" && (
           <>
@@ -175,9 +173,3 @@ function Fatia({ item, i, n }) {
 
 const duracao = m => `${Math.floor(m / 60)}h${m % 60 ? String(m % 60).padStart(2, "0") : ""}`;
 
-const CAMINHOS = { voltar: "M19 12H5M12 19l-7-7 7-7" };
-const Icone = ({ n }) => (
-  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-    <path d={CAMINHOS[n]}/>
-  </svg>
-);

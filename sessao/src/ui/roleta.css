@@ -11,7 +11,7 @@
   width: fit-content;
   margin: 14px auto 0;
   padding: 3px;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-m);
   background: var(--veu-1);
   box-shadow: var(--anel);
 }
@@ -19,7 +19,7 @@
   min-height: 44px;
   padding: 0 16px;
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: transparent;
   color: var(--text-secondary);
   font: inherit;
@@ -30,7 +30,7 @@
 .rol__tipo:focus-visible { outline: 2px solid var(--lente); outline-offset: 2px; }
 
 /* ---------- a roda ---------- */
-.rol__roda { position: relative; width: min(86vw, 340px); margin: 22px auto 0; }
+.rol__roda { position: relative; width: min(86vw, 340px); margin: clamp(22px, 5dvh, 48px) auto 0; }
 .rol__roda::before {
   content: "";
   position: absolute;
@@ -62,7 +62,7 @@
   min-height: 54px;
   margin: 26px auto 0;
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: var(--cor-acao);
   color: var(--cor-acao-texto);
   font: inherit;

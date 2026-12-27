@@ -10,25 +10,3 @@ body {
 
 input[type=date]::-webkit-calendar-picker-indicator { filter: invert(1) opacity(.4); }
 select option { background: var(--bg-raised); color: var(--text-primary); }
-
-.auth-input {
-  background: var(--veu-1);
-  border: 1px solid var(--border-default);
-  border-radius: var(--raio-m);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  padding: 13px 16px;
-  width: 100%;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease;
-}
-
-.auth-input::placeholder {
-  color: var(--text-tertiary);
-}
-
-.auth-input:focus {
-  border-color: var(--accent);
-  box-shadow: var(--anel-luz);
-}

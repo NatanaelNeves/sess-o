@@ -99,7 +99,7 @@
 .wr__ano-botao {
   width: var(--toque-min); height: var(--toque-min);
   display: grid; place-items: center;
-  background: transparent; border: 0; border-radius: var(--raio-pilula);
+  background: transparent; border: 0; border-radius: var(--raio-botao);
   color: var(--cor-texto);
 }
 .wr__ano-botao:disabled { opacity: 0.4; cursor: default; }
@@ -139,7 +139,7 @@
 
 .wr__pilula {
   display: inline-flex; align-items: center; justify-content: center;
-  height: 52px; padding: 0 28px; border: 0; border-radius: var(--raio-pilula);
+  height: 52px; padding: 0 28px; border: 0; border-radius: var(--raio-botao);
   font-family: var(--fonte-texto); font-weight: 650; font-size: var(--tipo-16);
 }
 .wr__pilula--creme { background: var(--cor-papel); color: var(--cacau-900); box-shadow: var(--sombra-2); width: 100%; }
@@ -152,7 +152,7 @@
 .wr__linha-cartaz { display: flex; align-items: center; gap: 12px; }
 .wr__rever {
   align-self: center; min-height: var(--toque-min); padding: 0 16px;
-  background: transparent; border: 0; border-radius: var(--raio-pilula);
+  background: transparent; border: 0; border-radius: var(--raio-botao);
   font-weight: 650; font-size: var(--tipo-14); color: var(--cor-texto-2);
 }
 

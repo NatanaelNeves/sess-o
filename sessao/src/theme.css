@@ -49,28 +49,6 @@ button {
   border-radius: var(--raio-pilula);
 }
 
-.auth-input {
-  background: var(--bg-raised);
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--raio-m);
-  color: var(--text-primary);
-  font-family: var(--font-body);
-  padding: 13px 16px;
-  width: 100%;
-  outline: none;
-  box-sizing: border-box;
-  transition: border-color 200ms ease, background 200ms ease, box-shadow 200ms ease, transform 200ms ease;
-}
-
-.auth-input::placeholder {
-  color: var(--text-tertiary);
-}
-
-.auth-input:focus {
-  border-color: var(--accent);
-  box-shadow: var(--anel-luz);
-}
-
 .skeleton {
   background: linear-gradient(90deg, var(--bg-raised) 25%, var(--bg-hover) 50%, var(--bg-raised) 75%);
   background-size: 400% 100%;

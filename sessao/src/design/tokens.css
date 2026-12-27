@@ -86,6 +86,7 @@
 
     /* ---- raios: só 4 ---- */
     --raio-s: 8px;     /* selos, badges de nota, miniaturas */
+    --raio-botao: 12px; /* botões e chips: canto firme, sem pílula */
     --raio-m: 14px;    /* pôsteres, campos, linhas */
     --raio-l: 20px;    /* cartões, gavetas */
     --raio-pilula: 999px; /* botões, chips */
@@ -110,6 +111,25 @@
 
     /* ---- camadas ---- */
     --z-conteudo: 1; --z-barra: 40; --z-gaveta: 60; --z-aviso: 80; --z-celebracao: 100;
+
+    /* ---- Sessão 2.0: os cenários (ui/cena/cena.css) ---- */
+    --cena-sala: #241519;
+    --cena-arquivo: #0f2122;           /* o frio do arquivo de película */
+    --cena-arquivo-luz: rgb(74 148 142 / 0.26);
+    --cena-bobina: rgb(150 214 206 / 0.09);
+    --cena-rua: #171630;               /* a noite na calçada do cinema */
+    --cena-estrela: rgb(255 244 220 / 0.7);
+    --cena-palco: #34101a;
+    --cena-holofote: rgb(255 226 178 / 0.2);
+    --cena-veludo: repeating-linear-gradient(90deg, #3f0b13 0, #7a1622 9px, #a3242f 15px, #7a1622 22px, #3f0b13 30px);
+    --cena-pelicula: #0a0607;
+    --cena-furo: #3d2d30;
+    --cena-impresso: #d99a4a;          /* os números impressos na borda da película */
+    --cena-tela: #fde8c4;
+    --cena-madeira: linear-gradient(#a8693d, #6b3c22 30%, #3d2114);   /* a prateleira da locadora */
+    --cena-lousa: #14100f;             /* a lousa da claquete */
+    --cena-papel: linear-gradient(170deg, var(--pipoca-50), #f0d8b4); /* ingresso, canhoto, foto revelada */
+    --cor-janela: #1e1316;             /* o fundo das janelas e da gaveta */
 
     /* ================================================================
        SESSÃO WRAPPED (a retrospectiva do ano): "sessão de gala".

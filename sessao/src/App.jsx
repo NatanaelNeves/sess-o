@@ -1,8 +1,8 @@
-﻿import { useState, useEffect, useRef, useMemo, useContext, Component, Fragment } from "react";
+﻿import { useState, useEffect, useRef, useMemo, useContext, Component } from "react";
 import { createPortal } from "react-dom";
 import { useCallback } from "react";
 import { auth, db } from "./firebase";
-import { TMDB_IMG, TMDB_BG, tmdbRequest, tmdbCached } from "./tmdb.js";
+import { TMDB_IMG, TMDB_BG, TMDB_MINI, TMDB_QUADRO, tmdbRequest, tmdbCached } from "./tmdb.js";
 import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn, nativeReauth, nativeSignOut } from "./nativeAuth.js";
 import { version as appVersion } from "../package.json";
 import { authErrorMessage, hasPassword, reauthWithPassword, sendReset, signInWithEmail, signUpWithEmail, validateEmailForm, MIN_PASSWORD } from "./emailAuth.js";
@@ -21,6 +21,8 @@ import "./App.css";
 import { Lumi, lumiSrc } from "./lumi.jsx";
 import { Cabine, Tela, Canhotos, Parede } from "./ui/Cabine.jsx";
 import { homeLumi } from "./ui/lumiMood.js";
+import { avisarLumi, esquecerDoLumi } from "./ui/lumiEventos.js";
+import useNovidades, { PREFIXO_VIU } from "./ui/useNovidades.js";
 import LumiCompanion from "./ui/LumiCompanion.jsx";
 import Programacao from "./ui/Programacao.jsx";
 import Match from "./ui/Match.jsx";
@@ -33,18 +35,37 @@ import Streamings from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
 import useBackClose from "./ui/useBackClose.js";
 import { useTravaRolagem, useTecladoVisivel } from "./ui/useJanela.js";
-import useRevelar from "./ui/useRevelar.js";
 import useVoltarDeslizando from "./ui/useVoltarDeslizando.js";
 import useAbas from "./ui/useAbas.js";
 import Gaveta from "./ui/Gaveta.jsx";
 import useDesktop from "./ui/useDesktop.js";
 import { ehDesktop, ordenarAbas } from "./ui/desktop.js";
 import Avisos from "./ui/Avisos.jsx";
+import Lugar from "./ui/cena/Lugar.jsx";
+import Marquise from "./ui/cena/Letreiro.jsx";
+import RoloRecente from "./ui/cena/RoloRecente.jsx";
+import Plateia from "./ui/cena/Plateia.jsx";
+import Elenco from "./ui/cena/Elenco.jsx";
+import { ConviteWrapped, PortaHistoria } from "./ui/cena/Convites.jsx";
+import Contagem from "./ui/cena/Contagem.jsx";
+import Projetor from "./ui/cena/Projetor.jsx";
+import { Saguao, DoisLugares } from "./ui/cena/Recepcao.jsx";
+import { anuncioDaSessao, folhaDeContato, proximosDias } from "./ui/cena/folha.js";
+import Estante, { Destaque, EstanteVazia } from "./ui/cena/Estante.jsx";
+import Claquete, { Juntos, Bilhete } from "./ui/cena/Registro.jsx";
+import Vitrine, { FilaDaSaga } from "./ui/cena/Vitrine.jsx";
+import Bilheteria, { Admite, Dias } from "./ui/cena/Bilheteria.jsx";
+import Comemoracao from "./ui/cena/Comemoracao.jsx";
+import { CenaTopo, Canhoto, Fala, Creditos } from "./ui/cena/Memoria.jsx";
+import TiraDeEpisodios from "./ui/cena/Episodios.jsx";
+import { caraDaEmocao } from "./ui/cena/emocoes.js";
 import useAvisos from "./ui/useAvisos.js";
+import Abertura from "./ui/Abertura.jsx";
 import "./ui/telas.css";
 import "./ui/estrelas.css";
 import NotaExterna from "./ui/NotaExterna.jsx";
 import "./ui/identity.css";
+import "./ui/botoes.css";
 import "./ui/nativo.css";
 import "./ui/desktop.css"; // por último: as regras de ≥ 1024 px vencem as do celular
 import { buildReviewPayload, canWriteReview } from "./reviewPermissions.js";
@@ -697,6 +718,9 @@ function nextEpisodeOf(last, seasons) {
 const Ic = ({ n, s=20, style={} }) => {
   const d = {
     home:     "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
+    sala:     "M3 4h18v9H3z M4 20v-1.6a2 2 0 0 1 4 0V20 M10 20v-1.6a2 2 0 0 1 4 0V20 M16 20v-1.6a2 2 0 0 1 4 0V20",
+    bobina:   "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 5.7a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M7.4 10.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M16.6 10.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M12 15.2a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M12 21h9",
+    marquise: "M3 8h18v8H3z M7 12h10 M4 4.5v.01 M9.3 4.5v.01 M14.7 4.5v.01 M20 4.5v.01 M4 19.5v.01 M9.3 19.5v.01 M14.7 19.5v.01 M20 19.5v.01",
     book:     "M4 19.5A2.5 2.5 0 0 1 6.5 17H20 M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z",
     bookmark: "M19 21l-7-5-7 5V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z",
     heart:    "M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z",
@@ -826,7 +850,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel }) => (
   <div onClick={e=>e.target===e.currentTarget&&onCancel()}
     className="modal-backdrop modal-backdrop--confirm">
     <div className="modal-panel modal-panel--confirm">
-      <div className="modal-panel__emoji">⚠️</div>
+      <img src={lumiSrc("sad")} alt="" className="modal-panel__lumi"/>
       <p className="modal-panel__copy">{message}</p>
       <div className="modal-panel__actions">
         <button onClick={onCancel} className="button button--ghost">
@@ -960,12 +984,13 @@ const VITRINE_ALTA = { titulo: "Em alta nesta semana", carregar: tmdbEmAlta };
 
 const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = "o que vocês assistiram hoje?", headLumi = "tooltip", vitrine = null }) => {
   const [q, setQ] = useState("");
-  const [vitrineRes, setVitrineRes] = useState([]);
+  const [vitrineRes, setVitrineRes] = useState(null); // null = ainda chegando
   const [res, setRes] = useState([]);
   const [loading, setLoading] = useState(false);
   const [fetching, setFetching] = useState(false);
   const [picked, setPicked] = useState(null);
   const [error, setError] = useState("");
+  const [procurado, setProcurado] = useState(""); // a última busca que já respondeu
   const inputRef = useRef();
 
   // o foco espera a janela terminar de subir: focar um campo que ainda está
@@ -983,17 +1008,20 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
   useEffect(() => {
     if (!vitrine) return;
     let vivo = true;
-    vitrine.carregar().then(r => { if (vivo) setVitrineRes(r); }).catch(() => {});
+    vitrine.carregar().then(r => { if (vivo) setVitrineRes(r); }).catch(() => { if (vivo) setVitrineRes([]); });
     return () => { vivo = false; };
   }, [vitrine]);
   useEffect(() => {
+    let vivo = true; // quem digita rápido não recebe a resposta da busca anterior
     const t = setTimeout(async () => {
-      if (q.length < 2) { setRes([]); setError(""); return; }
+      if (q.length < 2) { setRes([]); setError(""); setLoading(false); return; }
       setLoading(true);
       setError("");
       try {
-        setRes(await tmdbSearch(q));
+        const achados = await tmdbSearch(q);
+        if (vivo) setRes(achados);
       } catch (error) {
+        if (!vivo) return;
         setRes([]);
         setError(
           error.message === "TMDB_AUTH_MISSING"
@@ -1003,10 +1031,10 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
               : "Não foi possível buscar agora."
         );
       } finally {
-        setLoading(false);
+        if (vivo) { setLoading(false); setProcurado(q); }
       }
     }, 400);
-    return () => clearTimeout(t);
+    return () => { vivo = false; clearTimeout(t); };
   }, [q]);
 
   const pick = async r => {
@@ -1044,29 +1072,39 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
     }
   };
 
+  // a locadora: as capas na prateleira e o Lumi no balcão, que muda de cara com a busca
+  const digitou = q.length >= 2;
+  const nada = digitou && !loading && !error && procurado === q && res.length === 0;
+  const procurando = digitou && !error && !nada && res.length === 0;
+  const escolhido = picked ? [...res, ...(vitrineRes || [])].find(r => r.id === picked) : null;
+  const pose = escolhido ? "clapper" : procurando ? "thinking" : headLumi;
+  const prateleira = { pegando: picked, ocupado: fetching, onPegar: pick };
+
   return (
     <Overlay onClose={onClose}>
-      <Modal title="" onClose={onClose} maxW={520} className="modal-panel--busca">
+      <Modal title="" onClose={onClose} maxW={560} className="modal-panel--busca">
         {/* o título e o campo ficam presos no topo: a janela tem altura fixa e
             só os resultados mudam, então o campo nunca pula para trás do teclado */}
         <div className="ns-topo">
-          <div className="ns-head">
-            <img src={lumiSrc(headLumi)} alt=""/>
-            <div>
-              <div className="ns-head__t">{headTitle}</div>
-              <div className="ns-head__s">{headSub}</div>
+          <div className="balconista">
+            <img key={pose} src={lumiSrc(pose)} alt="" className="balconista__lumi"/>
+            <div className="balconista__txt">
+              <h2 className="balconista__titulo">{headTitle}</h2>
+              <p className="balconista__fala" aria-live="polite">
+                {escolhido ? `Pegando ${escolhido.title || escolhido.name} na prateleira…` : headSub}
+              </p>
             </div>
           </div>
 
-          <div className="search-pill" style={{ marginTop: 14 }}>
-            <span className="search-pill__icon"><Ic n="search" s={16}/></span>
+          <div className="search-pill balconista__campo">
+            <span className="search-pill__icon"><Ic n="search" s={18}/></span>
             <input ref={inputRef} value={q} onChange={e => setQ(e.target.value)}
-              placeholder="nome do filme ou série..." disabled={fetching}
+              placeholder="Nome do filme ou série" aria-label="Nome do filme ou série" disabled={fetching}
               enterKeyHint="search" autoComplete="off" autoCorrect="off" spellCheck={false}/>
             {loading && <span className="quick-add-card__spin"/>}
             {q && !loading && (
               <button className="search-pill__clear" onClick={() => { setQ(""); setRes([]); inputRef.current?.focus({ preventScroll: true }); }} aria-label="Limpar">
-                <Ic n="x" s={14}/>
+                <Ic n="x" s={16}/>
               </button>
             )}
           </div>
@@ -1074,43 +1112,28 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
 
         {error && <div className="search-error">{error}</div>}
 
-        {res.length > 0 && (
-          <div className="ns-grid">
-            {res.slice(0, 6).map(r => (
-              <button key={r.id} onClick={() => !fetching && pick(r)}
-                className={`ns-result ${picked === r.id ? "ns-result--sel" : ""}`}>
-                {r.poster_path
-                  ? <img src={`${TMDB_IMG}${r.poster_path}`} alt="" className="ns-result__img"/>
-                  : <div className="ns-result__img"/>}
-                <span className="ns-result__label">
-                  {(r.title || r.name)}{(r.release_date || r.first_air_date) ? ` (${(r.release_date || r.first_air_date).slice(0, 4)})` : ""}
-                </span>
-              </button>
-            ))}
-          </div>
-        )}
+        {procurando && <EstanteVazia/>}
 
-        {/* sem nada digitado, a vitrine mostra por onde começar (ex.: o que está em cartaz) */}
-        {vitrine && q.length < 2 && vitrineRes.length > 0 && (
+        {digitou && res.length > 0 && (
           <>
-            <div className="search-vitrine">{vitrine.titulo}</div>
-            <div className="ns-grid">
-              {vitrineRes.map(r => (
-                <button key={r.id} onClick={() => !fetching && pick(r)}
-                  className={`ns-result ${picked === r.id ? "ns-result--sel" : ""}`}>
-                  <img src={`${TMDB_IMG}${r.poster_path}`} alt="" className="ns-result__img"/>
-                  <span className="ns-result__label">{r.title}</span>
-                </button>
-              ))}
-            </div>
+            <Destaque r={res[0]} {...prateleira}/>
+            {res.length > 1 && <Estante itens={res.slice(1, 7)} {...prateleira}/>}
           </>
         )}
 
-        {fetching && <div className="search-loading">O Lumi está buscando os detalhes...</div>}
-        {!fetching && q.length >= 2 && !loading && res.length === 0 && !error && (
-          <div style={{ display: "flex", alignItems: "center", gap: 12, marginTop: 18 }}>
-            <img src={lumiSrc("confuso")} alt="" style={{ width: 54, height: 54, objectFit: "contain" }}/>
-            <div className="lumi-note__text">"Hmm, não achei esse. Confere o nome?"</div>
+        {/* sem nada digitado, a vitrine mostra por onde começar (ex.: o que está em cartaz) */}
+        {!digitou && vitrine && vitrineRes?.length !== 0 && (
+          <>
+            <h3 className="estante-placa">{vitrine.titulo}</h3>
+            {vitrineRes ? <Estante itens={vitrineRes} {...prateleira}/> : <EstanteVazia/>}
+          </>
+        )}
+
+        {nada && (
+          <div className="sem-achado">
+            <img src={lumiSrc("confuso")} alt=""/>
+            <p className="sem-achado__fala">“Procurei em todas as prateleiras e nada.”</p>
+            <p>Confiram o nome ou tentem o título original.</p>
           </div>
         )}
       </Modal>
@@ -1180,9 +1203,9 @@ const WL_STATE_META = {
 const countdownCopy = d => {
   const dd = daysUntil(d);
   if (dd === null) return "";
-  if (dd > 1) return `Faltam ${dd} dias ❤️`;
-  if (dd === 1) return "Amanhã é o dia ❤️";
-  if (dd === 0) return "Hoje é o dia 🍿";
+  if (dd > 1) return `Faltam ${dd} dias`;
+  if (dd === 1) return "Amanhã é o dia";
+  if (dd === 0) return "Hoje é o dia";
   if (dd === -1) return "Foi ontem — já assistiram?";
   return `Passou há ${Math.abs(dd)} dias`;
 };
@@ -1212,7 +1235,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
   const [step, setStep] = useState(initial?.movie ? 1 : 0);
   const [movie, setMovie] = useState(initial?.movie || null);
   const [where, setWhere] = useState(initial?.where || "streaming");
-  const [date, setDate] = useState(initial?.date || new Date().toISOString().slice(0, 10));
+  const [date, setDate] = useState(initial?.date || isoLocal(new Date()));
   // detalhes + álbum da ida ao cinema (herdados do plano quando vem da watchlist)
   const [venue, setVenue] = useState(initial?.venue || "");
   const [cinemaTime, setCinemaTime] = useState(initial?.cinemaTime || initial?.time || "");
@@ -1319,19 +1342,26 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
 
   // o Lumi acompanha o preenchimento — pequeno companheiro, não decoração
   const companion = myRating > 0 && myText.trim()
-    ? { mood: "loving", text: "Mais uma lembrança quase guardada ❤" }
+    ? { mood: "loving", text: "Mais uma lembrança quase guardada" }
     : myRating > 0
-      ? { mood: "excited", text: "Agora me conta o que você achou ✍️" }
+      ? { mood: "excited", text: "Agora me conta o que você achou" }
       : emotions.length > 0
-        ? { mood: "veryHappy", text: "Essa virou uma noite especial ✦" }
-        : { mood: "winking", text: "Boa escolha 👀" };
+        ? { mood: "veryHappy", text: "Essa virou uma noite especial. E a nota?" }
+        : { mood: "winking", text: "Boa escolha. Quantas estrelas?" };
 
-  // progresso da história: filme → emoções → avaliação → guardar
-  const flowSteps = [
-    { label: "Filme", done: true },
-    { label: "Emoções", done: emotions.length > 0 },
-    { label: "Avaliação", done: myRating > 0 },
-    { label: "Guardar", done: false },
+  // o que já está escrito na claquete
+  const [[hoje, ontem]] = useState(() => { const h = new Date(); const o = new Date(); o.setDate(o.getDate() - 1); return [isoLocal(h), isoLocal(o)]; });
+  const localDaClaquete = where === "cinema" && venue.trim() ? venue.trim() : WHERE_OPTIONS.find(o => o.value === where)?.label;
+  const campos = [
+    { rotulo: "Data", chave: date, valor: date ? dataCurta(date).replace(" de ", " ") : null },
+    { rotulo: "Local", chave: where, valor: localDaClaquete },
+    { rotulo: "Clima", chave: emotions.join(), valor: emotions.length > 0 && (
+      <span className="claquete__caras">
+        {emotions.slice(0, emotions.length > 3 ? 2 : 3).map(id => <img key={id} src={lumiSrc(caraDaEmocao(id))} alt={emotionById(id)?.label || ""}/>)}
+        {emotions.length > 3 && <small>+{emotions.length - 2}</small>}
+      </span>
+    ) },
+    { rotulo: "Nota", chave: myRating > 0 ? "sim" : "nao", valor: myRating > 0 ? `★ ${notaEstrelas(myRating)}` : null },
   ];
 
   const handleSave = async () => {
@@ -1392,54 +1422,22 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
     });
   };
 
-  if (step === 0) return <SearchModal onSelect={m => { setMovie(m); setStep(1); }} onClose={onClose}/>;
+  if (step === 0) return <SearchModal onSelect={m => { setMovie(m); setStep(1); }} onClose={onClose} vitrine={VITRINE_ALTA}/>;
 
   const runtimeLabel = movie.runtime ? `${Math.floor(movie.runtime / 60)}h${movie.runtime % 60 ? String(movie.runtime % 60).padStart(2, "0") : ""}` : null;
 
   return (
     <Overlay onClose={onClose}>
-      <Modal title="" onClose={onClose} maxW={520}
+      <Modal title="" onClose={onClose} maxW={560}
         banner={(
-          <div className={`ns-hero ${clap ? "ns-hero--bateu" : ""}`}>
-            {/* a claquete: bate quando a memória é guardada */}
-            <div className="claquete" aria-hidden="true"><span className="claquete__braco"/><span className="claquete__base"/></div>
-            {movie.backdrop && <img src={`${TMDB_BG}${movie.backdrop}`} alt="" className="ns-hero__bg"/>}
-            <div className="ns-hero__fade"/>
-            {!initial && <button onClick={() => setStep(0)} className="ns-hero__switch">↺ trocar</button>}
-            <div className="ns-hero__row">
-              {movie.poster
-                ? <img src={`${TMDB_IMG}${movie.poster}`} alt="" className="ns-hero__poster"/>
-                : <div className="ns-hero__poster ns-hero__poster--fallback"><Ic n="film" s={24}/></div>}
-              <div className="ns-hero__body">
-                <div className="ns-hero__eyebrow">{title || "Cena da noite"}</div>
-                <div className="ns-hero__title">{movie.title}</div>
-                <div className="ns-hero__meta">
-                  {[movie.year, generosEmTexto(movie.genres, 2), runtimeLabel].filter(Boolean).join(" · ")}
-                  {notaExterna(movie.tmdbRating) && <> · <NotaExterna valor={movie.tmdbRating}/></>}
-                </div>
-              </div>
-            </div>
-          </div>
+          <Claquete rotulo={title || "Cena da noite"} titulo={movie.title} poster={movie.poster} fundo={movie.backdrop}
+            meta={<>
+              {[movie.year, generosEmTexto(movie.genres, 2), runtimeLabel].filter(Boolean).join(" · ")}
+              {notaExterna(movie.tmdbRating) && <> · <NotaExterna valor={movie.tmdbRating}/></>}
+            </>}
+            campos={campos} bateu={clap} onTrocar={initial ? undefined : () => setStep(0)}/>
         )}
       >
-        {/* a tela é longa — progresso da história */}
-        <div className="ns-progress">
-          {flowSteps.map((s, i) => (
-            <Fragment key={s.label}>
-              {i > 0 && <span className={`ns-progress__line ${flowSteps[i - 1].done && s.done ? "ns-progress__line--done" : ""}`}/>}
-              <span className={`ns-progress__step ${s.done ? "ns-progress__step--done" : ""}`}>
-                <span className="ns-progress__dot"/>
-                <span className="ns-progress__label">{s.label}</span>
-              </span>
-            </Fragment>
-          ))}
-        </div>
-
-        {/* o Lumi acompanha o preenchimento */}
-        <div className="ns-companion">
-          <LumiCompanion mood={companion.mood} line={companion.text} size={60} className="lumi-co--inline" talk={prefs?.lumiComments !== false}/>
-        </div>
-
         {movie.type === "tv" && (
           <>
             <div className="ns-q">Como está a série?</div>
@@ -1463,127 +1461,86 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
           </>
         )}
 
-        {/* ❤️ assistimos juntos? — card premium, entra nas estatísticas do casal */}
-        <div className="ns-q">Assistimos juntos?</div>
-        <button type="button" onClick={() => setTogether(t => !t)}
-          className={`together-toggle ${together ? "together-toggle--on" : ""}`}>
-          <span className="together-toggle__check">{together ? "❤" : "○"}</span>
-          <span className="together-toggle__body">
-            <span className="together-toggle__title">Assistimos juntos</span>
-            <span className="together-toggle__sub">Só entra nas estatísticas do casal</span>
-          </span>
-        </button>
-
-        {/* 📍 onde assistimos? */}
-        <div className="ns-q">Onde assistimos?</div>
-        <div className="ns-where">
+        <div className="ns-q">Onde foi a sessão?</div>
+        <div className="onde" role="radiogroup" aria-label="Onde foi a sessão">
           {WHERE_OPTIONS.map(o => (
-            <button key={o.value} type="button"
-              className={`ns-where-chip ${where === o.value ? "ns-where-chip--on" : ""}`}
+            <button key={o.value} type="button" role="radio" aria-checked={where === o.value}
+              className={`onde__op ${where === o.value ? "onde__op--on" : ""}`}
               onClick={() => setWhere(o.value)}>
-              <Ic n={o.icone} s={16}/>{o.label}
+              <Ic n={o.icone} s={22}/><span>{o.label}</span>
+            </button>
+          ))}
+        </div>
+        {where === "cinema" && (
+          <Bilhete sala={venue} hora={cinemaTime} lugares={seats} especial={imax}
+            onSala={setVenue} onHora={setCinemaTime} onLugares={setSeats} onEspecial={setImax}/>
+        )}
+
+        <div className="ns-q">Quando aconteceu?</div>
+        <div className="quando">
+          {[[hoje, "Hoje"], [ontem, "Ontem"]].map(([v, l]) => (
+            <button key={l} type="button" aria-pressed={date === v} className={`chip ${date === v ? "chip--active" : ""}`} onClick={() => setDate(v)}>{l}</button>
+          ))}
+          <Input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data da sessão"/>
+        </div>
+
+        <div className="ns-q">Assistimos juntos?</div>
+        <Juntos eu={currentUser} par={partner} juntos={together} onMudar={setTogether}/>
+
+        <div className="ns-q">Como foi essa sessão?</div>
+        <div className="ns-q__hint">Escolham quantas quiserem: elas viram o elenco do ano de vocês.</div>
+        <div className="emotion-grid">
+          {SESSION_EMOTIONS.map(em => (
+            <button key={em.id} type="button"
+              aria-pressed={emotions.includes(em.id)}
+              className={`emotion-chip ${emotions.includes(em.id) ? "emotion-chip--on" : ""}`}
+              onClick={() => toggleEmotion(em.id)}>
+              <span className="emotion-chip__cara"><img src={lumiSrc(caraDaEmocao(em.id))} alt=""/></span>
+              <span className="emotion-chip__label">{em.label}</span>
             </button>
           ))}
         </div>
 
-        {/* detalhes da ida ao cinema + álbum de fotos da memória */}
-        {where === "cinema" && (
-          <div className="ns-rate__reveal">
-            <div className="field-block field-block--wide" style={{ marginTop: 14 }}>
-              <div className="ep-input-row">
-                <label className="ep-input" style={{ flex: 2 }}><span>📍 Cinema</span>
-                  <input className="text-input" placeholder="ex.: Kinoplex" value={venue}
-                    onChange={e => setVenue(e.target.value)} style={{ textAlign: "left" }}/>
-                </label>
-                <label className="ep-input"><span>🕒 Horário</span>
-                  <input className="text-input" type="time" value={cinemaTime}
-                    onChange={e => setCinemaTime(e.target.value)}/>
-                </label>
-              </div>
-              <label className="ep-input" style={{ marginTop: 10 }}><span>🎟️ Lugares</span>
-                <input className="text-input" placeholder="ex.: H7 · H8" value={seats}
-                  onChange={e => setSeats(e.target.value)} style={{ textAlign: "left" }}/>
-              </label>
-              <button type="button" onClick={() => setImax(v => !v)}
-                className={`together-toggle ${imax ? "together-toggle--on" : ""}`} style={{ marginTop: 10 }}>
-                <span className="together-toggle__check">{imax ? "✦" : "○"}</span>
-                <span className="together-toggle__body">
-                  <span className="together-toggle__title">Sessão especial (IMAX · 3D · estreia)</span>
+        <div className="ns-q">Fotos da memória</div>
+        <div className="ns-q__hint">O casal, os ingressos, a pipoca: tudo vira parte do álbum dessa noite.</div>
+        <div className="polaroides">
+          {PHOTO_KINDS.map(k => {
+            const abrindo = !albumReady && initialKinds.includes(k.key);
+            return (
+              <label key={k.key} className={`polaroide ${photos[k.key] ? "" : "polaroide--vazia"}`}>
+                <span className="polaroide__foto">
+                  {photos[k.key]
+                    ? <img src={photos[k.key]} alt={k.label}/>
+                    : uploading === k.key || abrindo ? <span className="polaroide__gira"/> : <Ic n={k.icone} s={24}/>}
                 </span>
-              </button>
-            </div>
-          </div>
-        )}
-
-        <div className="field-block field-block--wide">
-          <Label>Fotos da memória</Label>
-          <div className="field-sub">O casal, os ingressos, a pipoca: tudo vira parte do álbum dessa memória.</div>
-          <div className="cine-photos">
-            {PHOTO_KINDS.map(k => (
-              <label key={k.key} className={`cine-photo ${photos[k.key] ? "cine-photo--filled" : ""}`}>
-                {photos[k.key]
-                  ? <img src={photos[k.key]} alt={k.label}/>
-                  : uploading === k.key
-                    ? <span className="cine-photo__ph"><span className="cine-photo__spin"/>preparando…</span>
-                    : !albumReady && initialKinds.includes(k.key)
-                      ? <span className="cine-photo__ph"><span className="cine-photo__spin"/>abrindo…</span>
-                      : <span className="cine-photo__ph"><span className="cine-photo__icone"><Ic n={k.icone} s={20}/></span>{k.label}</span>}
-                <input type="file" accept="image/*" hidden disabled={!!uploading}
+                <span className="polaroide__legenda">{uploading === k.key ? "Revelando…" : abrindo && !photos[k.key] ? "Abrindo…" : k.label}</span>
+                <input type="file" accept="image/*" className="sr-only" aria-label={`Foto: ${k.label}`} disabled={!!uploading}
                   onChange={e => {
                     const file = e.target.files?.[0];
                     if (file) handlePhoto(k.key, file);
                     e.target.value = "";
                   }}/>
                 {photos[k.key] && (
-                  <button type="button" className="cine-photo__x"
-                    onClick={e => { e.preventDefault(); dropPhoto(k.key); }} aria-label="Remover foto">✕</button>
+                  <button type="button" className="polaroide__tirar"
+                    onClick={e => { e.preventDefault(); dropPhoto(k.key); }} aria-label={`Remover a foto: ${k.label}`}><Ic n="x" s={16}/></button>
                 )}
               </label>
-            ))}
-          </div>
+            );
+          })}
         </div>
 
-        {/* 📅 quando aconteceu? */}
-        <div className="ns-q">Quando aconteceu?</div>
-        <Input type="date" value={date} onChange={e => setDate(e.target.value)} aria-label="Data da sessão"/>
-
-        {/* 😊 como foi essa sessão? */}
-        <div className="ns-q">Como foi essa sessão?</div>
-        <div className="ns-q__hint">as emoções da noite viram estatística de vocês</div>
-        <div className="emotion-grid" style={{ marginTop: 0 }}>
-          {SESSION_EMOTIONS.map(em => (
-            <button key={em.id} type="button"
-              className={`emotion-chip ${emotions.includes(em.id) ? "emotion-chip--on" : ""}`}
-              onClick={() => toggleEmotion(em.id)}>
-              <span className="emotion-chip__emoji">{em.emoji}</span>
-              <span className="emotion-chip__label">{em.label}</span>
-            </button>
-          ))}
-        </div>
-
-        {/* bottom sheet: primeiro as estrelas, a frase vem depois */}
-        <div className="ns-sheet">
-          <img src={lumiSrc("peeking")} alt="" className="ns-sheet__lumi" aria-hidden="true"/>
-          <div className="ns-sheet__handle"/>
-
-          <div className="ns-q" style={{ margin: "10px 0 0" }}>Sua nota</div>
-          <div className="ns-rate__row">
-            <AvaGrad name={currentUser} users={users}/>
-            <Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)}/>
-          </div>
+        {/* o fecho: primeiro as estrelas, a frase vem depois; o Lumi reage ao lado */}
+        <section className="fecho" aria-label="Sua nota">
+          <LumiCompanion mood={companion.mood} line={companion.text} size={72} className="lumi-co--inline" talk={prefs?.lumiComments !== false}/>
+          <div className="fecho__estrelas"><Stars val={myRating} onChange={v => setReview(currentUser, "rating", v)}/></div>
 
           {myRating > 0 && (
-            <div className="ns-rate__reveal" key="reveal">
-              <div className="ns-q" style={{ margin: "14px 0 4px", fontSize: "var(--tipo-16)" }}>
-                O que você achou?
-              </div>
-              <div className="ns-q__hint" style={{ marginBottom: 8 }}>
-                o que você escrever aparece no acervo de vocês
-              </div>
+            <label className="fecho__frase">
+              <span>O que você achou?</span>
               <textarea value={myText} onChange={e => setReview(currentUser, "text", e.target.value)}
-                placeholder={movie.type === "tv" ? "o que você achou da série..." : "o que você achou do filme..."} rows={2}
+                placeholder={movie.type === "tv" ? "A frase que resume a série para você" : "A frase que resume o filme para você"} rows={2}
                 className="review-card__textarea"/>
-            </div>
+            </label>
           )}
 
           <NotaDoCasal
@@ -1591,11 +1548,10 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
             partner={partner ? { name: partner, rating: partnerRating } : null}
             verdict={myRating && partnerRating ? coupleVerdict(Math.abs(myRating - partnerRating)).label : null}/>
 
-          <button onClick={handleSave} disabled={saving} className="pill pill--primary pill--block" style={{ marginTop: 16 }}>
-            {saving ? "Enviando…" : "Guardar essa memória"}
+          <button onClick={handleSave} disabled={saving} className="pill pill--primary pill--block fecho__guardar">
+            {saving ? "Guardando…" : "Guardar essa memória"}
           </button>
-          <div className="ns-cta-sub">Ela fará parte da história de vocês.</div>
-        </div>
+        </section>
       </Modal>
     </Overlay>
   );
@@ -1616,7 +1572,15 @@ const AddWatchlistModal = ({ currentUser, onSave, onSaveSaga, onClose }) => {
   const [priority, setPriority] = useState("normal");
   const [note, setNote] = useState("");
   const [mode, setMode] = useState("single"); // single | saga
-  const [savingSaga, setSavingSaga] = useState(false);
+  const [guardando, setGuardando] = useState(false);
+  const [partes, setPartes] = useState([]); // os filmes da saga, para mostrar os cartazes
+  const colecao = movie?.collection?.id;
+  useEffect(() => {
+    if (!colecao) return;
+    let vivo = true;
+    tmdbCollection(colecao).then(c => { if (vivo) setPartes(c.parts); }).catch(() => {});
+    return () => { vivo = false; };
+  }, [colecao]);
 
   if (step === 0) return (
     <SearchModal onSelect={m => { setMovie(m); setMode(m.collection ? "single" : "single"); setStep(1); }} onClose={onClose}
@@ -1627,85 +1591,80 @@ const AddWatchlistModal = ({ currentUser, onSave, onSaveSaga, onClose }) => {
   const hasSaga = !!movie.collection?.id;
   const sagaName = hasSaga ? sagaCleanName(movie.collection.name) : "";
 
+  const saga = mode === "saga" && hasSaga;
+  const nivel = VONTADES.find(([v]) => v === priority)[2];
+
   const submit = async () => {
-    if (mode === "saga" && hasSaga && onSaveSaga) {
-      setSavingSaga(true);
-      await onSaveSaga(movie.collection, { priority, suggestedBy: currentUser });
-      setSavingSaga(false);
-    } else {
-      onSave({ id: Date.now().toString(), ...movie, priority, note, suggestedBy: currentUser, wantedBy: [currentUser], addedAt: new Date().toISOString() });
+    if (guardando) return;
+    setGuardando(true);
+    // a moldura acende inteira antes de o cartaz ir para a lista
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      hapticTap();
+      await new Promise(r => setTimeout(r, 380));
+    }
+    try {
+      if (saga && onSaveSaga) await onSaveSaga(movie.collection, { priority, suggestedBy: currentUser });
+      else await onSave({ id: Date.now().toString(), ...movie, priority, note, suggestedBy: currentUser, wantedBy: [currentUser], addedAt: new Date().toISOString() });
+    } finally {
+      setGuardando(false);
     }
   };
 
   return (
     <Overlay onClose={onClose}>
       <Modal title="" onClose={onClose} maxW={460}>
-        <div className="ns-head">
-          <img src={lumiSrc(hasSaga ? "clapper" : "pointing")} alt=""/>
-          <div>
-            <div className="ns-head__t">Guardar na lista a dois</div>
-            <div className="ns-head__s">para uma próxima noite, sem data marcada</div>
-          </div>
-        </div>
-        <div className="preview-row" style={{ marginTop: 14 }}>
-          {movie.poster
-            ? <img src={`${TMDB_IMG}${movie.poster}`} alt="" className="preview-poster"/>
-            : <div className="preview-poster preview-poster--fallback"/>}
-          <div>
-            <div className="watchlist-title">{movie.title}</div>
-            <div className="preview-meta__line">{movie.type === "tv" ? "Série" : "Filme"} · {movie.year}</div>
-          </div>
-        </div>
+        <Vitrine rotulo="Guardar na lista a dois" titulo={saga ? sagaName : movie.title}
+          meta={saga ? (partes.length ? `${partes.length} filmes, em ordem` : "A saga inteira") : `${movie.type === "tv" ? "Série" : "Filme"}${movie.year ? `, ${movie.year}` : ""}`}
+          poster={movie.poster} fundo={movie.backdrop} nivel={nivel} guardando={guardando}
+          pilha={saga ? partes.filter(p => p.poster && p.poster !== movie.poster).map(p => p.poster) : []}/>
 
         {/* detecção automática de saga */}
         {hasSaga && (
           <div className="field-block">
             <p className="add-rotulo">Esse filme é de uma saga</p>
             <div className="saga-escolha" role="radiogroup" aria-label="O que guardar na lista">
-              <button type="button" role="radio" aria-checked={mode === "single"}
-                className={`saga-escolha__op ${mode === "single" ? "saga-escolha__op--on" : ""}`} onClick={() => setMode("single")}>
+              <button type="button" role="radio" aria-checked={!saga}
+                className={`saga-escolha__op ${!saga ? "saga-escolha__op--on" : ""}`} onClick={() => setMode("single")}>
                 <span className="saga-escolha__marca" aria-hidden="true"/>
                 <span className="saga-escolha__txt"><b>Só este filme</b><small>{movie.title}</small></span>
               </button>
-              <button type="button" role="radio" aria-checked={mode === "saga"}
-                className={`saga-escolha__op ${mode === "saga" ? "saga-escolha__op--on" : ""}`} onClick={() => setMode("saga")}>
+              <button type="button" role="radio" aria-checked={saga}
+                className={`saga-escolha__op ${saga ? "saga-escolha__op--on" : ""}`} onClick={() => setMode("saga")}>
                 <span className="saga-escolha__marca" aria-hidden="true"/>
                 <span className="saga-escolha__txt"><b>A saga inteira</b><small>{sagaName}, em ordem, para maratonar</small></span>
               </button>
             </div>
+            {saga && partes.length > 0 && <FilaDaSaga partes={partes}/>}
+            {saga && <p className="saga-nota">O que vocês já viram ou já guardaram não entra de novo.</p>}
           </div>
         )}
 
-        {mode === "single" && (
-          <>
-            <div className="field-block">
-              <p className="add-rotulo">Quanta vontade de ver?</p>
-              {/* a vontade acende como um termômetro: um, dois ou três corações */}
-              <div className="vontade" role="radiogroup" aria-label="Quanta vontade de ver">
-                {VONTADES.map(([v, rotulo, nivel]) => (
-                  <button key={v} type="button" role="radio" aria-checked={priority === v}
-                    className={`vontade__opcao vontade__opcao--${v} ${priority === v ? "vontade__opcao--on" : ""}`}
-                    onClick={() => setPriority(v)}>
-                    <span className="vontade__coracoes" aria-hidden="true">
-                      {[1, 2, 3].map(n => <i key={n} className={n <= nivel ? "cheio" : ""}/>)}
-                    </span>
-                    {rotulo}
-                  </button>
-                ))}
-              </div>
-            </div>
-            <div className="field-block field-block--wide">
-              <p className="add-rotulo">Por que vale a pena? <span>opcional</span></p>
-              <textarea value={note} onChange={e => setNote(e.target.value)}
-                placeholder="quem indicou, o trailer, a vontade do dia…" rows={2}
-                className="note-textarea"/>
-            </div>
-          </>
+        <div className="field-block">
+          <p className="add-rotulo">Quanta vontade de ver?</p>
+          {/* a vontade acende a vitrine: um, dois ou três corações */}
+          <div className="vontade" role="radiogroup" aria-label="Quanta vontade de ver">
+            {VONTADES.map(([v, rotulo, n]) => (
+              <button key={v} type="button" role="radio" aria-checked={priority === v}
+                className={`vontade__opcao vontade__opcao--${v} ${priority === v ? "vontade__opcao--on" : ""}`}
+                onClick={() => { hapticTap(); setPriority(v); }}>
+                <span className="vontade__coracoes" aria-hidden="true">
+                  {[1, 2, 3].map(c => <i key={c} className={c <= n ? "cheio" : ""}/>)}
+                </span>
+                {rotulo}
+              </button>
+            ))}
+          </div>
+        </div>
+        {!saga && (
+          <label className="recado">
+            <span>Por que vale a pena? <small>opcional</small></span>
+            <textarea value={note} onChange={e => setNote(e.target.value)} rows={2}
+              placeholder="quem indicou, o trailer, a vontade do dia…"/>
+          </label>
         )}
 
-        <button onClick={submit} disabled={savingSaga}
-          className="pill pill--primary pill--block" style={{ marginTop: 8 }}>
-          {savingSaga ? "Montando a maratona…" : mode === "saga" ? `Guardar a saga ${sagaName}` : "Guardar na lista"}
+        <button type="button" onClick={submit} disabled={guardando} className="pill pill--primary pill--block">
+          {guardando ? (saga ? "Montando a maratona…" : "Guardando…") : saga ? "Guardar a saga inteira" : "Guardar na lista"}
         </button>
       </Modal>
     </Overlay>
@@ -1853,8 +1812,6 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
     return () => { alive = false; };
   }, [fromWatchlist, coupleId, entryAlbumId, entryKinds]);
 
-  const poster   = entry.poster   ? `${TMDB_IMG}${entry.poster}` : null;
-  const backdrop = entry.backdrop ? `${TMDB_BG}${entry.backdrop}` : null;
   const myReview = entry.reviews?.[currentUser];
   const hasMyReview = myReview?.rating || myReview?.text;
   // com o editor da crítica aberto o "Salvar" é o botão cheio da gaveta; "Compartilhar" vira contorno
@@ -1914,7 +1871,6 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   };
 
   const fmtDur = m => m ? `${Math.floor(m / 60)}h${m % 60 > 0 ? String(m % 60).padStart(2, "0") : ""}` : null;
-  const fmtRevDate = () => dataCurta(entry.date);
 
   // insight contextual do Lumi: maior nota do casal no gênero?
   const lumiInsight = (() => {
@@ -1935,6 +1891,10 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
     return `“Vocês têm um ritmo bom. Continuem.”`;
   })();
 
+  // o número da sessão é o mesmo impresso na película do acervo
+  const posicao = [...watched].sort(maisRecenteAntes).findIndex(w => w.id === entry.id);
+  const ondeFoi = WHERE_OPTIONS.find(o => o.value === entry.where)?.label || "Em casa";
+
   // idade na watchlist (badge do design)
   const wlMonths = fromWatchlist && entry.addedAt ? Math.floor((new Date() - new Date(entry.addedAt)) / 2592000000) : 0;
 
@@ -1942,30 +1902,19 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
   return (
     <Gaveta onClose={onClose} label={entry.title}
         banner={(
-          <div className="mdetail-banner">
-            {backdrop && <img src={backdrop} alt="" className="mdetail-banner__bg"/>}
-            <div className="mdetail-banner__fade"/>
-            <div className="mdetail-banner__row">
-              {poster
-                ? <img src={poster} alt="" className="mdetail-banner__poster"/>
-                : <div className="mdetail-banner__poster"/>}
-              <div style={{ paddingBottom: 4, minWidth: 0 }}>
-                {entry.type === "tv" && !fromWatchlist && (
-                  <div className="mdetail-banner__eyebrow">Série{entry.status === "watching" ? " · assistindo juntos" : ""}</div>
-                )}
-                {fromWatchlist && wlMonths >= 1 && (
-                  <span className="wl-age-badge">na lista há {wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}</span>
-                )}
-                <div className="mdetail-banner__title">{entry.title}</div>
-                <div className="mdetail-banner__meta">
-                  {[entry.year, capitalizarGenero(entry.genres?.[0]), fmtDur(entry.runtime)].filter(Boolean).join(" · ")}
-                  {!fromWatchlist && entry.where === "cinema" && <> · <span style={{ color: "var(--lente)" }}>no cinema</span></>}
-                </div>
-              </div>
-            </div>
-          </div>
+          <CenaTopo fundo={entry.backdrop} poster={entry.poster} titulo={entry.title}
+            rotulo={entry.type === "tv" && !fromWatchlist ? `Série${entry.status === "watching" ? ", assistindo juntos" : ""}`
+              : fromWatchlist && wlMonths >= 1 ? `Na lista há ${wlMonths === 1 ? "1 mês" : `${wlMonths} meses`}` : null}
+            meta={[entry.year, generosEmTexto(entry.genres, 2), fmtDur(entry.runtime)].filter(Boolean).join(" · ")}/>
         )}
       >
+        {!fromWatchlist && (
+          <Canhoto data={entry.date || (entry.createdAt || "").slice(0, 10)}
+            lugar={entry.where === "cinema" ? entry.venue || "No cinema" : ondeFoi}
+            detalhe={entry.where === "cinema" ? [entry.time, entry.seats && `lugares ${entry.seats}`].filter(Boolean).join(", ") : ""}
+            numero={posicao >= 0 ? watched.length - posicao : null} especial={entry.where === "cinema" && entry.imax}/>
+        )}
+
         {/* a nota do casal: os dois corações na mesma régua */}
         {anyRated && (() => {
           const partnerName = users.find(u => u !== currentUser) || null;
@@ -1976,74 +1925,6 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               verdict={verdict?.label}/>
           );
         })()}
-
-        {/* ida ao cinema — onde foi essa memória */}
-        {!fromWatchlist && entry.where === "cinema" && (entry.venue || entry.seats || entry.imax) && (
-          <div className="field-block field-block--wide">
-            <div className="cine-memory-strip">
-              <span className="cine-memory-strip__icon"><Ic n="film" s={18}/></span>
-              <div>
-                <div className="cine-memory-strip__title">{entry.venue || "No cinema"}{entry.imax ? " · sessão especial ✦" : ""}</div>
-                <div className="cine-memory-strip__meta">
-                  {[fmtSessionDate(entry.date), entry.time, entry.seats && `lugares ${entry.seats}`].filter(Boolean).join(" · ")}
-                </div>
-              </div>
-            </div>
-          </div>
-        )}
-
-        {/* álbum da noite — sempre presente no acervo, mesmo vazio, pra dar
-            um caminho até as fotos em vez de só nota + crítica */}
-        {!fromWatchlist && (() => {
-          const loading = album === null && entryKinds.length > 0;
-          const shots = PHOTO_KINDS.filter(k => album?.[k.key]);
-          if (!loading && !shots.length && !onEdit) return null;
-          return (
-            <div className="field-block field-block--wide">
-              <Label>O álbum dessa noite</Label>
-              {loading ? (
-                <div className="cine-album">
-                  {entryKinds.map(k => <div key={k} className="cine-album__item cine-album__item--loading"/>)}
-                </div>
-              ) : shots.length ? (
-                <div className="cine-album">
-                  {shots.map(k => (
-                    <a key={k.key} href={album[k.key]} target="_blank" rel="noreferrer" className="cine-album__item"
-                      onClick={e => {
-                        if (!isNativeApp()) return;
-                        e.preventDefault();
-                        shareImage(album[k.key], `sessao-${k.key}.jpg`, k.label).catch(err => console.error(err));
-                      }}>
-                      <img src={album[k.key]} alt={k.label}/>
-                      <span className="cine-album__cap">{k.label}</span>
-                    </a>
-                  ))}
-                </div>
-              ) : (
-                <button type="button" className="cine-album__empty" onClick={onEdit}>
-                  <span className="cine-album__empty-icone" aria-hidden="true"><Ic n="camera" s={20}/></span>
-                  <span className="cine-album__empty-text">
-                    <strong>Nenhuma foto guardada ainda</strong>
-                    O casal, os ingressos, a pipoca: toque para guardar no álbum
-                  </span>
-                </button>
-              )}
-            </div>
-          );
-        })()}
-
-        {/* emoções da sessão */}
-        {!fromWatchlist && entry.emotions?.length > 0 && (
-          <div className="field-block field-block--wide">
-            <Label>A vibe dessa noite</Label>
-            <div className="emotion-tags">
-              {entry.emotions.map(id => {
-                const em = emotionById(id);
-                return em ? <span key={id} className="emotion-tag">{em.emoji} {em.label}</span> : null;
-              })}
-            </div>
-          </div>
-        )}
 
         {/* série: continuar assistindo */}
         {entry.type === "tv" && !fromWatchlist && onContinueEpisode && (() => {
@@ -2064,10 +1945,11 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
           return (
             <div className="field-block field-block--wide">
               <div className="ep-tracker">
-                <div className="ep-tracker__eyebrow">{last ? "Vocês pararam em" : "Progresso da série"}</div>
+                <div className="ep-tracker__eyebrow">{last ? "Vocês pararam em" : "Onde vocês estão?"}</div>
                 <div className="ep-tracker__stopped">{last ? `T${last.season} · Episódio ${last.episode}` : "Ainda sem marcador"}</div>
                 {last?.name && <div className="ep-tracker__epname">{last.name}</div>}
-                {last?.date && <div className="ep-tracker__date">Assistido {relDay(last.date)}</div>}
+                {last?.date && <div className="ep-tracker__date">Assistido {relDay(last.date).toLowerCase()}</div>}
+                {last && <TiraDeEpisodios temporada={entry.seasons?.find(t => t.season === (next || last).season)} marcador={last} proximo={next}/>}
                 {next && <div className="ep-tracker__next"><Ic n="play" s={12}/> A seguir: T{next.season} · Episódio {next.episode}</div>}
                 <button className="ep-tracker__btn" onClick={() => onContinueEpisode(entry)}>
                   {last ? "Continuar assistindo" : "Escolher onde pararam"}
@@ -2125,30 +2007,23 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
           </div>
         )}
 
-        {/* a crítica do casal — card único com linhas compactas (canvas v3) */}
-        {!fromWatchlist && entry.reviews && Object.values(entry.reviews).some(r => r.rating || r.text) && (
+        {/* a crítica do casal, como as frases de um cartaz: um de cada lado */}
+        {!fromWatchlist && users.some(u => entry.reviews?.[u]?.rating || entry.reviews?.[u]?.text) && (
           <div className="field-block field-block--wide">
             <Label>A crítica do casal</Label>
-            <div className="criticas-card">
-              {users.map(u => {
+            <div className="falas">
+              {users.map((u, i) => {
                 const rev = entry.reviews?.[u];
                 if (!rev || (!rev.rating && !rev.text) || (u === currentUser && editingMine)) return null;
+                const minha = u === currentUser;
                 return (
-                  <div key={u} className="critica-row">
-                    <AvaGrad name={u} users={users}/>
-                    <div className="critica-row__body">
-                      <div className="critica-row__head">
-                        <span className="critica-row__name">{u}</span>
-                        {fmtRevDate() && <span className="critica-row__date">{fmtRevDate()}</span>}
-                        {rev.rating > 0 && <span className="critica-row__nota"><Stars val={rev.rating} size={20}/></span>}
-                      </div>
-                      {rev.text && <p className="critica-row__text"><q>{rev.text}</q></p>}
-                      {u === currentUser && pendentes.has(entry.id) && <div className="critica-row__envio" role="status">Enviando…</div>}
-                      {u === currentUser && onSaveReview && (
-                        <button className="critica-row__editar" onClick={startEditMine}><Ic n="edit" s={13}/> Editar minha crítica</button>
-                      )}
-                    </div>
-                  </div>
+                  <Fala key={u} lado={i === 0 ? "a" : "b"} nome={u} texto={rev.text?.trim()} avatar={<AvaGrad name={u} users={users}/>}
+                    estrelas={rev.rating > 0 && <Stars val={rev.rating} size={20}/>}>
+                    {minha && pendentes.has(entry.id) && <div className="fala__envio" role="status">Enviando…</div>}
+                    {minha && onSaveReview && (
+                      <button className="fala__editar" onClick={startEditMine}><Ic n="edit" s={14}/> Editar minha crítica</button>
+                    )}
+                  </Fala>
                 );
               })}
             </div>
@@ -2198,6 +2073,50 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
           </div>
         )}
 
+        {/* o que vocês sentiram: o Lumi no papel de cada emoção */}
+        {!fromWatchlist && entry.emotions?.length > 0 && (
+          <div className="field-block field-block--wide">
+            <Label>A vibe dessa noite</Label>
+            <Elenco emocoes={entry.emotions.map(emotionById).filter(Boolean)}/>
+          </div>
+        )}
+
+        {/* álbum da noite: sempre presente no acervo, mesmo vazio, para dar um caminho até as fotos */}
+        {!fromWatchlist && (() => {
+          const loading = album === null && entryKinds.length > 0;
+          const shots = PHOTO_KINDS.filter(k => album?.[k.key]);
+          if (!loading && !shots.length && !onEdit) return null;
+          return (
+            <div className="field-block field-block--wide">
+              <Label>O álbum dessa noite</Label>
+              {loading ? (
+                <div className="polaroides">
+                  {entryKinds.map(k => <span key={k} className="polaroide polaroide--vazia"><span className="polaroide__foto"><span className="polaroide__gira"/></span><span className="polaroide__legenda">Abrindo…</span></span>)}
+                </div>
+              ) : shots.length ? (
+                <div className="polaroides">
+                  {shots.map(k => (
+                    <a key={k.key} href={album[k.key]} target="_blank" rel="noreferrer" className="polaroide"
+                      onClick={e => {
+                        if (!isNativeApp()) return;
+                        e.preventDefault();
+                        shareImage(album[k.key], `sessao-${k.key}.jpg`, k.label).catch(err => console.error(err));
+                      }}>
+                      <span className="polaroide__foto"><img src={album[k.key]} alt={k.label}/></span>
+                      <span className="polaroide__legenda">{k.label}</span>
+                    </a>
+                  ))}
+                </div>
+              ) : (
+                <button type="button" className="album-vazio" onClick={onEdit}>
+                  <span className="album-vazio__pilha" aria-hidden="true"><i/><i><Ic n="camera" s={20}/></i></span>
+                  <span className="album-vazio__txt"><b>Nenhuma foto guardada ainda</b>Toquem para colar o casal, os ingressos ou a pipoca.</span>
+                </button>
+              )}
+            </div>
+          );
+        })()}
+
         {/* onde assistir — só quando há streaming disponível */}
         {entry.tmdbId && providers?.flatrate?.length > 0 && (
           <div className="field-block field-block--wide">
@@ -2230,15 +2149,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
           </div>
         )}
 
-        {/* elenco em chips */}
-        {entry.cast?.length > 0 && (
-          <div className="field-block field-block--wide">
-            <Label>Elenco{entry.director ? ` · direção de ${entry.director}` : ""}</Label>
-            <div className="detail-tags">
-              {entry.cast.map(c => <span key={c} className="detail-tag detail-tag--muted">{c}</span>)}
-            </div>
-          </div>
-        )}
+        <Creditos direcao={entry.director} elenco={entry.cast}/>
 
         {/* rodapé: streaming + links externos */}
         {entry.tmdbId && (
@@ -2268,14 +2179,14 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               ))}
             </div>
             {!capturedDataUrl && !shareLoading && (
-              <button onClick={handleShare} className="pill pill--primary pill--block" style={{ marginTop: 12 }}>Gerar a arte ✦</button>
+              <button onClick={handleShare} className="pill pill--primary pill--block" style={{ marginTop: 12 }}>Gerar a arte</button>
             )}
             {shareLoading && <div className="share-loading">O Lumi está caprichando na arte...</div>}
             {capturedDataUrl && !shareLoading && (
               <div className="share-done">
                 <img src={capturedDataUrl} alt="" className="share-preview"/>
                 <div className="share-actions">
-                  <button onClick={handleWebShare} className="pill pill--primary" style={{ flex: 1 }}>Compartilhar nos stories ✦</button>
+                  <button onClick={handleWebShare} className="pill pill--primary" style={{ flex: 1 }}>Compartilhar nos stories</button>
                   <button onClick={handleDownload} className="pill pill--outline pill--sm">Salvar</button>
                 </div>
                 <button onClick={handleShare} className="share-reset">↺ Gerar de novo</button>
@@ -2323,7 +2234,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
                     </button>
                   )}
                   {both && (
-                    <div className="ep-toggle__hint" style={{ marginTop: 8 }}>vontade combinada — sessão marcada no coração ✦</div>
+                    <div className="ep-toggle__hint" style={{ marginTop: 8 }}>vontade combinada — sessão marcada no coração</div>
                   )}
                 </div>
               );
@@ -2332,7 +2243,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
               <div className="wl-swipe" onClick={() => onMarkWatched(entry)} role="button" tabIndex={0}>
                 <div className="wl-swipe__hint">toque para marcar como assistido</div>
                 <div className="wl-swipe__track">
-                  <div className="wl-swipe__knob">✔</div>
+                  <div className="wl-swipe__knob"><Ic n="check" s={18}/></div>
                   <span className="wl-swipe__label">Assistimos juntos →</span>
                 </div>
               </div>
@@ -2349,7 +2260,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             </>
           ) : (
             <>
-              <button className={editorAberto ? "pill pill--outline" : "pill pill--primary"} onClick={() => setShowShare(s => !s)}>Compartilhar ✦</button>
+              <button className={editorAberto ? "pill pill--outline" : "pill pill--primary"} onClick={() => setShowShare(s => !s)}>Compartilhar</button>
               {onEdit && <button className="icon-round" onClick={onEdit} aria-label="Editar"><Ic n="edit" s={16}/></button>}
               {onDelete && <button className="icon-round icon-round--muted" onClick={onDelete} aria-label="Excluir"><Ic n="trash" s={16}/></button>}
             </>
@@ -2364,7 +2275,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
 // V3 — Lumi identity components
 // ============================================================
 
-// Splash — premium first-paint while auth resolves
+// Espera curta fora da abertura (Abertura.jsx): "Tentar de novo" e a saída do diário
 const SplashScreen = ({ leaving }) => (
   <div className={`splash ${leaving ? "splash--out" : ""}`}>
     <div className="splash__glow" aria-hidden="true" />
@@ -2378,10 +2289,7 @@ const SplashScreen = ({ leaving }) => (
 // Content skeleton — shown while the couple's data streams in
 const ContentSkeleton = () => (
   <div className="v3-loading">
-    <div className="v3-loading__lumi">
-      <Lumi name="popcornFlying" size={140} breathe />
-      <div className="v3-loading__caption">"Preparando a sessão..."</div>
-    </div>
+    <Contagem legenda="Preparando a sessão..."><Lumi name="popcornFlying" size={128} breathe/></Contagem>
     <div className="skel-stack">
       <div className="skel" style={{ height: 150 }} />
       <div className="skel-row">
@@ -2404,7 +2312,7 @@ const ContentSkeleton = () => (
 // Generic Lumi state — empty / offline / error
 const LumiState = ({ lumi = "empty", title, text, quote, cta, onCta, breathe = true, ctaVariant = "primary" }) => (
   <div className="lumi-state">
-    <Lumi name={lumi} size={196} breathe={breathe} />
+    <div className="lumi-state__palco"><Lumi name={lumi} size={196} breathe={breathe} /></div>
     {title && <div className="lumi-state__title">{title}</div>}
     {text && <p className="lumi-state__text">{text}</p>}
     {quote && <div className="lumi-state__quote">{quote}</div>}
@@ -2414,68 +2322,6 @@ const LumiState = ({ lumi = "empty", title, text, quote, cta, onCta, breathe = t
         : <button className={`pill pill--${ctaVariant}`} style={{ marginTop: 24 }} onClick={onCta}>{cta}</button>
     )}
   </div>
-);
-
-// Confetti burst layer — peças geradas no module scope pra manter o render puro
-const CONFETTI_COLORS = ["#c9394a", "#c9993a", "#8fd0c0", "#8b7ec8", "#dcb464"];
-const CONFETTI_PIECES = Array.from({ length: 44 }, () => ({
-  left: Math.random() * 100,
-  delay: Math.random() * 0.6,
-  dur: 2.6 + Math.random() * 1.8,
-  color: CONFETTI_COLORS[Math.floor(Math.random() * CONFETTI_COLORS.length)],
-  rot: Math.random() * 360,
-}));
-const Confetti = ({ count = 44 }) => {
-  const pieces = CONFETTI_PIECES.slice(0, count);
-  return createPortal(
-    <div className="confetti" aria-hidden="true">
-      {pieces.map((p, i) => (
-        <i key={i} style={{
-          left: `${p.left}%`,
-          background: p.color,
-          transform: `rotate(${p.rot}deg)`,
-          animationDelay: `${p.delay}s`,
-          animationDuration: `${p.dur}s`,
-        }} />
-      ))}
-    </div>,
-    document.body
-  );
-};
-
-// Celebration modal — episode completed & milestones
-const CelebrateModal = ({ variant = "episode", lumi, eyebrow, title, quote, nextLabel, nextValue,
-  primaryLabel = "Salvar", onPrimary, secondaryLabel, onSecondary, hint, onClose, confetti = false }) => (
-  createPortal(
-    <div className="celebrate-backdrop" onClick={e => e.target === e.currentTarget && onClose?.()}>
-      {confetti && <Confetti />}
-      <div className={`celebrate ${variant === "milestone" ? "celebrate--gold" : ""}`}>
-        <div className="celebrate__glow" aria-hidden="true" />
-        {lumi && <Lumi name={lumi} size={variant === "milestone" ? 210 : 130} breathe className="celebrate__lumi" />}
-        {eyebrow && <div className="celebrate__eyebrow">{eyebrow}</div>}
-        {variant === "episode" && <div className="celebrate__check">✔</div>}
-        <div className="celebrate__title">{title}</div>
-        {quote && <div className="celebrate__quote">{quote}</div>}
-        {nextValue && (
-          <div className="celebrate__next">
-            <div className="celebrate__next-label">{nextLabel || "Próximo"}</div>
-            <div className="celebrate__next-value">{nextValue}</div>
-          </div>
-        )}
-        <div className="celebrate__actions">
-          {secondaryLabel && (
-            <button className="celebrate__btn celebrate__btn--ghost" onClick={onSecondary}>{secondaryLabel}</button>
-          )}
-          <button
-            className="celebrate__btn celebrate__btn--primary"
-            onClick={onPrimary}
-          >{primaryLabel}</button>
-        </div>
-        {hint && <div className="celebrate__hint">{hint}</div>}
-      </div>
-    </div>,
-    document.body
-  )
 );
 
 // EpisodeSheet — navegador de episódios estilo streaming (dados reais da TMDB).
@@ -2559,59 +2405,71 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
   // "Concluímos este episódio": avança o marcador e registra no ritmo (log)
   const completeEpisode = async ep => {
     setSaving(true);
-    const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: new Date().toISOString().slice(0, 10), together };
+    const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: isoLocal(new Date()), together };
     // ritmo = log recente das sessões, mantido consistente com o marcador (nada depois de ep)
     const history = (entry.episodeHistory || [])
       .filter(h => episodeWatched(h.season, h.episode, ep) && !(h.season === ep.season && h.episode === ep.episode));
     await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" });
     setSaving(false);
-    addToast?.(`Até T${ep.season} E${ep.episode} guardado ✦`, "success");
+    addToast?.(`Até T${ep.season} E${ep.episode} guardado`, "success");
     // o próximo é recalculado pelo efeito (entry.lastEpisode muda via snapshot)
   };
 
   // browse: define o marcador no episódio tocado.
   // Tudo ATÉ ele conta como assistido; episódios posteriores ficam desmarcados.
   const setMarkerTo = async ep => {
-    const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: new Date().toISOString().slice(0, 10), together };
+    const rec = { season: ep.season, episode: ep.episode, name: ep.name, date: isoLocal(new Date()), together };
     const history = (entry.episodeHistory || [])
       .filter(h => episodeWatched(h.season, h.episode, ep) && !(h.season === ep.season && h.episode === ep.episode));
     await persist({ lastEpisode: rec, episodeHistory: [...history, rec].slice(-60), status: "watching" });
     const wasBack = marker && !episodeWatched(marker.season, marker.episode, ep);
-    addToast?.(wasBack ? `Marcador recuado para T${ep.season} E${ep.episode}` : `Assistido até T${ep.season} E${ep.episode} ✦`, "info");
+    addToast?.(wasBack ? `Marcador recuado para T${ep.season} E${ep.episode}` : `Assistido até T${ep.season} E${ep.episode}`, "info");
     setMode("continue");
   };
 
   const stillUrl = p => p ? `https://image.tmdb.org/t/p/w300${p}` : null;
   const fmtAir = d => dataCurta(d, { ano: true });
 
+  const proximo = nextInfo && nextInfo !== "finished" ? nextInfo : null;
+  const continuando = mode === "continue";
+  // a tira mostra a temporada do próximo episódio (ou a última, quando acabou)
+  const naTira = continuando ? proximo?.season || marker?.season : activeSeason;
+  const totalSerie = (seasons || []).reduce((n, t) => n + (t.episodeCount || 0), 0);
+  const tira = (
+    <TiraDeEpisodios temporada={seasons?.find(t => t.season === naTira)} marcador={marker} proximo={continuando ? proximo : null}
+      resumo={marker && seasons?.length > 1 ? `${episodesWatchedCount(marker, seasons)} de ${totalSerie} na série` : ""}/>
+  );
+
+  // ao abrir a lista, ela já rola até onde vocês pararam
+  const marcaRef = useRef(null);
+  const roloRef = useRef(null);
+  useEffect(() => {
+    if (mode !== "browse" || loading) return;
+    if (marcaRef.current) marcaRef.current.scrollIntoView({ block: "center", behavior: "instant" });
+    else roloRef.current?.closest(".modal-panel__body")?.scrollTo({ top: 0, behavior: "instant" });
+  }, [mode, loading, activeSeason]);
+
   return (
     <Overlay onClose={onClose}>
-      <Modal title="" onClose={onClose} maxW={480}>
-        <div className="ns-head">
-          <img src={lumiSrc("holdingPopcorn")} alt=""/>
-          <div>
-            <div className="ns-head__t">Continuar assistindo</div>
-            <div className="ns-head__s">{entry.title}</div>
-          </div>
-        </div>
+      <Modal title="" onClose={onClose} maxW={560} className="modal-panel--episodios"
+        banner={continuando && proximo ? (
+          <CenaTopo src={proximo.still ? `${TMDB_QUADRO}${proximo.still}` : null} fundo={entry.backdrop} carregando={loading}
+            rotulo={`A seguir em ${entry.title}`} titulo={proximo.name}
+            meta={[`Temporada ${proximo.season}, episódio ${proximo.episode}`, proximo.airDate && fmtAir(proximo.airDate)].filter(Boolean).join(" · ")}/>
+        ) : (
+          <CenaTopo baixa fundo={entry.backdrop} titulo={entry.title} carregando={continuando && loading}
+            meta={continuando ? null : marker ? "Toquem no último episódio que vocês viram" : "Em que episódio vocês estão?"}/>
+        )}>
 
-        {/* CONTINUE — hero do próximo episódio */}
-        {mode === "continue" && (
+        {/* CONTINUAR: o próximo episódio em cartaz */}
+        {continuando && (
           <>
-            {marker && (
-              <div className="ep-marker">
-                <span className="ep-marker__check"><Ic n="check" s={12}/></span>
-                Vocês pararam em <strong>T{marker.season} · E{marker.episode}</strong>
-                {marker.name ? ` — ${marker.name}` : ""}
-              </div>
-            )}
-
-            {loading && <div className="ep-hero ep-hero--loading"><div className="skel" style={{ height: 150 }}/></div>}
+            {tira}
 
             {!loading && nextInfo === "finished" && (
               <div className="ep-finished">
                 <Lumi name="celebrating" size={140} breathe/>
-                <div className="ep-finished__title">Vocês maratonaram tudo ✦</div>
+                <div className="ep-finished__title">Vocês maratonaram tudo</div>
                 <div className="ep-finished__sub">Acabou a série. Que jornada a dois.</div>
                 <button className="pill pill--outline pill--block" style={{ marginTop: 18 }} onClick={() => setMode("browse")}>
                   Rever os episódios
@@ -2619,46 +2477,32 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
               </div>
             )}
 
-            {!loading && nextInfo && nextInfo !== "finished" && (
+            {proximo && (
               <>
-                <div className="ep-hero">
-                  <div className="ep-hero__still">
-                    {stillUrl(nextInfo.still)
-                      ? <img src={stillUrl(nextInfo.still)} alt=""/>
-                      : <div className="ep-hero__still-fallback"><Ic n="play" s={30}/></div>}
-                    <span className="ep-hero__badge">A seguir</span>
-                  </div>
-                  <div className="ep-hero__body">
-                    <div className="ep-hero__eyebrow">T{nextInfo.season} · Episódio {nextInfo.episode}</div>
-                    <div className="ep-hero__title">{nextInfo.name}</div>
-                    {nextInfo.airDate && <div className="ep-hero__air">{fmtAir(nextInfo.airDate)}</div>}
-                    {nextInfo.overview && <p className="ep-hero__overview">{nextInfo.overview}</p>}
-                  </div>
-                </div>
-
-                <button className="pill pill--primary pill--block" style={{ marginTop: 16 }} disabled={saving}
-                  onClick={() => completeEpisode(nextInfo)}>
-                  {saving ? "Guardando…" : "Concluímos este episódio"}
+                {proximo.overview && <p className="ep-sinopse">{proximo.overview}</p>}
+                <button className="pill pill--primary pill--block ep-concluir" disabled={saving || loading}
+                  onClick={() => completeEpisode(proximo)}>
+                  <Ic n="check" s={18}/>{saving ? "Guardando…" : "Vimos este episódio"}
                 </button>
-                <button className="pill pill--outline pill--block" style={{ marginTop: 10 }} onClick={() => setMode("browse")}>
-                  Alterar marcador
+                <button className="pill pill--outline pill--block ep-ajustar" onClick={() => setMode("browse")}>
+                  Paramos em outro
                 </button>
-                <div className="ep-toggle__hint ep-toggle__hint--icone" style={{ marginTop: 10 }}>
-                  {together ? <><Ic n="heart" s={13}/> Contando como assistido juntos</> : "Marcado como sessão individual"}
-                </div>
+                <p className="ep-juntos">
+                  {together ? <><Ic n="heart" s={14}/> Contando como assistido juntos</> : "Marcado como sessão individual"}
+                </p>
               </>
             )}
 
             {/* ritmo recente */}
             {(entry.episodeHistory || []).length > 0 && (
               <>
-                <Label>O ritmo de vocês</Label>
+                <Label>As últimas noites</Label>
                 <div className="ep-history">
                   {[...(entry.episodeHistory || [])].slice(-4).reverse().map((h, i) => (
                     <div key={i} className="ep-history__row">
                       <span className="ep-history__check"><Ic n="check" s={12}/></span>
-                      <span className="ep-history__label">T{h.season}E{h.episode}{h.name ? ` · ${h.name}` : ""}</span>
-                      <span className="ep-history__when">{h.date ? fmtAir(h.date) : ""}</span>
+                      <span className="ep-history__label">{h.name || `Episódio ${h.episode}`}<small>T{h.season} E{h.episode}</small></span>
+                      <span className="ep-history__when">{h.date ? dataCurta(h.date) : ""}</span>
                     </div>
                   ))}
                 </div>
@@ -2667,61 +2511,55 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
           </>
         )}
 
-        {/* BROWSE — lista real de temporadas/episódios */}
+        {/* ESCOLHER: a temporada inteira como rolo de filme */}
         {mode === "browse" && (
           <>
-            <div className="ep-browse-hint">
-              {marker
-                ? "Toque no último episódio que vocês assistiram — tudo antes dele conta como visto"
-                : "Onde vocês estão na série? Toque no episódio — os anteriores contam como vistos."}
-            </div>
-
             {seasons === null ? (
-              <div className="search-loading">Buscando temporadas...</div>
+              <p className="ep-sinopse">Buscando as temporadas…</p>
             ) : seasons.length === 0 ? (
-              <div className="ep-browse-hint">Não encontramos os episódios dessa série na TMDB.</div>
+              <p className="ep-sinopse">Não encontramos os episódios dessa série no catálogo.</p>
             ) : (
               <>
-                <div className="chip-row ep-season-tabs">
-                  {seasons.map(s => (
-                    <button key={s.season} className={`chip ${activeSeason === s.season ? "chip--active" : ""}`}
-                      onClick={() => setActiveSeason(s.season)}>
-                      {s.name?.toLowerCase().startsWith("temporada") ? s.name : `T${s.season}`}
-                    </button>
-                  ))}
+                <div className="ep-temporadas">
+                  {seasons.length > 1 && (
+                    <div className="ep-temporadas__fila">
+                      {seasons.map(s => (
+                        <button key={s.season} aria-pressed={activeSeason === s.season} className={`chip ${activeSeason === s.season ? "chip--active" : ""}`}
+                          onClick={() => setActiveSeason(s.season)}>
+                          {s.name?.toLowerCase().startsWith("temporada") ? s.name : `T${s.season}`}
+                        </button>
+                      ))}
+                    </div>
+                  )}
+                  {tira}
                 </div>
 
-                {loading ? (
-                  <div className="ep-list">
-                    {[0, 1, 2, 3].map(i => <div key={i} className="skel" style={{ height: 64, borderRadius: "var(--raio-m)" }}/>)}
-                  </div>
-                ) : (
-                  <div className="ep-list">
-                    {(episodesBySeason[activeSeason] || []).map(ep => {
+                <ol ref={roloRef} className="ep-rolo" aria-busy={loading}>
+                  {loading
+                    ? [0, 1, 2, 3].map(i => <li key={i} className="ep-quadro ep-quadro--vazio"/>)
+                    : (episodesBySeason[activeSeason] || []).map(ep => {
                       const isMarker = marker && marker.season === ep.season && marker.episode === ep.episode;
                       const done = episodeWatched(ep.season, ep.episode, marker);
                       return (
-                        <button key={ep.episode} className={`ep-row ${isMarker ? "ep-row--marker" : ""} ${done && !isMarker ? "ep-row--done" : ""}`}
-                          onClick={() => setMarkerTo(ep)}>
-                          <div className="ep-row__num">{isMarker ? <span className="ep-row__marcador" aria-hidden="true"/> : done ? <Ic n="check" s={14}/> : ep.episode}</div>
-                          {stillUrl(ep.still)
-                            ? <img src={stillUrl(ep.still)} alt="" className="ep-row__still" loading="lazy"/>
-                            : <div className="ep-row__still ep-row__still--fallback"><Ic n="tv" s={16}/></div>}
-                          <div className="ep-row__body">
-                            <div className="ep-row__name">{ep.name}</div>
-                            <div className="ep-row__meta">
-                              {isMarker ? "Vocês pararam aqui" : done ? "Assistido · toque para voltar até aqui" : ep.airDate ? fmtAir(ep.airDate) : `Episódio ${ep.episode}`}
-                            </div>
-                          </div>
-                        </button>
+                        <li key={ep.episode} ref={isMarker ? marcaRef : undefined}>
+                          <button className={`ep-quadro ${isMarker ? "ep-quadro--marca" : done ? "ep-quadro--visto" : ""}`} onClick={() => setMarkerTo(ep)}>
+                            <span className="ep-quadro__foto">
+                              {stillUrl(ep.still) ? <img src={stillUrl(ep.still)} alt="" loading="lazy"/> : <Ic n="tv" s={20}/>}
+                              {done && <span className="ep-quadro__ok"><Ic n="check" s={14}/></span>}
+                            </span>
+                            <span className="ep-quadro__txt">
+                              <b>{ep.episode}. {ep.name}</b>
+                              <small>{isMarker ? "Vocês pararam aqui" : done ? "Visto" : ep.airDate ? fmtAir(ep.airDate) : "Ainda sem data"}</small>
+                            </span>
+                          </button>
+                        </li>
                       );
                     })}
-                  </div>
-                )}
+                </ol>
 
                 {marker && (
-                  <button className="pill pill--outline pill--block" style={{ marginTop: 14 }} onClick={() => setMode("continue")}>
-                    <Ic n="arrow" s={16}/> Voltar para o próximo episódio
+                  <button className="pill pill--outline pill--block ep-ajustar" onClick={() => setMode("continue")}>
+                    Voltar para o próximo episódio
                   </button>
                 )}
               </>
@@ -2736,10 +2574,10 @@ const EpisodeSheet = ({ entry, coupleId, onClose, addToast }) => {
 
 // a barra de abas: quatro abas e o + no meio; a luz da ativa desliza (useAbas)
 const ABAS = [
-  { id: "home", icone: "home", rotulo: "Início", aria: "Início" },
-  { id: "diary", icone: "book", rotulo: "Acervo", aria: "Acervo" },
+  { id: "home", icone: "sala", rotulo: "Início", aria: "Início" },
+  { id: "diary", icone: "bobina", rotulo: "Acervo", aria: "Acervo" },
   null,
-  { id: "watchlist", icone: "bookmark", rotulo: "Lista", aria: "Lista a dois" },
+  { id: "watchlist", icone: "marquise", rotulo: "Lista", aria: "Lista a dois" },
   { id: "profile", icone: null, rotulo: "Casal", aria: "Casal" },
 ];
 // na barra lateral (≥ 1024 px) o "+" vira o botão "Registrar" no pé da coluna
@@ -2791,7 +2629,7 @@ const DEMO_WATCHED = [
   demoEntry(2, { title: "La La Land", poster: "/AvMietG6xuobpSSdmVnKuTjv4bL.jpg", backdrop: "/nlPCdZlHtRNcF6C9hzUH4ebmV1w.jpg", genres: ["Romance", "Musical"], emotions: ["romantica", "choramos"] }),
   demoEntry(3, { title: "Interestelar", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", backdrop: "/8sNiAPPYU14PUepFNeSNGUTiHW.jpg", genres: ["Ficção científica"], emotions: ["choramos", "surpreendente"] }),
   demoEntry(4, { title: "Oppenheimer", poster: "/dUPQszWoRSE9FucJTbVp2bwEi9G.jpg", backdrop: "/neeNHeXjMF5fXoCJRsOmkNGC7q.jpg", emotions: ["tensa", "surpreendente"] }),
-  demoEntry(5, { title: "Retrato de uma Jovem em Chamas", poster: "/c3OkDxs7PQuLB12qiwZUDg7ZMO6.jpg", backdrop: "/ivJ5UzT6IzucLVfbZwCCwiJJoBz.jpg", emotions: ["romantica", "choramos", "favorita"] }),
+  demoEntry(5, { title: "Retrato de uma Jovem em Chamas", director: "Céline Sciamma", cast: ["Noémie Merlant", "Adèle Haenel", "Luàna Bajrami", "Valeria Golino"], poster: "/c3OkDxs7PQuLB12qiwZUDg7ZMO6.jpg", backdrop: "/ivJ5UzT6IzucLVfbZwCCwiJJoBz.jpg", emotions: ["romantica", "choramos", "favorita"] }),
   // O Senhor dos Anéis (collection 119) — só 1 de 3 assistido = maratona em andamento
   demoEntry(7, { title: "O Senhor dos Anéis: A Sociedade do Anel", tmdbId: 120, poster: "/tlvsNCwWEIgwAM23aNzTmMIcPEZ.jpg", backdrop: "/oiwc338EoBgS4sEI2ixAny4KQKg.jpg", genres: ["Fantasia"], emotions: ["favorita"], collection: { id: 119, name: "O Senhor dos Anéis — Coleção", poster: null } }),
   // mais algumas noites, para o acervo ter meses com vários cartazes
@@ -2863,9 +2701,9 @@ const redeDoDemo = () => {
 // ?v3demo&p=avisos dispara avisos de verdade na pilha; com &auto os três saem ao abrir
 const DemoAvisos = ({ avisar }) => {
   const tres = useCallback(() => {
-    avisar("Sessão registrada no acervo ✦", "success");
+    avisar("Sessão registrada no acervo", "success");
     setTimeout(() => avisar("Não foi possível guardar as fotos. A memória continua aqui — tente de novo.", "error"), 350);
-    setTimeout(() => avisar("Removido da lista", "info", { desfazer: () => avisar("Voltou para a lista ✦", "success") }), 700);
+    setTimeout(() => avisar("Removido da lista", "info", { desfazer: () => avisar("Voltou para a lista", "success") }), 700);
   }, [avisar]);
   useEffect(() => {
     if (!new URLSearchParams(window.location.search).has("auto")) return undefined;
@@ -2881,7 +2719,7 @@ const DemoAvisos = ({ avisar }) => {
       <button className="pill pill--outline" onClick={() => avisar("Não foi possível salvar a avaliação", "error")}>Erro</button>
       <button className="pill pill--outline" onClick={() => avisar("Você está offline — salvando localmente", "warning")}>Offline</button>
       <button className="pill pill--outline"
-        onClick={() => avisar("Removido do acervo", "info", { desfazer: () => avisar("Voltou para o acervo ✦", "success") })}>
+        onClick={() => avisar("Removido do acervo", "info", { desfazer: () => avisar("Voltou para o acervo", "success") })}>
         Remover com desfazer
       </button>
     </div>
@@ -2892,6 +2730,9 @@ const DemoAvisos = ({ avisar }) => {
 // a memória de rolagem e o voltar deslizando sem precisar entrar
 // &envio=lento: o "servidor" demora 7 s para responder (como com a rede travada no iPhone);
 // sem isso, responde em 0,7 s. Serve para ver o botão, a linha "Enviando…" e a barra de envio.
+// &novidade=par: 4 s depois de abrir chega uma nota do Léo; &novidade=conquista: desbloqueia uma medalha.
+const demoAntesDaNovidade = tipo => tipo === "par" ? DEMO_WATCHED.map(w => w.title === "Aftersun" ? { ...w, reviews: { Ana: w.reviews.Ana } } : w)
+  : tipo === "conquista" ? DEMO_WATCHED.filter(w => w.title !== "Fleabag") : DEMO_WATCHED;
 const DemoApp = () => {
   const { page, irPara, navRef } = useAbas();
   const lento = new URLSearchParams(window.location.search).get("envio") === "lento";
@@ -2901,28 +2742,43 @@ const DemoApp = () => {
     setPendentes(p => new Set(p).add(id));
     const escrita = new Promise(ok => setTimeout(ok, lento ? 7000 : 700));
     escrita.then(() => setPendentes(p => { const n = new Set(p); n.delete(id); return n; }));
-    return acompanharEnvio(escrita, { aoMudar });
+    const fim = await acompanharEnvio(escrita, { aoMudar });
+    const antigas = DEMO_WATCHED.find(w => w.id === id)?.reviews || {};
+    avisarLumi("nota", { minha: review.rating, dela: antigas["Léo"]?.rating, antes: antigas.Ana?.rating });
+    return fim;
   };
+  const novidade = new URLSearchParams(window.location.search).get("novidade");
+  const [memorias, setMemorias] = useState(() => demoAntesDaNovidade(novidade));
+  useEffect(() => { const t = setTimeout(() => setMemorias(DEMO_WATCHED), 4000); return () => clearTimeout(t); }, []);
+  const conquistas = useMemo(() => coupleAchievements(memorias, DEMO_USERS, DEMO_COUPLE), [memorias]);
+  useNovidades({ ativo: true, eu: "Ana", par: "Léo", parId: "demo-leo", memorias, conquistas });
+  const [checkin, setCheckin] = useState(null);
+  const abrirCheckin = item => { setCheckin(item); avisarLumi("checkin", { titulo: item.title }); };
   const [mais, setMais] = useState(false);
   const [ajustes, setAjustes] = useState(false);
+  const [jogo, setJogo] = useState(null);
+  const abrirJogo = id => setJogo(id === "sessao" ? "sugestoes" : id || "escolher");
   const demoPrefs = { lumiComments: true, fridayReminders: false, onThisDay: true };
   return (
     <PendentesCtx.Provider value={pendentes}>
     <div className="v3-shell">
+      <Lugar aba={page}/>
       <div className="app-shell__content">
         <div key={page} className="v3-page">
-          {page === "home" && <HomePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} currentUser="Ana" users={DEMO_USERS}
-            onEscolher={noop} onAdd={noop} onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
-            onOpenSettings={() => setAjustes(true)} onOpenTicket={noop} onOpenCheckin={noop} onGoWatchlist={() => irPara("watchlist")}
+          {page === "home" && <HomePage watched={memorias} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} currentUser="Ana" users={DEMO_USERS}
+            onEscolher={abrirJogo} onAdd={noop} onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
+            onOpenSettings={() => setAjustes(true)} onOpenTicket={noop} onOpenCheckin={abrirCheckin} onGoWatchlist={() => irPara("watchlist")}
             onGoDiary={() => irPara("diary")} onGoProfile={() => irPara("profile")} onEdit={noop} prefs={demoPrefs}/>}
           {page === "diary" && <DiaryPage watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop} onEdit={noop}
             onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop} onAddToWatchlist={noop} prefs={demoPrefs}/>}
           {page === "watchlist" && <WatchlistPage watchlist={DEMO_WATCHLIST} watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop}
-            onMarkWatched={noop} onEscolher={noop} onAlsoWant={noop} onPlan={noop} onOpenTicket={noop} onCheckin={noop} prefs={demoPrefs}/>}
+            onMarkWatched={noop} onEscolher={abrirJogo} onAlsoWant={noop} onPlan={noop} onOpenTicket={noop} onCheckin={noop} prefs={demoPrefs}/>}
           {page === "profile" && <ProfilePage watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} users={DEMO_USERS}
             prefs={demoPrefs} onOpenSettings={() => setAjustes(true)}/>}
         </div>
       </div>
+      {checkin && <CheckinModal item={checkin} onRegister={() => setCheckin(null)} onTicket={noop} onClose={() => setCheckin(null)}/>}
+      {jogo && demoJogos(setJogo, () => setJogo(null))[jogo]}
       {mais && <AddSheet onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
@@ -2931,6 +2787,40 @@ const DemoApp = () => {
     </div>
     </PendentesCtx.Provider>
   );
+};
+
+// os quatro jeitos de decidir e a tela que explica todos, com dados de exemplo
+const demoJogos = (abrir, fechar) => {
+  const prefs = { lumiComments: true, fridayReminders: true, onThisDay: true };
+  return {
+    escolher: <Escolher users={DEMO_USERS} watchlist={DEMO_WATCHLIST} streamings={[]}
+      onSessao={() => abrir("sugestoes")} onAdivinha={() => abrir("adivinha")} onMatch={() => abrir("match")} onRoleta={() => abrir("roleta")} onClose={fechar}/>,
+    adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={prefs} request={redeDoDemo()}
+      onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} onVeredito={async () => {}} loadVereditos={async () => new Set()} onOutroJeito={() => abrir("escolher")} onClose={fechar}/>,
+    match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={prefs} request={redeDoDemo()}
+      onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} loadVereditos={async () => new Set()} onOutroJeito={() => abrir("escolher")} onClose={fechar}/>,
+    sugestoes: <Programacao users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST}
+      streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={prefs} request={redeDoDemo()}
+      onSaveStreamings={async () => {}} onAddWatchlist={() => {}} onAlsoWant={() => {}}
+      onVeredito={async () => {}} loadVereditos={async () => new Set()} onOutroJeito={() => abrir("escolher")} onClose={fechar}/>,
+    roleta: <Roleta watchlist={Array.from({ length: 14 }, (_, i) => ({
+      id: `r${i}`, title: ["Dark", "Homem-Aranha", "Arcane", "Gente Grande", "Coringa", "Socorro!", "Rogue One", "As Crônicas de Nárnia", "Batman", "O Cavaleiro das Trevas", "Supergirl", "Interestelar", "Duna", "La La Land"][i],
+      type: i % 4 === 0 ? "tv" : "movie", runtime: 90 + i * 6, year: `20${10 + i}`,
+    }))} onClose={fechar} onRegistrar={() => {}} onOutroJeito={() => abrir("escolher")}/>,
+  };
+};
+
+// ?v3demo&p=comemorar|gala|maratona: as três comemorações
+const demoComemora = tipo => {
+  const [a, b] = [DEMO_WATCHED[2], DEMO_WATCHED[1]];
+  const base = { quadro: a, anterior: b, numero: 13, cartazes: DEMO_WATCHED.map(w => w.poster).filter(Boolean).slice(0, 5),
+    gerarArte: () => generateSharePng(a, DEMO_USERS, "story"), enviarArte: noop };
+  if (tipo === "comemorar") return { ...base, gerarArte: undefined, variant: "episode", lumi: "hearts", eyebrow: "memória registrada", title: a.title,
+    quote: `"Entrou para a história de vocês"`, primaryLabel: "Que lindo" };
+  if (tipo === "maratona") return { ...base, cartazes: DEMO_WATCHED.slice(4, 7).map(w => w.poster).filter(Boolean), variant: "milestone", lumi: "celebrating", eyebrow: "Maratona concluída",
+    title: "O Senhor dos Anéis", quote: `"3 filmes · 9h 18min juntos"`, primaryLabel: "Que jornada!", confetti: true };
+  return { ...base, variant: "milestone", lumi: "milestone100", eyebrow: "Conquista desbloqueada", title: "100 filmes",
+    quote: `"Cem histórias vividas juntos.\nQue coleção linda."`, primaryLabel: "Continuar", confetti: true };
 };
 
 const V3Demo = () => {
@@ -2946,6 +2836,9 @@ const V3Demo = () => {
   const wrappedAno = new URLSearchParams(window.location.search).get("wrapped") === "pouco" ? "2025" : "2026";
 
   // a entrada é uma página inteira, sem a barra do app
+  if (pageParam === "montar") return <CoupleSetup authUser={{ displayName: "Ana" }} onCreate={async () => {}} onJoin={async () => {}} onSignOut={noop}/>;
+  if (pageParam === "convite") return <InviteScreen inviteCode="PIPOCA42" couple={{ ...DEMO_COUPLE, name2: "" }} onContinue={noop} onSignOut={noop}/>;
+  if (pageParam === "carregando") return <div className="v3-shell"><ContentSkeleton/></div>;
   if (pageParam === "entrada" || pageParam === "entrada-convite") return (
     <Entrada onGoogle={noop} onApple={null} onEmail={noop} convite={pageParam === "entrada-convite" ? "PIPOCA42" : ""}
       onInstall={noop} onPagina={noop} contato="contato@exemplo.com"/>
@@ -2967,14 +2860,13 @@ const V3Demo = () => {
       registrar: <WatchedForm users={DEMO_USERS} currentUser="Ana" coupleId={null} addToast={noop}
         initial={{ movie: { ...DEMO_WATCHED[0], tmdbRating: "8.3" }, reviews: { Léo: { rating: 4, text: "" } } }} onSave={noop} onClose={noop}/>,
       addwl: <AddWatchlistModal users={DEMO_USERS} currentUser="Ana" onSave={noop} onSaveSaga={async()=>{}} onClose={noop}/>,
+      comemorar: <Comemoracao {...demoComemora("comemorar")} onPrimary={noop} onClose={noop}/>,
+      gala: <Comemoracao {...demoComemora("gala")} onPrimary={noop} onClose={noop}/>,
+      maratona: <Comemoracao {...demoComemora("maratona")} onPrimary={noop} onClose={noop}/>,
       cinema: <TicketModal couple={DEMO_COUPLE}
         item={{ title: "Superman", poster: null, plan: { date: "2030-07-20", time: "21:40",
           venue: "Cinemark Iguatemi · Sala 6", seats: "H7 · H8", imax: true } }}
         onEdit={noop} onClear={noop} onCheckin={noop} onRegister={noop} onClose={noop}/>,
-      roleta: <Roleta watchlist={Array.from({ length: 14 }, (_, i) => ({
-        id: `r${i}`, title: ["Dark", "Homem-Aranha", "Arcane", "Gente Grande", "Coringa", "Socorro!", "Rogue One", "As Crônicas de Nárnia", "Batman", "O Cavaleiro das Trevas", "Supergirl", "Interestelar", "Duna", "La La Land"][i],
-        type: i % 4 === 0 ? "tv" : "movie", runtime: 90 + i * 6, year: `20${10 + i}`,
-      }))} onClose={noop} onRegistrar={noop}/>,
       settings: <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED}
         prefs={demoPrefs} onPref={noop} onSaveStreamings={async () => {}} onClose={noop} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>,
       // &semstreamings mostra a escolha dos streamings antes das sugestões
@@ -2987,16 +2879,7 @@ const V3Demo = () => {
       checkin: <CheckinModal item={{ title: "Dias Perfeitos", plan: { time: "21:10", venue: "Cine Belas Artes · Sala 2", seats: "F4 · F5", imax: true } }}
         onRegister={noop} onTicket={noop} onClose={noop}/>,
       planocinema: <CinemaPlanSheet item={DEMO_WATCHLIST[0]} initial={null} novo onSave={noop} onClose={noop}/>,
-      escolher: <Escolher users={DEMO_USERS} watchlist={DEMO_WATCHLIST} streamings={[]} prefs={demoPrefs}
-        onSessao={noop} onAdivinha={noop} onMatch={noop} onRoleta={noop} onClose={noop}/>,
-      adivinha: <Adivinha users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
-        onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
-      match: <Match users={DEMO_USERS} watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST} streamings={[8, 119]} prefs={demoPrefs} request={redeDoDemo()}
-        onSaveStreamings={async () => {}} onSalvarNaLista={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
-      sugestoes: <Programacao users={DEMO_USERS} currentUser="Ana" watched={DEMO_WATCHED} watchlist={DEMO_WATCHLIST}
-        streamings={new URLSearchParams(window.location.search).has("semstreamings") ? [] : [8, 119]} prefs={demoPrefs} request={redeDoDemo()}
-        onSaveStreamings={async () => {}} onAddWatchlist={noop} onAlsoWant={noop}
-        onVeredito={async () => {}} loadVereditos={async () => new Set()} onClose={noop}/>,
+      ...demoJogos(noop, noop),
       delete: <DeleteAccountModal kind="handover" staying="Léo" onExport={noop} deleting={false} error="" onCancel={noop} onConfirm={noop}/>,
       sair: <LeaveCoupleModal kind="partner" staying="Ana" onExport={noop} leaving={false} error="" onCancel={noop} onConfirm={noop}/>,
       erro: <LumiState lumi="error" title="O diário não carregou" text={loadErrorMessage({ code: "resource-exhausted" })}
@@ -3020,10 +2903,11 @@ const V3Demo = () => {
     return (
       <div className="v3-shell">
         <Avisos avisos={avisos} onRemover={remover}/>
+        <Lugar aba={pageParam}/>
         <div className="app-shell__content">{pages[pageParam] || <div style={{ padding: 40 }}>página desconhecida</div>}</div>
         <nav className="v3-nav">
           <MarcaLateral/>
-          {ordenarAbas([["home", "home", "Início"], ["acervo", "book", "Acervo"], null, ["watchlist", "bookmark", "Lista"], ["perfil", null, "Casal"]], ehDesktop()).map((t, i) => t
+          {ordenarAbas([["home", "sala", "Início"], ["acervo", "bobina", "Acervo"], null, ["watchlist", "marquise", "Lista"], ["perfil", null, "Casal"]], ehDesktop()).map((t, i) => t
             ? <span key={t[0]} className={`v3-nav__item ${pageParam === t[0] ? "v3-nav__item--active" : ""}`}>
                 {t[1] ? <Ic n={t[1]} s={21}/> : <img src={lumiSrc(pageParam === "perfil" ? "headHappy" : "headNeutral")} alt="" className="v3-nav__lumi"/>}
                 <span className="v3-nav__label">{t[2]}</span>
@@ -3054,13 +2938,13 @@ const V3Demo = () => {
         <div className="ep-tracker__date">Assistido Ontem</div>
         <div className="ep-tracker__next">▶ Próximo: T2 · Episódio 5</div>
         <button className="ep-tracker__btn">Continuar assistindo</button>
-        <button className="ep-toggle ep-toggle--on">❤ Assistimos juntos</button>
+        <button className="ep-toggle ep-toggle--on">Assistimos juntos</button>
         <div className="ep-toggle__hint">Só conta o que vocês viram como casal</div>
       </div>
       <div className="ep-history">
         {[["T2E4","Hoje"],["T2E3","Ontem"],["T2E2","Domingo"]].map(([l,w])=>(
           <div key={l} className="ep-history__row">
-            <span className="ep-history__check">✔</span>
+            <span className="ep-history__check"><Ic n="check" s={14}/></span>
             <span className="ep-history__label">{l}</span>
             <span className="ep-history__when">{w}</span>
           </div>
@@ -3078,18 +2962,7 @@ const V3Demo = () => {
         <button className="lumi-state__cta" onClick={()=>setCeleb("episode")}>Episódio</button>
         <button className="lumi-state__cta" onClick={()=>setCeleb("milestone")}>Marco</button>
       </div>
-      {celeb === "episode" && (
-        <CelebrateModal variant="episode" lumi="holdingPopcorn" title="Episódio concluído"
-          quote={`"Mais um episódio para a coleção de vocês."`} nextLabel="Próximo" nextValue="T2 · E5"
-          primaryLabel="Salvar" hint="um toque, e a memória está guardada"
-          onPrimary={()=>setCeleb(null)} onClose={()=>setCeleb(null)}/>
-      )}
-      {celeb === "milestone" && (
-        <CelebrateModal variant="milestone" lumi="milestone100" eyebrow="Conquista desbloqueada"
-          title="100 filmes" quote={`"Cem histórias vividas juntos. Que coleção linda."`}
-          primaryLabel="Continuar" secondaryLabel="Compartilhar ✦" confetti
-          onPrimary={()=>setCeleb(null)} onSecondary={()=>setCeleb(null)} onClose={()=>setCeleb(null)}/>
-      )}
+      {celeb && <Comemoracao {...demoComemora(celeb === "episode" ? "comemorar" : "gala")} onPrimary={()=>setCeleb(null)} onClose={()=>setCeleb(null)}/>}
 
       <div className="v3-eyebrow">Empty state</div>
       <LumiState lumi="empty" title="Nenhuma sessão ainda"
@@ -3119,13 +2992,13 @@ const V3Demo = () => {
       </div>
       <div style={{ display: "flex", gap: 10, flexWrap: "wrap", marginBottom: 18 }}>
         <button className="pill pill--primary">Continuar assistindo</button>
-        <button className="pill pill--outline">Compartilhar ✦</button>
+        <button className="pill pill--outline">Compartilhar</button>
         <button className="pill pill--outline">Editar</button>
         <button className="pill pill--outline">＋ Adicionar à Lista</button>
       </div>
       <div className="chip-row" style={{ marginBottom: 18 }}>
         <span className="chip chip--active">Tudo</span><span className="chip">Filmes</span>
-        <span className="chip">Séries</span><span className="chip chip--gold">no cinema 🎟</span>
+        <span className="chip">Séries</span><span className="chip chip--gold">no cinema</span>
       </div>
 
       <div className="v3-eyebrow">Acervo grid</div>
@@ -3159,7 +3032,7 @@ const V3Demo = () => {
       <div className="wl-swipe" style={{ marginBottom: 18 }}>
         <div className="wl-swipe__hint">toque para marcar como assistido</div>
         <div className="wl-swipe__track">
-          <div className="wl-swipe__knob">✔</div>
+          <div className="wl-swipe__knob"><Ic n="check" s={18}/></div>
           <span className="wl-swipe__label">Assistimos juntos →</span>
         </div>
       </div>
@@ -3169,7 +3042,7 @@ const V3Demo = () => {
         <div className="ticket__top">
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
             <span className="ticket__brand">Sessão · admit two</span>
-            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
+            <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}></span>
           </div>
           <div className="ticket__title">Superman</div>
           <div className="ticket__venue">Cinemark Iguatemi · Sala 6</div>
@@ -3358,96 +3231,47 @@ const CoupleSetup = ({ authUser, onCreate, onJoin, onSignOut }) => {
     }
   };
 
-  const inp = {
-    background: "rgba(255,255,255,0.07)",
-    border: "1px solid var(--border-default)",
-    borderRadius: "var(--raio-m)",
-    padding: "13px 18px",
-    color: "var(--text-primary)",
-    fontSize: "var(--tipo-16)",
-    outline: "none",
-    textAlign: "center",
-    width: "100%",
-    boxSizing: "border-box",
-  };
+  const trocar = value => { setTab(value); setErr(""); };
+  const criando = tab === "create";
+  const nome = criando ? myName : joinName;
+  const pronto = criando ? !!myName.trim() : isInviteCodeValid(code) && !!joinName.trim();
 
   return (
-    <div className="auth-screen">
-      <div className="auth-card">
-        <Lumi name="waving" size={120} breathe style={{ margin: "0 auto 6px" }} alt="Lumi acenando" />
-        <h1 className="auth-title auth-title--large">
-          Sessão <span className="days-highlight">❤️</span>
-        </h1>
-        <p className="auth-subtitle">{authUser?.displayName ? `Olá, ${authUser.displayName.split(" ")[0]}!` : "Olá!"} Configure seu diário.</p>
-        {onSignOut && (
-          <button type="button" onClick={onSignOut} className="auth-signout">
-            Sair / trocar de conta
-          </button>
-        )}
-
-        <div className="auth-tabs">
+    <Saguao pose="waving"
+      titulo={criando ? "Um ingresso, dois lugares" : "Seu lugar está guardado"}
+      texto={`${authUser?.displayName ? `Olá, ${authUser.displayName.split(" ")[0]}! ` : ""}${criando
+        ? "Crie o diário e receba o código para convidar sua pessoa."
+        : "Digite o código que sua pessoa te mandou para entrar no mesmo diário."}`}
+      rodape={onSignOut && <button type="button" onClick={onSignOut} className="saguao__sair">Sair / trocar de conta</button>}>
+      <form className="ingresso-casal" onSubmit={e => { e.preventDefault(); if (pronto && !loading) (criando ? handleCreate : handleJoin)(); }}>
+        <div className="ingresso-casal__abas" role="group" aria-label="Como você vai começar">
           {[["create", "Criar casal"], ["join", "Tenho um convite"]].map(([value, label]) => (
-            <button
-              key={value}
-              onClick={() => {
-                setTab(value);
-                setErr("");
-              }}
-              className="auth-tab"
-              data-active={tab === value}
-              type="button"
-            >
-              {label}
-            </button>
+            <button key={value} type="button" aria-pressed={tab === value} onClick={() => trocar(value)}>{label}</button>
           ))}
         </div>
-
-        {tab === "create" && (
-          <div className="auth-stack">
-            <input aria-label="Seu nome" className="auth-input" value={myName} onChange={e => setMyName(e.target.value)} placeholder="Seu nome" style={inp} maxLength={40} autoComplete="name" />
-            <p className="auth-note">Você receberá um código para convidar sua pessoa</p>
-            <p className="auth-note auth-note--compact">Quando começou o relacionamento de vocês? (opcional)</p>
-            <input aria-label="Data em que o relacionamento começou" type="date" className="auth-input" value={since} onChange={e => setSince(e.target.value)} style={inp} />
-            {err && <p className="error-text" role="alert">{err}</p>}
-            <button
-              onClick={handleCreate}
-              disabled={loading || !myName.trim()}
-              className="auth-btn auth-btn--accent"
-              type="button"
-            >
-              {loading ? "Criando..." : "Criar nosso diário"}
-            </button>
-          </div>
+        <label className="ingresso-casal__campo">
+          <span>Seu nome</span>
+          <input value={nome} onChange={e => (criando ? setMyName : setJoinName)(e.target.value)} placeholder="Como sua pessoa te chama" maxLength={40} autoComplete="name"/>
+        </label>
+        {criando ? (
+          <label className="ingresso-casal__campo">
+            <span>Juntos desde (opcional)</span>
+            <input type="date" value={since} onChange={e => setSince(e.target.value)}/>
+          </label>
+        ) : (
+          <label className="ingresso-casal__campo ingresso-casal__campo--codigo">
+            <span>Código de convite</span>
+            <input value={code} onChange={e => setCode(normalizeInviteCode(e.target.value))} placeholder="PIPOCA42"
+              maxLength={INVITE_CODE_LENGTH} inputMode="text" autoCapitalize="characters" autoCorrect="off"/>
+          </label>
         )}
-
-        {tab === "join" && (
-          <div className="auth-stack">
-            <input aria-label="Seu nome" className="auth-input" value={joinName} onChange={e => setJoinName(e.target.value)} placeholder="Seu nome" style={inp} maxLength={40} autoComplete="name" />
-            <input
-              aria-label="Código de convite"
-              className="auth-input"
-              value={code}
-              onChange={e => setCode(normalizeInviteCode(e.target.value))}
-              placeholder="Código de convite"
-              style={{ ...inp, letterSpacing: 3, fontWeight: 700, fontSize: "var(--tipo-20)" }}
-              maxLength={INVITE_CODE_LENGTH}
-              inputMode="text"
-              autoCapitalize="characters"
-              autoCorrect="off"
-            />
-            {err && <p className="error-text" role="alert">{err}</p>}
-            <button
-              onClick={handleJoin}
-              disabled={loading || !isInviteCodeValid(code) || !joinName.trim()}
-              className="auth-btn auth-btn--violet"
-              type="button"
-            >
-              {loading ? "Entrando..." : "Entrar no diário"}
-            </button>
-          </div>
-        )}
-      </div>
-    </div>
+        <div className="ingresso-casal__canhoto"><DoisLugares nome={nome} par={criando ? "" : isInviteCodeValid(code) ? "Seu par" : ""}/></div>
+        {err && <p className="ingresso-casal__erro" role="alert">{err}</p>}
+        <button type="submit" disabled={loading || !pronto} className="pill pill--primary pill--block">
+          {criando ? (loading ? "Criando..." : "Criar nosso diário") : (loading ? "Entrando..." : "Entrar no diário")}
+        </button>
+      </form>
+    </Saguao>
   );
 };
 
@@ -3462,38 +3286,26 @@ const InviteScreen = ({ inviteCode, couple, onContinue, onSignOut }) => {
   };
   const shareInvite = () => shareText({ title: "Nosso diário Sessão", text: inviteText });
 
-  return <div className="auth-screen">
-    <div className="auth-card">
-      <Lumi name="celebrating" size={120} breathe style={{ margin: "0 auto 6px" }} alt="Lumi comemorando" />
-      <h2 className="auth-title" style={{ fontSize: "var(--tipo-31)", marginBottom: 8 }}>Diário criado!</h2>
-      <p className="auth-subtitle auth-callout">
-        Compartilhe o código abaixo com {couple.name1 === "?" ? "sua pessoa" : couple.name2 || "sua pessoa"} para ela entrar no diário.
-      </p>
-      <div className="invite-dash">
-        <div>
-          <div className="invite-dash__label">seu código de casal</div>
-          <div className="invite-dash__code">{inviteCode}</div>
+  const podeEnviar = canShareText();
+  return (
+    <Saguao pose="celebrating" titulo="Diário criado!"
+      texto={`Mande este código para ${couple.name1 === "?" ? "sua pessoa" : couple.name2 || "sua pessoa"} entrar no diário com você.`}
+      rodape={onSignOut && <button type="button" onClick={onSignOut} className="saguao__sair">Sair / trocar de conta</button>}>
+      <div className="ingresso-casal">
+        <div className="ingresso-casal__convite">
+          <span>código do casal</span>
+          <strong>{inviteCode}</strong>
+          <button type="button" className="cfg-ingresso__copiar" onClick={() => copyInvite().catch(() => {})}><Ic n="copy" s={14}/> {copied ? "Copiado" : "Copiar"}</button>
+          {copied && <span className="cfg-ingresso__carimbo" aria-hidden="true">Copiado!</span>}
+          <span className="sr-only" aria-live="polite">{copied ? "Código copiado" : ""}</span>
         </div>
-        <button type="button" className="invite-dash__copy" onClick={() => copyInvite().catch(() => {})}>
-          {copied ? "Copiado ✔" : "Copiar"}
-        </button>
+        <div className="ingresso-casal__canhoto"><DoisLugares nome={couple.name1 === "?" ? "" : couple.name1}/></div>
+        {podeEnviar && <button type="button" onClick={() => shareInvite().catch(() => {})} className="pill pill--primary pill--block">Enviar convite</button>}
+        <button type="button" onClick={onContinue} className={`pill pill--block ${podeEnviar ? "ingresso-casal__depois" : "pill--primary"}`}>Começar enquanto espero</button>
+        <p className="ingresso-casal__nota">Quando sua pessoa usar o código, o diário se atualiza sozinho.</p>
       </div>
-      <p className="auth-note">Quando sua pessoa usar o código, o diário será atualizado automaticamente.</p>
-      {canShareText() && (
-        <button type="button" onClick={() => shareInvite().catch(() => {})} className="auth-btn auth-btn--share">
-          Enviar convite
-        </button>
-      )}
-      <button type="button" onClick={onContinue} className="auth-btn auth-btn--violet invite-continue">
-        Começar enquanto espero
-      </button>
-      {onSignOut && (
-        <button type="button" onClick={onSignOut} className="auth-signout">
-          Sair / trocar de conta
-        </button>
-      )}
-    </div>
-  </div>;
+    </Saguao>
+  );
 };
 
 // home page — v3: a Home responde uma única pergunta, "o que faz sentido agora?" —
@@ -3662,7 +3474,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
           kicker={st === "hoje" ? "Hoje é dia de cinema" : st === "passou" ? "Sessão pendente" : "Sessão marcada"}
           title={nextSession.title}
           meta={<>{p.venue && <>{p.venue}<br/></>}{when}</>}
-          extra={<p className="tela__conta">{countdownCopy(p.date).replace(/\s*(❤️|🍿)$/u, "")}</p>}
+          extra={<p className="tela__conta">{countdownCopy(p.date)}</p>}
           actions={st === "hoje"
             ? <button type="button" className="tela-btn" onClick={() => onOpenCheckin(nextSession)}>Fazer check-in</button>
             : <button type="button" className="tela-btn" onClick={() => onOpenTicket(nextSession)}>{st === "passou" ? "Contar como foi" : "Ver ingresso"}</button>}/>
@@ -3749,17 +3561,10 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         {tela}
       </Cabine>
 
-      {onEscolher && mainCard !== "suggestion" && <FaixaEscolher onAbrir={onEscolher}/>}
+      {onEscolher && <FaixaEscolher onAbrir={onEscolher} iniciais={users.map(u => u[0])} cartazes={watchlist.filter(w => w.poster).map(w => w.poster)}/>}
 
       {wrappedAberto && (
-        <button type="button" className="story-wrapped" onClick={() => setRetroAno(anoDoWrapped)}>
-          <img src={lumiSrc("retrospective")} alt=""/>
-          <span className="story-wrapped__txt">
-            <span className="story-wrapped__title">Sessão Wrapped {anoDoWrapped}</span>
-            <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
-          </span>
-          <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
-        </button>
+        <ConviteWrapped ano={anoDoWrapped} onAbrir={() => setRetroAno(anoDoWrapped)}/>
       )}
       </div>
 
@@ -3792,6 +3597,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
 
 // timeline view
 // o dia em que a sessão aconteceu (registros antigos só têm createdAt)
+const maisRecenteAntes = (a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt);
 const diaDaSessao = e => e.date || (e.createdAt || "").slice(0, 10);
 // a nota de cada um, na ordem do casal, só de quem já deu nota
 const notasDoCasal = (e, users) => users.map(u => ({ name: u, r: e.reviews?.[u]?.rating })).filter(x => x.r);
@@ -3805,6 +3611,10 @@ const buscaCombina = (textos, termo) => {
 // a busca do acervo olha o título, os gêneros e o que o casal escreveu
 const acervoCombina = (e, termo) =>
   buscaCombina([e.title, e.originalTitle, ...(e.genres || []), ...Object.values(e.reviews || {}).map(r => r?.text)], termo);
+
+// os meses repetem tamanhos: a conta da folha fica guardada
+const folhas = new Map();
+const formas = n => { if (!folhas.has(n)) folhas.set(n, folhaDeContato(n)); return folhas.get(n); };
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
@@ -3827,18 +3637,24 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
   else if (chip === "top") items = items.filter(w => mediaEntry(w) >= 4.5);
   else if (chip === "cinema") items = items.filter(w => w.where === "cinema");
   else if (/^\d{4}$/.test(chip)) items = items.filter(w => diaDaSessao(w).startsWith(chip));
-  items.sort((a, b) => new Date(b.date || b.createdAt) - new Date(a.date || a.createdAt));
+  items.sort(maisRecenteAntes);
 
   // horas no sofá — aparece no header como no canvas v3
   const sofaHours = Math.round(watched.reduce((s, w) => s + (w.runtime || 0), 0) / 60);
 
-  // destaque: a memória mais recente vira um fotograma (só nos cartazes, sem filtros).
-  // Ela continua no rolo do mês dela: o acervo mostra tudo e a contagem do mês não mente.
-  const featured = chip === "all" && !search && view === "grid" && items.length > 0 ? items[0] : null;
-  const featuredQuote = featured ? (() => {
-    for (const u of users) { const t = featured.reviews?.[u]?.text?.trim(); if (t) return { text: t, who: u }; }
-    return null;
-  })() : null;
+  // as seis noites mais recentes viram um pedaço de película (só nos cartazes, sem filtros).
+  // Elas continuam no mês delas: o acervo mostra tudo e a contagem do mês não mente.
+  const recentes = chip === "all" && !search && view === "grid" ? items.slice(0, 6).map((e, i) => {
+    const avg = mediaEntry(e);
+    const autor = users.find(u => e.reviews?.[u]?.text?.trim());
+    return {
+      id: e.id, entry: e, titulo: e.title, imagem: e.backdrop || e.poster, numero: watched.length - i,
+      quando: `${i === 0 ? "Última sessão, " : ""}${fmtShortDate(diaDaSessao(e))}${e.where === "cinema" ? ", no cinema" : ""}`,
+      nota: avg > 0 ? notaEstrelas(avg, MEDIA_CASAL) : null,
+      critica: autor ? e.reviews[autor].text.trim() : null, autor: users.length > 1 ? autor : null,
+      notas: notasDoCasal(e, users).map(x => ({ nome: x.name, nota: notaEstrelas(x.r) })),
+    };
+  }) : [];
 
   // as sessões agrupadas por mês — cada mês é um rolo, nas duas vistas
   const anoAtual = String(new Date().getFullYear());
@@ -3955,37 +3771,10 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
         )
       ) : (
         <>
-          {/* destaque: a sessão mais recente, num fotograma */}
-          {featured && (() => {
-            const avg = mediaEntry(featured);
-            const notas = notasDoCasal(featured, users);
-            return (
-              <button className="acervo-featured fotograma" onClick={() => setSel(featured)}>
-                {featured.backdrop && <img src={`${TMDB_BG}${featured.backdrop}`} alt="" className="acervo-featured__bg"/>}
-                <span className="acervo-featured__fade"/>
-                {avg > 0 && <span className="acervo-featured__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
-                <span className="acervo-featured__title">{featured.title}</span>
-                {featuredQuote && (
-                  <span className="acervo-featured__quote">
-                    <q>{featuredQuote.text}</q>
-                    {users.length > 1 && <span className="acervo-featured__autor">{featuredQuote.who}</span>}
-                  </span>
-                )}
-                <span className="acervo-featured__rodape">
-                  <span className="acervo-featured__quando">
-                    Última sessão, {fmtShortDate(diaDaSessao(featured))}{featured.where === "cinema" ? ", no cinema" : ""}
-                  </span>
-                  {notas.length > 0 && (
-                    <span className="acervo-featured__notas">
-                      {notas.map(x => <span key={x.name} className="nota-pessoa"><span className="nota-pessoa__nome">{x.name}</span> ★ {notaEstrelas(x.r)}</span>)}
-                    </span>
-                  )}
-                </span>
-              </button>
-            );
-          })()}
+          {recentes.length > 0 && <RoloRecente itens={recentes} onSelect={setSel}/>}
 
           {/* cada mês é um rolo: o cabeçalho fica preso no topo enquanto se passa por ele */}
+          <div className={view === "grid" ? "arquivo" : undefined}>
           {reels.map(r => (
             <section key={r.key} className="faixa" aria-labelledby={`rolo-${r.key}`}>
               <h2 className="faixa__head" id={`rolo-${r.key}`}>
@@ -3995,12 +3784,17 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
               </h2>
               {view === "grid" ? (
                 <div className="acervo-grid">
-                  {r.items.map(e => {
+                  {r.items.map((e, i) => {
                     const avg = mediaEntry(e);
+                    // a folha de contato: um ou outro cartaz vira fotograma largo e o mês fecha sem buraco
+                    const forma = formas(r.items.length)[i];
+                    const critica = forma !== "alto" ? users.map(u => e.reviews?.[u]?.text?.trim()).find(Boolean) : null;
                     return (
-                      <button key={e.id} className="acervo-item" onClick={() => setSel(e)}>
+                      <button key={e.id} className={`acervo-item acervo-item--${forma}`} onClick={() => setSel(e)}>
                         <span className="acervo-item__poster">
-                          {e.poster
+                          {forma !== "alto"
+                            ? <img src={`${TMDB_QUADRO}${e.backdrop}`} alt="" loading="lazy"/>
+                            : e.poster
                             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
                             : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
                           {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
@@ -4012,6 +3806,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                           )}
                         </span>
                         <span className="acervo-item__title">{e.title}</span>
+                        {critica && <span className="acervo-item__critica">{critica}</span>}
                       </button>
                     );
                   })}
@@ -4059,6 +3854,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
               )}
             </section>
           ))}
+          </div>
           {view === "grid" && (
             <div className="acervo-curador">
               <LumiCompanion mood="curious" size={64} className="lumi-co--inline" talk={prefs?.lumiComments !== false}
@@ -4083,8 +3879,8 @@ const waitingCopy = d => {
   if (d === 1) return "esperando há 1 dia";
   if (d < 30) return `esperando há ${d} dias`;
   if (d < 90) return `esperando há ${Math.round(d / 30)} meses`;
-  if (d < 200) return `esperando há ${Math.round(d / 30)} meses 😅`;
-  return `esperando há ${Math.round(d / 30)} meses — já passou da hora 😂`;
+  if (d < 200) return `esperando há ${Math.round(d / 30)} meses`;
+  return `esperando há ${Math.round(d / 30)} meses, já passou da hora`;
 };
 
 // ---------- Planejar ida ao cinema (bottom sheet na jornada do filme) ----------
@@ -4092,13 +3888,9 @@ const waitingCopy = d => {
 const isoLocal = d => new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
 
 const CinemaPlanSheet = ({ item, initial, novo = false, onSave, onClose }) => {
-  // hoje e amanhã ficam fixos enquanto a folha está aberta
-  const [[hojeIso, amanhaIso]] = useState(() => {
-    const hoje = new Date();
-    const amanha = new Date(hoje);
-    amanha.setDate(hoje.getDate() + 1);
-    return [isoLocal(hoje), isoLocal(amanha)];
-  });
+  // os dias ficam fixos enquanto a folha está aberta
+  const [dias] = useState(() => proximosDias(new Date(), 10));
+  const [saindo, setSaindo] = useState(false);
   const [form, setForm] = useState({
     date: initial?.date || "",
     time: initial?.time || "",
@@ -4106,72 +3898,36 @@ const CinemaPlanSheet = ({ item, initial, novo = false, onSave, onClose }) => {
     seats: initial?.seats || "",
     imax: initial?.imax || false,
   });
-  const canSave = !!form.date;
-  const campo = k => e => setForm(f => ({ ...f, [k]: e.target.value }));
+  const muda = k => v => setForm(f => ({ ...f, [k]: v }));
+  const guardar = async () => {
+    if (saindo) return;
+    setSaindo(true);
+    // o ingresso se destaca antes de ir para a lista
+    if (!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+      hapticTap();
+      await new Promise(r => setTimeout(r, 420));
+    }
+    onSave({ date: form.date, time: form.time || "", venue: form.venue || "", seats: form.seats || "", imax: !!form.imax });
+  };
   return (
     <Overlay onClose={onClose}>
       <Modal title="" onClose={onClose} maxW={480}>
-        <div className="ns-head">
-          <img src={lumiSrc("cinemaSign")} alt=""/>
-          <div>
-            <div className="ns-head__t">{initial ? "Editar o ingresso" : novo ? "Marcar ida ao cinema" : "Marcar a sessão"}</div>
-            <div className="ns-head__s">
-              {novo ? "o filme entra na lista a dois já com a data" : "o filme continua na lista, agora com data marcada"}
-            </div>
-          </div>
-        </div>
+        <Bilheteria titulo={initial ? "Editar o ingresso" : novo ? "Marcar ida ao cinema" : "Marcar a sessão"}
+          fala={novo ? "o filme entra na lista a dois já com a data" : "o filme continua na lista, com data marcada"}
+          filme={item.title} anuncio={anuncioDaSessao(form.date, form.time)} lugar={form.venue.trim()}/>
 
-        {/* o ingresso costuma ser para hoje ou amanhã: um toque resolve */}
-        <div className="cine-atalhos" role="group" aria-label="Quando é a sessão">
-          {[[hojeIso, "Hoje"], [amanhaIso, "Amanhã"]].map(([d, rotulo]) => (
-            <button key={d} type="button" aria-pressed={form.date === d}
-              className={`cine-atalho ${form.date === d ? "cine-atalho--on" : ""}`}
-              onClick={() => setForm(f => ({ ...f, date: d }))}>{rotulo}</button>
-          ))}
-        </div>
+        <Dias dias={dias} valor={form.date} onEscolher={d => { hapticTap(); muda("date")(d); }}/>
 
         {/* o formulário é o próprio ingresso: vocês preenchem o papel */}
-        <div className={`ingresso-form ${form.imax ? "ingresso-form--especial" : ""}`}>
-          <div className="ingresso-form__topo">
-            {item.poster
-              ? <img src={`${TMDB_IMG}${item.poster}`} alt="" className="ingresso-form__poster"/>
-              : <span className="ingresso-form__poster ingresso-form__poster--vazio"/>}
-            <div className="ingresso-form__filme">
-              <span className="ingresso-form__marca">Sessão para dois</span>
-              <span className="ingresso-form__titulo">{item.title}</span>
-            </div>
-          </div>
-
-          <div className="ingresso-form__campos">
-            <label className="ingresso-campo"><span>Data</span>
-              <input type="date" value={form.date} onChange={campo("date")} required/>
-            </label>
-            <label className="ingresso-campo"><span>Horário</span>
-              <input type="time" value={form.time} onChange={campo("time")}/>
-            </label>
-            <label className="ingresso-campo ingresso-campo--largo"><span>Cinema e sala</span>
-              <input placeholder="Kinoplex, sala 6" value={form.venue} onChange={campo("venue")}/>
-            </label>
-            <label className="ingresso-campo ingresso-campo--largo"><span>Lugares</span>
-              <input placeholder="H7 e H8" value={form.seats} onChange={campo("seats")}/>
-            </label>
-          </div>
-
-          <div className="ingresso-form__picote" aria-hidden="true"/>
-
-          {/* sessão especial vira um carimbo no ingresso */}
-          <button type="button" className="ingresso-form__carimbo" aria-pressed={form.imax}
-            onClick={() => setForm(f => ({ ...f, imax: !f.imax }))}>
-            <span className="ingresso-form__selo">{form.imax ? "Sessão especial" : "Carimbar"}</span>
-            <span className="ingresso-form__explica">
-              {form.imax ? "IMAX, 3D ou estreia. Conta para as conquistas." : "É IMAX, 3D ou estreia? Toquem para carimbar."}
-            </span>
-          </button>
+        <div className="ingresso-inteiro">
+          <Bilhete data={form.date} onData={muda("date")} sala={form.venue} onSala={muda("venue")} hora={form.time} onHora={muda("time")}
+            lugares={form.seats} onLugares={muda("seats")} especial={form.imax} onEspecial={muda("imax")}
+            carimbado="Conta para as conquistas"/>
+          <Admite poster={item.poster} contagem={countdownCopy(form.date)} destacado={saindo}/>
         </div>
 
-        <button className="pill pill--primary pill--block ingresso-form__salvar" disabled={!canSave}
-          onClick={() => onSave({ date: form.date, time: form.time || "", venue: form.venue || "", seats: form.seats || "", imax: !!form.imax })}>
-          {canSave ? "Guardar o ingresso" : "Escolham a data da sessão"}
+        <button type="button" className="pill pill--primary pill--block" disabled={!form.date || saindo} onClick={guardar}>
+          {form.date ? "Guardar o ingresso" : "Escolham a data da sessão"}
         </button>
       </Modal>
     </Overlay>
@@ -4190,10 +3946,10 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
           <div className="ticket">
             <div className="ticket__top">
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                <span className="ticket__brand">Sessão · admit two</span>
-                <span style={{ fontFamily: "var(--font-display)", fontWeight: 700, fontSize: "var(--tipo-20)", color: "var(--accent)" }}>❤</span>
+                <span className="ticket__brand">Sessão para dois</span>
+                {plan.imax && <span className="ticket__especial">Especial</span>}
               </div>
-              <div className="ticket__title">{item.title}{plan.imax ? " ✦" : ""}</div>
+              <div className="ticket__title">{item.title}</div>
               {plan.venue && <div className="ticket__venue">{plan.venue}</div>}
               <div className="ticket__fields">
                 <div><div className="ticket__f-label">data</div><div className="ticket__f-value">{fmtSessionDate(plan.date)}</div></div>
@@ -4216,8 +3972,8 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
           </p>
           <div style={{ width: "100%", display: "flex", flexDirection: "column", gap: 10, marginTop: 22 }}>
             {state === "hoje"
-              ? <button className="pill pill--primary pill--block" onClick={onCheckin}>Fazer check-in 🍿</button>
-              : <button className="pill pill--primary pill--block" onClick={onRegister}>Já assistimos ✦</button>}
+              ? <button className="pill pill--primary pill--block" onClick={onCheckin}>Fazer check-in</button>
+              : <button className="pill pill--primary pill--block" onClick={onRegister}>Já assistimos</button>}
             <button className="pill pill--outline pill--block" onClick={() => downloadIcs({ ...plan, title: item.title })}>Adicionar ao calendário</button>
             <div style={{ display: "flex", gap: 10 }}>
               <button className="pill pill--outline pill--sm" style={{ flex: 1 }} onClick={onEdit}>Editar</button>
@@ -4288,6 +4044,8 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
 
   return (
     <div className={`wl-card ${planned ? `wl-card--planned wl-card--${state}` : ""} ${open ? "wl-card--open" : ""}`}>
+      {/* a luz do próprio cartaz tinge o cartão */}
+      {!planned && e.poster && <img src={`${TMDB_MINI}${e.poster}`} alt="" className="wl-card__luz" loading="lazy" aria-hidden="true"/>}
       <button className="wl-card__main" onClick={() => setOpen(o => !o)}>
         <div className="wl-card__poster-wrap">
           {e.poster
@@ -4304,7 +4062,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
           {planned ? (
             <div className="wl-plan-meta">
               {plan.venue && <div className="wl-plan-meta__line">{plan.venue}</div>}
-              {state !== "hoje" && <div className={`wl-plan-meta__count ${state === "passou" ? "wl-plan-meta__count--late" : ""}`}>{countdownCopy(plan.date).replace(/\s*(❤️|🍿)$/u, "")}</div>}
+              {state !== "hoje" && <div className={`wl-plan-meta__count ${state === "passou" ? "wl-plan-meta__count--late" : ""}`}>{countdownCopy(plan.date)}</div>}
             </div>
           ) : (
             <>
@@ -4378,7 +4136,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
           {state === "passou" && (
             <div className="lumi-note lumi-note--gold" role="note">
               <img src={lumiSrc("tooltip")} alt="Lumi"/>
-              <div className="lumi-note__text">"Vocês já assistiram? Quero saber como foi essa noite 🍿"</div>
+              <div className="lumi-note__text">"Vocês já assistiram? Quero saber como foi essa noite"</div>
             </div>
           )}
 
@@ -4388,7 +4146,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
               <>
                 {onPlan && (
                   <button className="pill pill--outline" onClick={e2 => { e2.stopPropagation(); onPlan(e); }}>
-                    Marcar ida ao cinema
+                    <Ic n="ticket" s={16}/> Marcar cinema
                   </button>
                 )}
                 {onMarkWatched && (
@@ -4460,6 +4218,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
 
   return (
     <div className={`wl-card wl-card--saga ${complete ? "wl-card--perfect" : ""} ${open ? "wl-card--open" : ""}`}>
+      {col.poster && <img src={`${TMDB_MINI}${col.poster}`} alt="" className="wl-card__luz" loading="lazy" aria-hidden="true"/>}
       <button className="wl-card__main" onClick={() => setOpen(o => !o)}>
         <div className="wl-card__poster-wrap">
           {col.poster
@@ -4473,7 +4232,7 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
             <span className="wl-compat__pct">{doneCount}/{total}</span>
           </div>
           <div className="wl-card__wait">
-            {complete ? "maratona completa ✦" : doneCount === 0 ? `${total} filmes · nenhum assistido` : `${total - doneCount} para terminar`}
+            {complete ? "maratona completa" : doneCount === 0 ? `${total} filmes · nenhum assistido` : `${total - doneCount} para terminar`}
           </div>
         </div>
         <span className={`wl-card__chevron ${open ? "wl-card__chevron--open" : ""}`}><Ic n="chev" s={16}/></span>
@@ -4491,13 +4250,13 @@ const SagaWatchlistCard = ({ collection: col, group, watched, onMarkWatched, onD
                 const isNext = !w && inList && inList.id === next?.id;
                 return (
                   <div key={p.id} className={`saga-film ${w ? "saga-film--done" : ""} ${isNext ? "saga-film--next" : ""}`}>
-                    <div className="saga-film__check">{w ? "✅" : isNext ? "▶" : "⬜"}</div>
+                    <div className={`saga-film__check ${w ? "saga-film__check--visto" : ""}`}>{w ? <Ic n="check" s={14}/> : isNext ? <Ic n="play" s={12}/> : null}</div>
                     <div className="saga-film__body">
                       <div className="saga-film__title">{i + 1}. {p.title}</div>
                       {w
                         ? <div className="saga-film__meta">assistido{w.date ? ` · ${fmtDate(w.date)}` : ""}{mediaEntry(w) > 0 ? ` · ★ ${notaEstrelas(mediaEntry(w), MEDIA_CASAL)}` : ""}</div>
                         : inList
-                          ? <button className="saga-film__watch" onClick={() => onMarkWatched(inList)}>{isNext ? "🍿 Registrar sessão" : "Registrar"}</button>
+                          ? <button className="saga-film__watch" onClick={() => onMarkWatched(inList)}>{isNext ? "Registrar sessão" : "Registrar"}</button>
                           : <div className="saga-film__meta" style={{ color: "var(--text-tertiary)" }}>fora da lista</div>}
                     </div>
                   </div>
@@ -4577,6 +4336,11 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
       onAlsoWant={onAlsoWant} onMarkWatched={onMarkWatched} onDelete={onDelete}
       onPlan={onPlan} onOpenTicket={onOpenTicket} onCheckin={onCheckin}/>
   );
+  // o que a marquise anuncia: a próxima sessão marcada que ainda não passou (sem depender do filtro)
+  const proxima = watchlist.filter(w => ["hoje", "marcada"].includes(wlState(w))).sort((a, b) => a.plan.date.localeCompare(b.plan.date))[0];
+  const anuncio = proxima
+    ? `${wlState(proxima) === "hoje" ? "Hoje" : capitalizarGenero(fmtSessionDate(proxima.plan.date))}${proxima.plan.time ? `, ${proxima.plan.time}` : ""}: ${proxima.title}`
+    : null;
   const secoes = [
     marcadas.length > 0 && {
       key: "marcadas", titulo: "Sessões marcadas", conta: plural(marcadas.length, "sessão", "sessões"),
@@ -4606,17 +4370,14 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
   return (
     <div>
       {/* próximas atrações do casal */}
-      <header className="tela-head">
-        <h1 className="tela-head__title">Próximas atrações</h1>
-        <p className="tela-head__sub">
-          {watchlist.length === 0
-            ? "Nada em cartaz por enquanto."
-            : `${plural(watchlist.length, "título", "títulos")} na lista a dois${bothCount ? `, ${bothCount} que os dois querem` : ""}.`}
-        </p>
-      </header>
+      <Marquise titulo="Próximas atrações" anuncio={anuncio}>
+        {watchlist.length === 0
+          ? "Nada em cartaz por enquanto."
+          : `${plural(watchlist.length, "título", "títulos")} na lista a dois${bothCount ? `, ${bothCount} que os dois querem` : ""}.`}
+      </Marquise>
 
       {/* não conseguem decidir? os quatro jeitos de escolher ficam numa tela só */}
-      {onEscolher && <FaixaEscolher onAbrir={onEscolher} titulo="Não conseguem decidir?" texto="Vejam os quatro jeitos de escolher com o Lumi."/>}
+      {onEscolher && <FaixaEscolher seguir onAbrir={onEscolher} iniciais={users.map(u => u[0])} cartazes={watchlist.filter(w => w.poster).map(w => w.poster)}/>}
 
       {watchlist.length === 0 ? (
         <LumiState
@@ -4758,7 +4519,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
   const movies = watched.filter(w => w.type === "movie").length;
   const faltam100 = Math.max(0, 100 - movies);
   return createPortal(
-    <div className="subpage" ref={subRef}>
+    <div className="subpage subpage--album" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
@@ -4908,7 +4669,7 @@ const AnnualWrappedPrompt = ({ couple, onOpen, onClose }) => {
       <div className="retro-story__slide" style={{ justifyContent: "center" }}>
         <Lumi name="celebrating" size={180} breathe style={{ position: "relative" }}/>
         <div className="retro-story__eyebrow" style={{ color: "var(--gold)", marginTop: 18 }}>Surpresa anual</div>
-        <div className="retro-story__title" style={{ fontSize: "var(--tipo-31)", marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês... ✨</div>
+        <div className="retro-story__title" style={{ fontSize: "var(--tipo-31)", marginTop: 10 }}>{coupleLabel(couple)}, preparei algo especial para vocês...</div>
         <p className="retro-story__sub" style={{ maxWidth: 340 }}>
           Hoje é o dia de abrir o Sessão Wrapped {year}. Uma homenagem ao ano de vocês, em filmes, memórias e noites especiais.
         </p>
@@ -4977,7 +4738,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
   };
 
   return createPortal(
-    <div className="subpage" ref={subRef}>
+    <div className="subpage subpage--arquivo" ref={subRef}>
       <div className="subpage__inner">
         <div className="cfg-head">
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
@@ -4998,14 +4759,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
 
             {/* a retrospectiva do ano (só anos concluídos) mora aqui dentro */}
             {retroYears.includes(ano.y) && onOpenRetro && (
-              <button className="story-wrapped" onClick={() => onOpenRetro(ano.y)}>
-                <img src={lumiSrc("retrospective")} alt=""/>
-                <span className="story-wrapped__txt">
-                  <span className="story-wrapped__title">A retrospectiva de {ano.y}</span>
-                  <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
-                </span>
-                <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
-              </button>
+              <ConviteWrapped titulo={`A retrospectiva de ${ano.y}`} onAbrir={() => onOpenRetro(ano.y)}/>
             )}
 
             {ano.meses.map(mes => (
@@ -5072,8 +4826,6 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
   const [showHistory, setShowHistory] = useState(false);
   // a cabine de fotos: cada toque tira uma foto nova, com o Lumi numa pose diferente
   const [fotos, setFotos] = useState(0);
-  const [graficoRef, graficoVisto] = useRevelar();
-  const [emocoesRef, emocoesVistas] = useRevelar();
 
   const total = watched.length;
   const totalMins = watched.reduce((s, w) => s + (w.runtime || 0), 0);
@@ -5153,8 +4905,6 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     const key = `${yearNow}-${String(m + 1).padStart(2, "0")}`;
     return watched.filter(w => (w.date || (w.createdAt || "").slice(0, 10)).startsWith(key)).length;
   });
-  const maxMonth = Math.max(1, ...perMonth);
-  const monthLetters = ["J", "F", "M", "A", "M", "J", "J", "A", "S", "O", "N", "D"];
 
   // per-user + insight do Lumi
   const userAvgs = users.map(u => {
@@ -5175,14 +4925,13 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     .map(em => ({ ...em, count: watched.filter(w => (w.emotions || []).includes(em.id)).length }))
     .filter(e => e.count > 0)
     .sort((a, b) => b.count - a.count);
-  const maxEmotion = emotionCounts[0]?.count || 1;
   const emotionLine = (() => {
     const cry = emotionCounts.find(e => e.id === "choramos");
     const fav = emotionCounts.find(e => e.id === "favorita");
     const top = emotionCounts[0];
-    if (cry && cry.count >= 2) return `Vocês choraram juntos em ${cry.count} sessões. 😭`;
-    if (fav && fav.count >= 2) return `${fav.count} noites entraram para as favoritas. 🔥`;
-    if (top) return `A vibe de vocês é ${top.label.toLowerCase()} ${top.emoji}`;
+    if (cry && cry.count >= 2) return `Vocês choraram juntos em ${cry.count} sessões. Eu também.`;
+    if (fav && fav.count >= 2) return `${fav.count} noites entraram para as favoritas.`;
+    if (top) return `A vibe de vocês é ${top.label.toLowerCase()}.`;
     return null;
   })();
 
@@ -5205,8 +4954,17 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     cinemaStats?.topGenre && ["Gênero no cinema", capitalizarGenero(cinemaStats.topGenre[0])],
   ].filter(Boolean);
 
+  // a tira da porta da história: as noites do casal, da primeira à mais recente
+  const cartazesDaHistoria = [...watched].filter(w => w.poster && diaDaSessao(w))
+    .sort((x, y) => diaDaSessao(x).localeCompare(diaDaSessao(y))).slice(-14).map(w => w.poster);
+  // os créditos no pé do cartaz, como em pôster de cinema
+  const creditos = [
+    `Um filme de ${coupleLabel(couple)}`, "no projetor, Lumi",
+    sinceLabel && `em cartaz desde ${sinceLabel}`,
+  ].filter(Boolean);
+
   return (
-    <div>
+    <div className="casal">
       {retroAno && <Wrapped watched={watched} users={users} couple={couple} anoInicial={retroAno} onClose={() => setRetroAno(null)}/>}
       {showAwards && <AchievementsPage watched={watched} users={users} couple={couple} prefs={prefs} onClose={() => setShowAwards(false)}/>}
       {showHistory && <StoryTimelinePage watched={watched} users={users}
@@ -5220,14 +4978,14 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
         {mesversario?.hoje && (
           <span className="casal-hero__coracoes" aria-hidden="true"><i/><i/><i/><i/><i/><i/></span>
         )}
-        <button type="button" className="cabine" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
+        <button type="button" className="cabine-foto" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
           <span key={fotos} className={`fotocabine ${fotos ? "fotocabine--clique" : ""}`} aria-hidden="true">
             <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
             <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc(lumiPose)} alt=""/></span>
             <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
             {sinceLabel && <span className="fotocabine__data">♥ {sinceLabel}</span>}
           </span>
-          {fotos > 0 && <span key={`flash-${fotos}`} className="cabine__flash" aria-hidden="true"/>}
+          {fotos > 0 && <span key={`flash-${fotos}`} className="cabine-foto__flash" aria-hidden="true"/>}
         </button>
         <h1 className="casal-hero__nomes">
           {couple.name2 ? <>{couple.name1} <span className="casal-hero__amp">&amp;</span> {couple.name2}</> : coupleLabel(couple)}
@@ -5239,6 +4997,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
             <Ic n="heart" s={14}/> {mesversarioTexto}
           </p>
         )}
+        <p className="casal-hero__creditos">{creditos.map(c => <span key={c}>{c}</span>)}</p>
       </header>
 
       {/* a carteirinha do cineclube: três números num ingresso */}
@@ -5275,27 +5034,12 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
 
       {/* o Sessão Wrapped do ano atual, na temporada (dezembro) */}
       {temporadaDoWrapped() && retroYears.includes(yearNow) && (
-        <button type="button" className="story-wrapped" onClick={() => setRetroAno(yearNow)}>
-          <img src={lumiSrc("retrospective")} alt=""/>
-          <span className="story-wrapped__txt">
-            <span className="story-wrapped__title">Sessão Wrapped {yearNow}</span>
-            <span className="story-wrapped__text">O ano de vocês em filmes, numa sessão especial</span>
-          </span>
-          <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
-        </button>
+        <ConviteWrapped ano={yearNow} onAbrir={() => setRetroAno(yearNow)}/>
       )}
 
       {/* a linha do tempo e a retrospectiva */}
-      <button className="historia" onClick={() => setShowHistory(true)}>
-        <img src={lumiSrc("retrospective")} alt="" className="historia__lumi"/>
-        <span className="historia__txt">
-          <span className="historia__t">Nossa história</span>
-          <span className="historia__s">
-            {retroAvailable ? `A linha do tempo das noites de vocês e a retrospectiva de ${retroYears[0]}` : "A linha do tempo das noites de vocês"}
-          </span>
-        </span>
-        <Ic n="chev" s={18} style={{ transform: "rotate(-90deg)" }}/>
-      </button>
+      <PortaHistoria cartazes={cartazesDaHistoria} onAbrir={() => setShowHistory(true)}
+        texto={retroAvailable ? `A linha do tempo das noites de vocês e a retrospectiva de ${retroYears[0]}` : "A linha do tempo das noites de vocês"}/>
 
       {/* sintonia: a média de cada um na mesma régua de corações */}
       {a?.avg && b?.avg && (
@@ -5359,24 +5103,15 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
             </dl>
           </section>
 
-          {/* o ano de vocês: as barras crescem quando a pessoa chega nelas */}
+          {/* o ano de vocês: cada sessão acende uma poltrona da plateia */}
           <section className="faixa faixa--solta" aria-labelledby="casal-ano">
             <h2 className="faixa__head" id="casal-ano">
               <span className="faixa__icone" aria-hidden="true"><Ic n="grid4" s={15}/></span>
               <span className="faixa__titulo">O ano de vocês</span>
               <span className="faixa__conta">{yearNow}</span>
             </h2>
-            <div ref={graficoRef} className={`ano ${graficoVisto ? "ano--visto" : ""}`}
-              role="img" aria-label={`Sessões por mês em ${yearNow}: ${perMonth.map((n, m) => `${MESES[m]} ${n}`).join(", ")}`}>
-              {perMonth.map((n, m) => (
-                <div key={m} className={`ano__mes ${m === monthNow ? "ano__mes--agora" : ""} ${n === 0 ? "ano__mes--zero" : ""}`}
-                  style={{ "--h": `${n === 0 ? 4 : Math.max(14, Math.round(n / maxMonth * 100))}%`, "--i": m }}>
-                  <span className="ano__n">{n || ""}</span>
-                  <i/>
-                  <span className="ano__letra">{monthLetters[m]}</span>
-                </div>
-              ))}
-            </div>
+            <Plateia porMes={perMonth} agora={monthNow}
+              rotulo={`Sessões por mês em ${yearNow}: ${perMonth.map((n, m) => `${MESES[m]} ${n}`).join(", ")}`}/>
           </section>
 
           {/* as emoções das noites de vocês */}
@@ -5386,16 +5121,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
                 <span className="faixa__icone faixa__icone--coracao" aria-hidden="true"><Ic n="heart" s={15}/></span>
                 <span className="faixa__titulo">O que vocês sentiram</span>
               </h2>
-              <div ref={emocoesRef} className={`emocoes ${emocoesVistas ? "emocoes--vistas" : ""}`}>
-                {emotionCounts.slice(0, 6).map((em, i) => (
-                  <div key={em.id} className="emocoes__linha" style={{ "--w": `${em.count / maxEmotion * 100}%`, "--i": i }}>
-                    <span className="emocoes__cara" aria-hidden="true">{em.emoji}</span>
-                    <span className="emocoes__nome">{em.label}</span>
-                    <span className="emocoes__trilho"><span/></span>
-                    <span className="emocoes__n">{em.count}</span>
-                  </div>
-                ))}
-              </div>
+              <Elenco emocoes={emotionCounts.slice(0, 6)}/>
               {emotionLine && (
                 <div className="acervo-curador">
                   <LumiCompanion mood="loving" size={58} className="lumi-co--inline" talk={prefs?.lumiComments !== false} line={emotionLine}/>
@@ -5562,6 +5288,7 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
   const [carimbo, setCarimbo] = useState(0);   // cada cópia carimba o ingresso de novo
   const [editStreamings, setEditStreamings] = useState(false);
   const [reacao, setReacao] = useState(null);
+  const [giros, setGiros] = useState(0);       // cada ajuste dá um tranco nos rolos do projetor
   const nStreamings = (couple.streamings || []).length;
   const completo = !!couple.uid2;
   const desde = monthYear(couple.since);
@@ -5582,12 +5309,14 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
   const mudar = (chave, valor) => {
     hapticSelect();
     onPref(chave, valor);
+    setGiros(g => g + 1);
     setReacao(REACOES_AJUSTES[chave]?.[valor ? "on" : "off"] || null);
   };
 
   return createPortal(
-    <div className="subpage" ref={subRef}>
+    <div className="subpage subpage--maquinas" ref={subRef}>
       <div className="subpage__inner">
+        <Projetor giros={giros}/>
         <div className="cfg-head">
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <h1 className="cfg-title">Configurações</h1>
@@ -5778,8 +5507,25 @@ export class ErrorBoundary extends Component {
   }
 }
 
-// root
+// root: o app monta por baixo da abertura, que sai de cena quando ele tem o que mostrar.
+// ?v3demo&p=app&abertura mostra a abertura na demonstração; &demora=4000 simula um carregamento lento
+const parametroDemo = nome => import.meta.env.DEV && window.location.search.includes("v3demo")
+  ? new URLSearchParams(window.location.search).get(nome) : undefined;
 export default function App() {
+  const [abrindo, setAbrindo] = useState(() => parametroDemo("abertura") !== null);
+  const [pronto, setPronto] = useState(false);
+  const aoCarregar = useCallback(() => {
+    const demora = Number(parametroDemo("demora")) || 0;
+    if (demora) setTimeout(() => setPronto(true), demora); else setPronto(true);
+  }, []);
+  const aoAbrir = useCallback(() => setAbrindo(false), []);
+  return <>
+    <Sessao abrindo={abrindo} onCarregou={aoCarregar}/>
+    {abrindo && <Abertura pronto={pronto} onFim={aoAbrir}/>}
+  </>;
+}
+
+function Sessao({ abrindo, onCarregou }) {
   // auth + couple state
   const [authUser,   setAuthUser]   = useState(null);
   const [couple,     setCouple]     = useState(null);   // Firestore couple doc data
@@ -5801,7 +5547,7 @@ export default function App() {
   // quem quer ver cada título, pelos nomes de hoje (veja quemQuer.js)
   const watchlist = useMemo(() => watchlistBanco.map(item => quemQuerParaTela(item, couple)), [watchlistBanco, couple]);
   const [dataReadyFor, setDataReadyFor] = useState(null);
-  const [bootDelay, setBootDelay] = useState(true);
+  const [confirmadoFor, setConfirmadoFor] = useState(null); // diário cujas memórias vieram do servidor, não só do cache
   const [celebration, setCelebration] = useState(null);
   const [online,    setOnline]    = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [showSettings, setShowSettings] = useState(false);
@@ -5844,6 +5590,14 @@ export default function App() {
   const [showMatch, setShowMatch] = useState(false);
   const [showAdivinha, setShowAdivinha] = useState(false);
   const [showEscolher, setShowEscolher] = useState(false);
+  // entra direto num jeito de decidir; sem jeito, ou se ele ainda não abre, mostra os quatro
+  const escolherJeito = jeito => {
+    if (jeito === "sessao") setShowProgramacao(true);
+    else if (jeito === "adivinha") setShowAdivinha(true);
+    else if (jeito === "match" && users.length >= 2) setShowMatch(true);
+    else if (jeito === "roleta" && watchlist.length >= 2) setShowRoulette(true);
+    else setShowEscolher(true);
+  };
   const [cinemaFilme, setCinemaFilme] = useState(null); // filme escolhido no "Marcar ida ao cinema"
   const [menuOpen,     setMenuOpen]     = useState(false);
   const menuRef = useRef(null);
@@ -5880,9 +5634,15 @@ export default function App() {
   const resetCouple = useCallback(() => {
     setCouple(null); setCoupleId(null);
     setWatchedBanco([]); setWatchlistBanco([]);
-    setDataReadyFor(null); setDataError(null);
+    setDataReadyFor(null); setConfirmadoFor(null); setDataError(null);
     setEnterSolo(false);
   }, []);
+
+  // nota nova do par e conquista desbloqueada: o Lumi da Home conta
+  const parceiro = membros.find(m => m.uid !== authUser?.uid) || null;
+  const conquistas = useMemo(() => coupleAchievements(watched, membrosDoCasal(couple).map(m => m.rotulo).filter(Boolean), couple), [watched, couple]);
+  useNovidades({ ativo: !!currentUser && !!coupleId && confirmadoFor === coupleId, chave: `${coupleId}-${authUser?.uid}`,
+    eu: currentUser, par: parceiro?.rotulo, parId: parceiro?.uid, memorias: watched, conquistas });
 
   // captura o retorno do login via redirect (mobile/PWA)
   useEffect(() => {
@@ -5955,11 +5715,8 @@ export default function App() {
     });
   }, [coupleId, resetCouple, addToast]);
 
-  // splash: garante um tempo mínimo de respiro do Lumi antes do conteúdo
-  useEffect(() => {
-    const t = setTimeout(() => setBootDelay(false), 1600);
-    return () => clearTimeout(t);
-  }, []);
+  // já dá para mostrar algo (diário, login ou erro): a abertura pode terminar
+  useEffect(() => { if (!authLoading) onCarregou(); }, [authLoading, onCarregou]);
 
   // Firestore real-time listeners — `listenTry` religa depois de um erro
   useEffect(() => {
@@ -5980,10 +5737,12 @@ export default function App() {
         const ids = snap.docs.filter(d => d.metadata.hasPendingWrites).map(d => d.id);
         setPendentes(antes => (antes.size === ids.length && ids.every(i => antes.has(i)) ? antes : new Set(ids)));
         setWatchedBanco(snap.docs.map(d=>({...d.data(),id:d.id}))); setDataReadyFor(coupleId);
+        setConfirmadoFor(snap.metadata.fromCache ? null : coupleId);
       }, onError);
     const unWL = onSnapshot(collection(db,"couples",coupleId,"watchlist"),
       snap => setWatchlistBanco(snap.docs.map(d=>({...d.data(),id:d.id}))), onError);
-    return () => { unW(); unWL(); };
+    // ao trocar de diário ou de conta, o "confirmado" antigo não vale para a lista que ainda vai chegar
+    return () => { unW(); unWL(); setConfirmadoFor(null); };
   }, [coupleId, listenTry, resetCouple]);
 
   const retryListen = () => { setDataError(null); setListenTry(t => t + 1); };
@@ -6270,7 +6029,8 @@ export default function App() {
       await beforeDelete();
       await deleteUser(user);
       await nativeSignOut();
-      ["sessao-onboarded", "sessao-prefs", "pwa-install-dismissed"].forEach(key => localStorage.removeItem(key));
+      ["sessao-onboarded", "sessao-prefs", "pwa-install-dismissed", ...Object.keys(localStorage).filter(key => key.startsWith(PREFIXO_VIU))]
+        .forEach(key => localStorage.removeItem(key));
       setShowDeleteAccount(false);
       setShowSettings(false);
       addToast("Conta e dados excluídos", "success");
@@ -6357,11 +6117,12 @@ export default function App() {
     setAddModal(null);
     // marcos: celebra ao cruzar totais especiais (100 filmes, 50 sessões...)
     const total = watched.length + 1;
+    avisarLumi("filme", { total });
     const movies = watched.filter(w=>w.type==="movie").length + (data.type==="movie" ? 1 : 0);
     const milestone =
       movies === 100 ? { lumi:"milestone100", title:"100 filmes", quote:'"Cem histórias vividas juntos.\nQue coleção linda."' } :
       total === 50   ? { lumi:"achievement", title:"50 sessões", quote:'"Meio caminho para o clube dos cem."' } :
-      total === 10   ? { lumi:"celebrating", title:"10 sessões", quote:'"O cineclube de vocês está pegando no tranco ✦"' } :
+      total === 10   ? { lumi:"celebrating", title:"10 sessões", quote:'"O cineclube de vocês está pegando no tranco"' } :
       total === 1    ? { lumi:"hugHeart", title:"A primeira memória", quote:'"Toda grande história começa com um primeiro filme."' } :
       null;
 
@@ -6376,20 +6137,34 @@ export default function App() {
       }
     }
 
+    // a cena que a comemoração revela, e a arte dela para compartilhar
+    const nova = { ...data, id: "nova", reviews: entry.reviews || {} };
+    const cartazesDe = lista => lista.map(w => w.poster).filter(Boolean).slice(0, 5);
+    const recentes = [nova, ...[...watched].sort(maisRecenteAntes)];
+    const cena = {
+      quadro: { title: data.title, poster: data.poster, backdrop: data.backdrop }, anterior: recentes[1], numero: total,
+      cartazes: cartazesDe(recentes),
+    };
+    const arte = {
+      gerarArte: () => generateSharePng(nova, users, "story", specialInfoFor(nova, [...watched, nova], users)),
+      enviarArte: url => shareImage(url, `sessao-${data.title.replace(/[^a-z0-9]/gi, "-").toLowerCase()}.png`, data.title).catch(e => console.error(e)),
+    };
+
     if (sagaDone) {
-      setCelebration({ type:"milestone", eyebrow:"Maratona concluída", lumi:"celebrating",
-        title:`${sagaDone.name} ✦`, quote:`"${sagaDone.films} filmes · ${sagaDone.hours}h${sagaDone.min?` ${sagaDone.min}min`:""} juntos ❤️"`,
-        primaryLabel:"Que jornada!", secondaryLabel:"Compartilhar ✦", confetti:true });
+      const daSaga = [...watched.filter(w => w.collection?.id === data.collection.id), nova].sort((a, b) => String(a.year || "").localeCompare(String(b.year || "")));
+      setCelebration({ ...cena, ...arte, cartazes: cartazesDe(daSaga), type:"milestone", eyebrow:"Maratona concluída", lumi:"celebrating",
+        title:`${sagaDone.name}`, quote:`"${sagaDone.films} filmes · ${sagaDone.hours}h${sagaDone.min?` ${sagaDone.min}min`:""} juntos"`,
+        primaryLabel:"Que jornada!", confetti:true });
     } else if (milestone) {
-      setCelebration({ type:"milestone", eyebrow:"Conquista desbloqueada", primaryLabel:"Continuar",
-        secondaryLabel:"Compartilhar ✦", confetti:true, ...milestone });
+      setCelebration({ ...cena, ...arte, type:"milestone", eyebrow:"Conquista desbloqueada", primaryLabel:"Continuar",
+        confetti:true, ...milestone });
     } else if (veioDaWatchlist) {
       // saiu da watchlist → virou memória (celebração teal do design)
-      const meses = entry.addedAt ? Math.floor((Date.now()-new Date(entry.addedAt))/2592000000) : 0;
+      const meses = Math.floor(waitingDays(entry) / 30);
       setCelebration({
-        type:"episode", lumi:"hugHeart",
+        ...cena, type:"episode", lumi:"hugHeart",
         eyebrow:"saiu da lista",
-        title:"Virou memória ✦",
+        title:"Virou memória",
         quote: meses >= 1 ? `"${meses === 1 ? "1 mês" : meses+" meses"} de espera.\nValeu cada dia."` : `"${data.title} agora é\nparte da história de vocês."`,
         nextLabel:"guardada como", nextValue:`memória nº ${total}`,
         primaryLabel:"Que lindo",
@@ -6397,13 +6172,21 @@ export default function App() {
     } else {
       // confirmação bonita — a sessão virou memória
       setCelebration({
-        type: "episode", lumi: "hearts",
-        eyebrow: "✨ memória registrada",
+        ...cena, type: "episode", lumi: "hearts",
+        eyebrow: "memória registrada",
         title: data.title,
-        quote: `"Entrou para a história de vocês ❤"`,
+        quote: `"Entrou para a história de vocês"`,
         primaryLabel: "Que lindo",
       });
     }
+  };
+
+  // `watched` aqui ainda é o de antes da escrita: dele sai a nota anterior
+  const contarNotaAoLumi = (id, minha) => {
+    if (!minha) { esquecerDoLumi("nota"); return; }
+    const antigas = watched.find(w => w.id === id)?.reviews || {};
+    const par = users.find(u => u !== currentUser);
+    avisarLumi("nota", { minha, dela: antigas[par]?.rating, antes: antigas[currentUser]?.rating });
   };
 
   const editWatched = async entry => {
@@ -6412,6 +6195,7 @@ export default function App() {
     data.reviews = notasParaBanco({ tela: data.reviews || {}, banco, couple, uid: authUser?.uid });
     await setDoc(doc(db,"couples",coupleId,"watched",id), data);
     addToast("Registro atualizado","info");
+    contarNotaAoLumi(id, entry.reviews?.[currentUser]?.rating);
   };
 
   // Com persistentLocalCache, a escrita aplica no cache local na hora e o onSnapshot
@@ -6433,6 +6217,7 @@ export default function App() {
     const situacao = await acompanharEnvio(updateDoc(doc(db,"couples",coupleId,"watched",id), ...campos), { aoMudar, aoFalhar: falhou });
     // "chegou" não ganha aviso: o botão já disse "Chegou para fulano ✓"
     if (situacao === "guardada") addToast(textoDaGuardada,"warning");
+    if (situacao !== "falhou") contarNotaAoLumi(id, review.rating);
     return situacao;
   };
 
@@ -6455,7 +6240,7 @@ export default function App() {
       const listIds = new Set(watchlist.filter(w => w.tmdbId).map(w => w.tmdbId));
       const tag = { id: col.id, name: col.name, poster: full.poster || col.poster || null, total: full.parts.length };
       const toAdd = full.parts.filter(p => !watchedIds.has(p.id) && !listIds.has(p.id));
-      if (!toAdd.length) { setAddModal(null); addToast("Vocês já têm essa saga toda ✦", "info"); return; }
+      if (!toAdd.length) { setAddModal(null); addToast("Vocês já têm essa saga toda", "info"); return; }
       await Promise.all(toAdd.map((p, i) => addDoc(collection(db, "couples", coupleId, "watchlist"), {
         tmdbId: p.id, type: "movie", title: p.title, poster: p.poster, year: p.year,
         collection: tag, sagaOrder: full.parts.findIndex(x => x.id === p.id),
@@ -6464,7 +6249,8 @@ export default function App() {
         addedAt: new Date(Date.now() + i).toISOString(),
       })));
       setAddModal(null);
-      addToast(`${sagaCleanName(col.name)} na lista 🍿 (${toAdd.length} filmes)`, "success");
+      addToast(`${sagaCleanName(col.name)} na lista (${toAdd.length} filmes)`, "success");
+      avisarLumi("lista", { quantos: toAdd.length });
     } catch (e) {
       console.error(e);
       addToast("Não foi possível montar a maratona", "error");
@@ -6476,16 +6262,20 @@ export default function App() {
     const next = entry.watchedTogether === false;
     updateDoc(doc(db,"couples",coupleId,"watched",entry.id), { watchedTogether: next })
       .catch(e => { console.error(e); addToast("Não foi possível atualizar","error"); });
-    addToast(next ? "Marcado como assistido juntos ❤" : "Removido de 'assistimos juntos'", "info");
+    addToast(next ? "Marcado como assistido juntos" : "Removido de 'assistimos juntos'", "info");
   };
 
   const addWatchlist = async entry => {
     const data = { ...entry };
     delete data.id;
     Object.assign(data, camposDeQuemQuer(data.wantedBy?.length ? data.wantedBy : [data.suggestedBy].filter(Boolean), data.suggestedBy, couple));
-    await addDoc(collection(db,"couples",coupleId,"watchlist"), data);
+    const aoFalhar = e => { console.error(e); addToast("Não foi possível guardar na lista","error"); };
+    let situacao;
+    try { situacao = await esperarServidor(addDoc(collection(db,"couples",coupleId,"watchlist"), data), 4000, aoFalhar); }
+    catch (e) { aoFalhar(e); return; } // a janela continua aberta, para tentar de novo
     setAddModal(null);
-    addToast("Adicionado à lista","info");
+    addToast(situacao === "pendente" ? "Guardado neste aparelho, sobe quando a conexão voltar" : "Adicionado à lista", situacao === "pendente" ? "warning" : "info");
+    avisarLumi("lista", { quantos: 1 });
   };
 
   // "Eu também quero" — adiciona a pessoa atual ao wantedBy do título
@@ -6496,7 +6286,7 @@ export default function App() {
     const { wantedBy, queremUid } = camposDeQuemQuer(quem, undefined, couple);
     updateDoc(doc(db,"couples",coupleId,"watchlist",entry.id), { wantedBy, queremUid })
       .catch(e => { console.error(e); addToast("Não foi possível salvar","error"); });
-    addToast(quem.length >= 2 ? "Agora é vontade dos dois ❤️" : "Marcado que você quer ✦", "success");
+    addToast(quem.length >= 2 ? "Agora é vontade dos dois" : "Marcado que você quer", "success");
   };
 
   // Sugestões do Lumi: os streamings ficam no casal (os dois compartilham) e os
@@ -6522,6 +6312,7 @@ export default function App() {
         return addDoc(collection(db, "couples", coupleId, "watchlist"), { ...itemDaLista(c, pessoas), ...camposDeQuemQuer(pessoas, pessoas[0], couple) });
       }));
       addToast(cartas.length === 1 ? "Guardado na lista a dois" : `${cartas.length} títulos guardados na lista`, "success");
+      avisarLumi("lista", { quantos: cartas.length });
     } catch (e) {
       console.error(e);
       addToast("Não foi possível guardar na lista", "error");
@@ -6580,12 +6371,13 @@ export default function App() {
   // ---------- Cinema: o plano vive no item da watchlist ----------
   const openPlan    = item => setCineModal({ mode: "plan",    item });
   const openTicket  = item => setCineModal({ mode: "ticket",  item });
-  const openCheckin = item => setCineModal({ mode: "checkin", item });
+  const openCheckin = item => { setCineModal({ mode: "checkin", item }); avisarLumi("checkin", { titulo: item.title }); };
   const savePlan = async (item, plan) => {
     setCineModal(null);
     updateDoc(doc(db,"couples",coupleId,"watchlist",item.id), { plan })
       .catch(e => { console.error(e); addToast("Não foi possível marcar a sessão","error"); });
-    addToast("Sessão marcada 🎟 — está na lista com data", "success");
+    addToast("Sessão marcada — está na lista com data", "success");
+    avisarLumi("sessao", { dias: daysUntil(plan.date) });
     // no app, a primeira sessão marcada é o momento de pedir o lembrete
     if (remindersAvailable() && await askReminderPermission()) setReminderTick(t => t + 1);
   };
@@ -6605,11 +6397,13 @@ export default function App() {
       setDoc(ref, data).catch(e => { console.error(e); addToast("Não foi possível marcar a sessão","error"); });
     }
     setCineModal({ mode: "ticket", item });
-    addToast("Ingresso guardado na lista a dois 🎟", "success");
+    addToast("Ingresso guardado na lista a dois", "success");
+    avisarLumi("sessao", { dias: daysUntil(plan.date) });
     if (remindersAvailable() && await askReminderPermission()) setReminderTick(t => t + 1);
   };
   const clearPlan = item => {
     setCineModal(null);
+    esquecerDoLumi("sessao");
     updateDoc(doc(db,"couples",coupleId,"watchlist",item.id), { plan: deleteField() })
       .catch(e => { console.error(e); addToast("Não foi possível desmarcar","error"); });
     addToast("Sessão desmarcada — o filme continua na lista", "info");
@@ -6669,7 +6463,7 @@ export default function App() {
 
   // render guards
   if (import.meta.env.DEV && typeof window !== "undefined" && window.location.search.includes("v3demo")) return <V3Demo />;
-  if (authLoading || bootDelay) return <SplashScreen />;
+  if (authLoading) return abrindo ? null : <SplashScreen />;
 
   if (!authUser) return <LoginScreen onLogin={handleLogin} onAppleLogin={handleAppleLogin} loading={loginLoading}
     onInstall={installPrompt ? handleInstall : null}/>;
@@ -6679,7 +6473,7 @@ export default function App() {
     <div className="error-screen">
       <LumiState lumi="error" title="O projetor travou" text={loadErrorMessage(bootError)}
         cta="Tentar de novo" ctaVariant="outline" onCta={retryBoot}/>
-      <button type="button" onClick={handleSignOut} className="auth-signout">Sair / trocar de conta</button>
+      <button type="button" onClick={handleSignOut} className="saguao__sair">Sair / trocar de conta</button>
     </div>
   );
 
@@ -6712,12 +6506,11 @@ export default function App() {
         <ConfirmModal message={confirm.message} onConfirm={confirm.onConfirm} onCancel={()=>setConfirm(null)}/>
       )}
       {celebration && (
-        <CelebrateModal
+        <Comemoracao
           {...celebration}
           variant={celebration.type}
           onClose={()=>setCelebration(null)}
-          onPrimary={()=>{ celebration.onPrimary?.(); setCelebration(null); }}
-          onSecondary={celebration.onSecondary ? ()=>{ celebration.onSecondary(); setCelebration(null); } : undefined}
+          onPrimary={()=>setCelebration(null)}
         />
       )}
       <Avisos avisos={avisos} onRemover={removerAviso}/>
@@ -6731,6 +6524,7 @@ export default function App() {
           <Roleta
             watchlist={watchlist}
             onClose={() => setShowRoulette(false)}
+            onOutroJeito={() => { setShowRoulette(false); setShowEscolher(true); }}
             onRegistrar={item => { setShowRoulette(false); setShowEscolher(false); setAddModal({ type: "watched", movie: item, fromWatchlist: true }); }}
           />
         )}
@@ -6768,7 +6562,7 @@ export default function App() {
         )}
         {showEscolher && (
           <Escolher users={users} watchlist={watchlist} streamings={couple.streamings || []}
-            prefs={prefs} onSessao={() => setShowProgramacao(true)} onAdivinha={() => setShowAdivinha(true)}
+            onSessao={() => setShowProgramacao(true)} onAdivinha={() => setShowAdivinha(true)}
             onMatch={() => setShowMatch(true)} onRoleta={() => setShowRoulette(true)}
             onClose={() => setShowEscolher(false)}/>
         )}
@@ -6784,12 +6578,14 @@ export default function App() {
           <Match users={users} watched={watched} watchlist={watchlist}
             streamings={couple.streamings || []} prefs={prefs}
             onSaveStreamings={saveStreamings} onSalvarNaLista={salvarNaLista} loadVereditos={loadVereditos}
+            onOutroJeito={() => { setShowMatch(false); setShowEscolher(true); }}
             onClose={() => setShowMatch(false)}/>
         )}
         {showAdivinha && (
           <Adivinha users={users} currentUser={currentUser} watched={watched} watchlist={watchlist}
             streamings={couple.streamings || []} prefs={prefs}
             onSaveStreamings={saveStreamings} onSalvarNaLista={salvarNaLista} onVeredito={saveVeredito} loadVereditos={loadVereditos}
+            onOutroJeito={() => { setShowAdivinha(false); setShowEscolher(true); }}
             onClose={() => setShowAdivinha(false)}/>
         )}
         {cineModal && (() => {
@@ -6802,7 +6598,7 @@ export default function App() {
             <TicketModal item={live} couple={couple}
               onEdit={() => setCineModal({ mode: "plan", item: live })}
               onClear={() => clearPlan(live)}
-              onCheckin={() => setCineModal({ mode: "checkin", item: live })}
+              onCheckin={() => openCheckin(live)}
               onRegister={() => { setCineModal(null); markWatched(live); }}
               onClose={() => setCineModal(null)}/>
           );
@@ -6822,6 +6618,7 @@ export default function App() {
         })()}
 
         {/* pages */}
+        {dataReady && !dataError && <Lugar aba={page}/>}
         <div className="app-shell__content">
           {dataError ? (
             <LumiState lumi="error" title="O diário não carregou" text={loadErrorMessage(dataError)}
@@ -6829,7 +6626,7 @@ export default function App() {
           ) : !dataReady ? <ContentSkeleton/> : (
             <div key={page} className="v3-page">
               {page==="home"      && <HomePage      watched={watchedView} watchlist={watchlistView} couple={couple} currentUser={currentUser} users={users} coupleId={coupleId} addToast={addToast}
-                                       onEscolher={()=>setShowEscolher(true)} onAdd={()=>setAddModal("watched")}
+                                       onEscolher={escolherJeito} onAdd={()=>setAddModal("watched")}
                                        onSaveReview={saveReview} onUpdateStatus={saveStatus} onContinueEpisode={continueEpisode} onToggleTogether={toggleTogether}
                                        onOpenSettings={()=>setShowSettings(true)}
                                        onOpenTicket={openTicket} onOpenCheckin={openCheckin} onGoWatchlist={()=>setPage("watchlist")}
@@ -6840,7 +6637,7 @@ export default function App() {
                                        onContinueEpisode={continueEpisode} onToggleTogether={toggleTogether}
                                        onAddToWatchlist={()=>setAddModal("watchlist")} prefs={prefs}/>}
               {page==="watchlist" && <WatchlistPage watchlist={watchlistView} watched={watchedView} users={users} currentUser={currentUser}
-                                       onDelete={e=>requestDelete(e,"watchlist")} onMarkWatched={markWatched} onEscolher={()=>setShowEscolher(true)} onAlsoWant={alsoWant}
+                                       onDelete={e=>requestDelete(e,"watchlist")} onMarkWatched={markWatched} onEscolher={escolherJeito} onAlsoWant={alsoWant}
                                        onPlan={openPlan} onOpenTicket={openTicket} onCheckin={openCheckin} prefs={prefs}/>}
               {page==="profile"   && <ProfilePage   watched={watchedView} watchlist={watchlistView} couple={couple} users={users} prefs={prefs}
                                        onOpenSettings={()=>setShowSettings(true)}/>}
@@ -6862,7 +6659,7 @@ export default function App() {
         {/* Install banner */}
         {showInstallBanner && (
           <div className="install-banner">
-            <span className="install-banner__text">📱 Instale o Sessão no seu celular</span>
+            <span className="install-banner__text">Instale o Sessão no seu celular</span>
             <button onClick={handleInstall} className="install-banner__btn">Instalar</button>
             <button onClick={dismissInstall} className="install-banner__close"><Ic n="x" s={14}/></button>
           </div>

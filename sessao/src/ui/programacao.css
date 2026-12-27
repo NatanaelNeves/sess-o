@@ -220,7 +220,7 @@
   margin-top: 18px;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: var(--cachecol);
   color: #fff;
   font: inherit;
@@ -274,7 +274,7 @@
   min-height: 48px;
   padding: 0 22px;
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: transparent;
   box-shadow: var(--anel);
   color: var(--pipoca);

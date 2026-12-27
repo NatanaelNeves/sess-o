@@ -93,11 +93,6 @@
 }
 @keyframes ent-acende { from { filter: brightness(0.74) saturate(0.85); } to { filter: none; } }
 
-.ent-letras { display: block; }
-.ent-letras__linha { display: block; padding: 0.06em 0 0.04em; border-bottom: 2px solid rgba(42, 24, 16, 0.14); }
-.ent-letras__linha:last-child { border-bottom: 0; }
-.ent-letras__palavra { display: inline-block; white-space: nowrap; margin: 0 0.14em; }
-.ent-letra { display: inline-block; transform: translateY(var(--desce)) rotate(var(--giro)); }
 
 /* ── o que é o Sessão, em palavras simples ───────────────────────────── */
 /* position: relative para o texto ficar por cima da sombra que o letreiro projeta */
@@ -130,7 +125,7 @@
 .ent-dentro__item {
   display: inline-flex; align-items: center; gap: 6px;
   min-height: 44px; padding: 0 10px 0 15px;
-  border: 1px solid rgba(251, 239, 223, 0.26); border-radius: var(--raio-pilula);
+  border: 1px solid rgba(251, 239, 223, 0.26); border-radius: var(--raio-botao);
   background: rgba(251, 239, 223, 0.07); color: var(--pipoca);
   font-weight: 600; font-size: var(--tipo-14);
   transition: border-color 0.2s var(--ease), background-color 0.2s var(--ease);
@@ -279,7 +274,7 @@
 .ent-botao {
   display: inline-flex; align-items: center; justify-content: center; gap: 10px;
   width: 100%; min-height: 50px; padding: 0 18px;
-  border: 0; border-radius: var(--raio-pilula);
+  border: 0; border-radius: var(--raio-botao);
   font-weight: 700; font-size: var(--tipo-16);
   transition: transform 0.15s var(--ease), background-color 0.2s var(--ease), border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
 }
@@ -353,7 +348,7 @@
 .ent-agenda__trilho::-webkit-scrollbar { display: none; }
 .ent-agenda__hora {
   flex: none; min-height: 44px; padding: 0 16px;
-  border: 1px solid var(--border-default); border-radius: var(--raio-pilula);
+  border: 1px solid var(--border-default); border-radius: var(--raio-botao);
   background: var(--bg-surface); color: var(--text-secondary);
   font-family: var(--font-display); font-weight: 600; font-size: var(--tipo-16);
   font-variant-numeric: tabular-nums lining-nums;
@@ -486,7 +481,7 @@
 .ent-deck__fim span { font-size: var(--tipo-14); color: var(--text-secondary); }
 .ent-deck__de-novo {
   min-height: 40px; margin-top: 4px; padding: 0 14px;
-  border: 1.5px solid rgba(251, 239, 223, 0.34); border-radius: var(--raio-pilula);
+  border: 1.5px solid rgba(251, 239, 223, 0.34); border-radius: var(--raio-botao);
   background: transparent; color: var(--pipoca); font-weight: 700; font-size: var(--tipo-14);
 }
 .ent-deck__lado { min-width: 0; }
@@ -818,7 +813,7 @@
 .ent-barra__botao {
   flex: none; display: inline-flex; align-items: center; gap: 8px;
   min-height: 46px; padding: 0 20px;
-  border: 0; border-radius: var(--raio-pilula);
+  border: 0; border-radius: var(--raio-botao);
   background: #fff; color: #1f1416; font-weight: 700; font-size: var(--tipo-16);
   box-shadow: var(--sombra-1);
 }

@@ -23,11 +23,7 @@ img { -webkit-touch-callout: none; -webkit-user-drag: none; }
 a { -webkit-touch-callout: none; }
 
 /* a interface não é texto para selecionar; o que vocês escreveram continua sendo */
-button, [role="button"], label, summary,
-.v3-nav, .chip, .filtros-linha, .faixa__head, .tela-head,
-.acervo-item, .programa__item, .wl-card__main, .cfg-row, .historia,
-.lumi-co, .cabine, .carteirinha, .bilheteria, .pf-medals, .ficha, .ano, .emocoes,
-.acervo-featured, .ns-result, .gaveta__alca {
+button, [role="button"], label, summary, .v3-nav, .chip, .filtros-linha, .faixa__head, .tela-head, .acervo-item, .programa__item, .wl-card__main, .cfg-row, .lumi-co, .cabine, .carteirinha, .bilheteria, .pf-medals, .ficha, .gaveta__alca {
   -webkit-user-select: none;
   user-select: none;
 }
@@ -38,10 +34,7 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
    ============================================================ */
 @media (hover: none) {
   /* no celular o "passar o mouse" grudava depois do toque: o pôster ficava levantado */
-  .lumi-state__cta:hover, .continue-hero__btn:hover, .ep-tracker__btn:hover, .ep-row:hover,
-  .celebrate__btn:hover, .pill:hover, .v3-nav__fab:hover, .ns-result:hover, .story-wrapped:hover,
-  .medal:hover, .acervo-featured:hover, .icon-round:hover, .casal-hero__gear:hover, .historia:hover,
-  .wl-swipe__track:hover .wl-swipe__knob { transform: none; }
+  .lumi-state__cta:hover, .continue-hero__btn:hover, .ep-tracker__btn:hover, .pill:hover, .v3-nav__fab:hover, .medal:hover, .icon-round:hover, .casal-hero__gear:hover, .wl-swipe__track:hover .wl-swipe__knob { transform: none; }
   .acervo-item:hover .acervo-item__poster { transform: none; box-shadow: var(--sombra-2); }
   .cabine:hover .fotocabine { transform: rotate(-4deg); }
   .pf-medals--selos .medal:nth-child(1):hover { transform: rotate(-1deg); }
@@ -52,20 +45,24 @@ input, textarea, [contenteditable="true"] { -webkit-user-select: text; user-sele
 
   /* apertar */
   .acervo-item .acervo-item__poster,
-  .programa__item, .wl-card__main, .historia, .bilheteria__obj, .ns-result,
-  .acervo-featured, .search-pill__clear, .casal-hero__gear, .faixa__acao, .add-sheet__escolher {
+  .programa__item,
+  .wl-card__main,
+  .bilheteria__obj,
+  .search-pill__clear,
+  .casal-hero__gear,
+  .faixa__acao,
+  .add-sheet__escolher {
     transition: transform 160ms cubic-bezier(0.2, 0.8, 0.2, 1), background 160ms ease, opacity 160ms ease;
   }
   .acervo-item:active .acervo-item__poster { transform: scale(0.95); }
   .programa__item:active { transform: scale(0.985); background: var(--veu-1); }
   .wl-card__main:active { transform: scale(0.985); }
-  .historia:active, .add-sheet__escolher:active { transform: scale(0.98); }
-  .bilheteria__obj:active, .ns-result:active { transform: scale(0.95); }
-  .acervo-featured:active { transform: scale(0.985); }
+  .add-sheet__escolher:active { transform: scale(0.98); }
+  .bilheteria__obj:active { transform: scale(0.95); }
   .casal-hero__gear:active, .search-pill__clear:active { transform: scale(0.88); }
   .faixa__acao:active { opacity: 0.6; }
   .cfg-row:active { background: var(--veu-1); }
-  .cabine:active .fotocabine { transform: rotate(-4deg) scale(0.96); transition-duration: 120ms; }
+  .cabine-foto:active .fotocabine { transform: rotate(-4deg) scale(0.96); transition-duration: 120ms; }
   .pf-medals--selos .medal:nth-child(1):active { transform: rotate(-1deg) scale(0.95); }
   .pf-medals--selos .medal:nth-child(2):active { transform: rotate(2deg) scale(0.95); }
   .pf-medals--selos .medal:nth-child(3):active { transform: rotate(-1.5deg) scale(0.95); }

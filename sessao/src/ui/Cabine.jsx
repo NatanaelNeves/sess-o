@@ -28,6 +28,9 @@ export function Cabine({ lumi, talk = true, seats, children }) {
 
   return (
     <section className={`cabine ${lit ? "" : "cabine--apagada"} ${warm ? "cabine--warm" : ""}`} aria-label="A sala de vocês">
+      {/* o palco: cortinas de veludo dos dois lados da tela, que se abrem na primeira vez */}
+      <span className="cabine__cortina cabine__cortina--e" aria-hidden="true"/>
+      <span className="cabine__cortina cabine__cortina--d" aria-hidden="true"/>
       <div className="cabine__tela-wrap">{children}</div>
 
       <div className="cabine__plateia">
@@ -37,7 +40,7 @@ export function Cabine({ lumi, talk = true, seats, children }) {
             <span key={i} className="cabine__poeira" style={{ left: `${p.x}%`, top: `${p.y}%`, animationDelay: `${p.d}s` }}/>
           ))}
         </div>
-        <LumiCompanion mood={lumi.mood} line={lumi.line} sleepy={lumi.sleepy} talk={talk} onWake={() => setLit(true)}/>
+        <LumiCompanion mood={lumi.mood} line={lumi.line} sleepy={lumi.sleepy} talk={talk} vivo onWake={() => setLit(true)}/>
       </div>
 
       <div className="cabine__poltronas">
@@ -54,6 +57,7 @@ export function Cabine({ lumi, talk = true, seats, children }) {
           return <span key={i} className="poltrona" aria-hidden="true"/>;
         })}
       </div>
+      <span className="cabine__fileira" aria-hidden="true"/>
     </section>
   );
 }

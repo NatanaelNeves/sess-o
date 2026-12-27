@@ -8,6 +8,7 @@
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
 import NotaDoCasal from "./NotaDoCasal.jsx";
+import { Letras } from "./cena/Letreiro.jsx";
 import "./entrada.css";
 
 const reduzMovimento = () =>
@@ -53,30 +54,6 @@ const Poltrona = ({ acesa }) => (
     <path d="M6 4h12a2 2 0 0 1 2 2v7H4V6a2 2 0 0 1 2-2zM3 11h2v6H3zM19 11h2v6h-2zM5 13h14v4H5zM7 17h2v3H7zM15 17h2v3h-2z"/>
   </svg>
 );
-
-// Letras de encaixe: cada uma assenta no trilho com um desvio mínimo, como quem
-// montou o letreiro à mão. Determinístico, para não mudar a cada render.
-const Letreiro = ({ linhas }) => {
-  let n = 0;
-  return (
-    <span className="ent-letras" aria-hidden="true">
-      {linhas.map((linha, l) => (
-        <span key={l} className="ent-letras__linha">
-          {linha.split(" ").map((palavra, p) => (
-            <span key={p} className="ent-letras__palavra">
-              {[...palavra].map((ch, i) => {
-                n += 1;
-                const giro = ((n * 37) % 7 - 3) * 0.5;
-                const desce = ((n * 53) % 5 - 2) * 0.6;
-                return <span key={i} className="ent-letra" style={{ "--giro": `${giro}deg`, "--desce": `${desce}px` }}>{ch}</span>;
-              })}
-            </span>
-          ))}
-        </span>
-      ))}
-    </span>
-  );
-};
 
 // O ingresso: a frente diz o que é a sessão; depois do picote, o canhoto com os
 // botões de entrar. Quando o login começa, o canhoto se inclina como quem rasga.
@@ -587,7 +564,7 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
             <span className="ent-letreiro__lampadas ent-letreiro__lampadas--cima" aria-hidden="true"/>
             <span className="ent-letreiro__lampadas ent-letreiro__lampadas--baixo" aria-hidden="true"/>
             <h1 id="ent-titulo" className="ent-letreiro__painel" aria-label={titulo.join(" ")}>
-              <Letreiro linhas={titulo}/>
+              <Letras linhas={titulo}/>
             </h1>
           </div>
 

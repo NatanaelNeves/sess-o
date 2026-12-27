@@ -14,6 +14,14 @@
       },
       "oauth_client": [
         {
+          "client_id": "540199190223-mu8cu2gm6grrc8bdh2r9pq77th2l1a3q.apps.googleusercontent.com",
+          "client_type": 1,
+          "android_info": {
+            "package_name": "com.natanaelneves.sessao",
+            "certificate_hash": "9b1cb9752a7067e577a9011251308a8c4cfd9aa6"
+          }
+        },
+        {
           "client_id": "540199190223-n7dqae6qvrtei4kacurvjefe87ms8fq4.apps.googleusercontent.com",
           "client_type": 1,
           "android_info": {

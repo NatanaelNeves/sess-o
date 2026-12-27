@@ -12,6 +12,7 @@ import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import Streamings from "./Streamings.jsx";
 import NotaExterna from "./NotaExterna.jsx";
 import useBackClose from "./useBackClose.js";
+import CabecaDoJogo from "./CabecaDoJogo.jsx";
 import "./programacao.css";
 
 const POR_VEZ = 3;
@@ -118,10 +119,7 @@ export default function Programacao({
       )}
 
       <div className="subpage__inner prog__inner">
-        <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar"><Icone n="voltar"/></button>
-          <h1 className="cfg-title">Sessão de hoje</h1>
-        </div>
+        <CabecaDoJogo titulo="Sessão de hoje" quem="O Lumi decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
 
         {fala && (
           <div className="prog__lumi" aria-live="polite">
@@ -199,9 +197,6 @@ export default function Programacao({
                 <Icone n="trocar"/>{acabou ? "Ver as primeiras de novo" : temMais ? "Trocar as três" : "Voltar às primeiras"}
               </button>
             )}
-            {onOutroJeito && fase === "pronto" && (
-              <button className="prog__mudar" onClick={onOutroJeito}>Nenhum dos três? Escolham de outro jeito</button>
-            )}
             <button className="prog__mudar" onClick={() => setFase("streamings")}>Mudar nossos streamings</button>
             <p className="prog__credito">Onde assistir: dados do JustWatch, via TMDB.</p>
           </div>
@@ -213,7 +208,6 @@ export default function Programacao({
 }
 
 const CAMINHOS = {
-  voltar: "M19 12H5M12 19l-7-7 7-7",
   coracao: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z",
   visto: "M20 6L9 17l-5-5",
   nao: "M18 6L6 18M6 6l12 12",

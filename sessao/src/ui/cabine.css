@@ -42,9 +42,37 @@
 .cabine {
   position: relative;
   margin: 10px -20px 0;
-  padding: 14px 20px 0;
+  padding: 34px 20px 0;
+  overflow-x: clip;
   background: radial-gradient(95% 55% at 50% 20%, var(--cor-luz-fundo), transparent 72%);
 }
+/* ---------- o palco: sanefa e cortinas de veludo em volta da tela ---------- */
+.cabine::before {
+  content: "";
+  position: absolute;
+  z-index: 6;
+  inset: 0 0 auto;
+  height: 26px;
+  background: linear-gradient(rgb(0 0 0 / 0.5), transparent 50%, rgb(0 0 0 / 0.35)), var(--cena-veludo);
+  -webkit-mask: radial-gradient(30px 18px at 50% 8px, #000 97%, transparent) 50% 0 / 52px 26px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 10px no-repeat;
+  mask: radial-gradient(30px 18px at 50% 8px, #000 97%, transparent) 50% 0 / 52px 26px repeat-x, linear-gradient(#000 0 0) 0 0 / 100% 10px no-repeat;
+}
+.cabine__cortina {
+  --aberta: 26px; /* o quanto da cortina fica à vista com o palco aberto */
+  position: absolute;
+  z-index: 5;
+  top: 0;
+  bottom: 118px;
+  width: 52%;
+  background: linear-gradient(rgb(0 0 0 / 0.4), transparent 22%, transparent 74%, rgb(0 0 0 / 0.45)), var(--cena-veludo);
+  pointer-events: none;
+}
+.cabine__cortina--e { left: 0; transform: translateX(calc(var(--aberta) - 100%)); border-radius: 0 0 22px 0; box-shadow: 6px 0 16px rgb(0 0 0 / 0.4); }
+.cabine__cortina--d { right: 0; transform: translateX(calc(100% - var(--aberta))); border-radius: 0 0 0 22px; box-shadow: -6px 0 16px rgb(0 0 0 / 0.4); }
+.cabine--warm .cabine__cortina { animation: palco-abre 1.25s 0.15s cubic-bezier(0.7, 0, 0.2, 1) backwards; }
+@keyframes palco-abre { from { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cabine--warm .cabine__cortina { animation: none; } }
+
 /* a tela fica acima do feixe: a luz entra por baixo dela */
 .cabine__tela-wrap { position: relative; z-index: 4; }
 
@@ -102,7 +130,7 @@
   min-height: 44px;
   padding: 0 18px;
   border: 0;
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: #2b1716;
   color: var(--pipoca);
   font-weight: 700;
@@ -223,6 +251,22 @@
   filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.42));
   animation: lumiPose 0.28s cubic-bezier(0.3, 1.4, 0.5, 1) both;
 }
+/* o Lumi articulado divide o lugar com a pose do kit: quem não está em cena só fica invisível */
+.lumi-vivo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  /* em pé ele é mais estreito que nas poses sentadas: um pouco maior, com os pés no mesmo chão */
+  transform: scale(1.2);
+  transform-origin: 48.5% 91%;
+  pointer-events: none;
+  transition: opacity 0.16s ease-out;
+}
+.lumi-vivo--fora { opacity: 0; }
+.lumi-co--vivo .lumi-co__body { animation: none; }
+.lumi-co--vivo .lumi-co__img { visibility: hidden; animation: none; }
 @keyframes lumiIdle {
   0%, 100% { transform: rotate(0deg) scale(1, 1); }
   32% { transform: rotate(-1.6deg) scale(1.012, 0.992); }
@@ -232,7 +276,7 @@
   from { opacity: 0.35; transform: scale(0.9) translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-.lumi-co--sleeping .lumi-co__body { animation: lumiSono 4.2s ease-in-out infinite; }
+.lumi-co--sleeping:not(.lumi-co--vivo) .lumi-co__body { animation: lumiSono 4.2s ease-in-out infinite; }
 @keyframes lumiSono {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.025, 1.035); }
@@ -330,6 +374,16 @@
   color: var(--bochecha);
 }
 
+/* a fileira da frente, mais perto de quem olha, cortada pela beirada */
+.cabine__fileira {
+  display: block;
+  height: 30px;
+  margin: 5px -20px 0;
+  background: linear-gradient(#35191d, var(--cor-fundo) 96%);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='30'%3E%3Crect x='4' width='66' height='60' rx='17'/%3E%3C/svg%3E") 50% 0 repeat-x;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='74' height='30'%3E%3Crect x='4' width='66' height='60' rx='17'/%3E%3C/svg%3E") 50% 0 repeat-x;
+}
+
 /* ---------- seções abaixo da sala ---------- */
 .cabine-sec { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; margin: 30px 0 10px; }
 .cabine-sec__title { font-family: var(--font-display); font-size: var(--tipo-20); font-weight: 650; line-height: 1.2; }
@@ -353,6 +407,7 @@
   gap: 12px;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
+  scroll-padding-inline: 20px;
   margin: 0 -20px;
   padding: 4px 20px 12px;
   scrollbar-width: none;

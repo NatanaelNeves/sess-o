@@ -38,9 +38,9 @@
 
 /* botão de salvar crítica: o estado "Chegou ✓" fica verde */
 .review-inline__button--chegou { background: var(--cor-sucesso); color: #11261a; }
-.critica-row__envio { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--tipo-12); color: var(--cor-aviso); }
-.critica-row__envio::before {
+.fala__envio { display: inline-flex; align-items: center; gap: 6px; margin-top: 6px; font-size: var(--tipo-12); color: var(--cor-aviso); }
+.fala__envio::before {
   content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor;
   animation: envio-ponto 1.2s ease-in-out infinite;
 }
-@media (prefers-reduced-motion: reduce) { .critica-row__envio::before { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .fala__envio::before { animation: none; } }

@@ -12,6 +12,7 @@ import ErroDeCarregamento from "./ErroDeCarregamento.jsx";
 import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import Streamings from "./Streamings.jsx";
 import useBackClose from "./useBackClose.js";
+import CabecaDoJogo from "./CabecaDoJogo.jsx";
 import "./programacao.css";
 import "./adivinha.css";
 
@@ -28,7 +29,7 @@ const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)
  */
 export default function Adivinha({
   users, currentUser, watched, watchlist, streamings = [], prefs,
-  onSaveStreamings, onSalvarNaLista, onVeredito, loadVereditos, onClose,
+  onSaveStreamings, onSalvarNaLista, onVeredito, loadVereditos, onClose, onOutroJeito,
   request = tmdbCached, now,
 }) {
   useBackClose(onClose);
@@ -142,10 +143,7 @@ export default function Adivinha({
   return createPortal(
     <div className="subpage prog adv">
       <div className="subpage__inner prog__inner">
-        <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar"><Icone n="voltar"/></button>
-          <h1 className="cfg-title">O Lumi adivinha</h1>
-        </div>
+        <CabecaDoJogo titulo="O Lumi adivinha" quem="O clima decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
 
         {fase === "streamings" && (
           <>
@@ -279,7 +277,6 @@ export default function Adivinha({
 }
 
 const CAMINHOS = {
-  voltar: "M19 12H5M12 19l-7-7 7-7",
   coracao: "M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1-1.1a5.5 5.5 0 0 0-7.8 7.8l1 1.1L12 21.2l7.8-7.7 1-1.1a5.5 5.5 0 0 0 0-7.8z",
   visto: "M20 6L9 17l-5-5",
   trocar: "M17 1l4 4-4 4M3 11V9a4 4 0 0 1 4-4h14M7 23l-4-4 4-4M21 13v2a4 4 0 0 1-4 4H3",

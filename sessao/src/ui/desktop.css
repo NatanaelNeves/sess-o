@@ -1,11 +1,12 @@
 /* ============================================================
    Telas largas (a partir de 1024 px).
    Barra lateral de 240 px no lugar da barra de abas, conteúdo de até 1120 px,
-   acervo em 5-6 pôsteres por linha, Início em duas colunas (ingresso e Lumi à
-   esquerda, canhotos à direita) e a gaveta como painel de 440 px ao lado.
+   acervo em duas estantes de três colunas, Início com a sala de ponta a ponta
+   (o resto em blocos embaixo) e a gaveta como painel de 440 px ao lado.
 
    Este arquivo é importado por último e tudo o que muda o layout está dentro de
-   @media (min-width: 1024px): abaixo disso (390 px, tablet) nada muda.
+   @media: tablet (700 a 1023 px, bloco no fim) e telas largas (1024 px ou mais).
+   No celular nada muda.
    Largura da gaveta: 440 px, a mesma de gaveta.css e de LARGURA_GAVETA em desktop.js.
    ============================================================ */
 
@@ -76,7 +77,7 @@
     width: 100%;
     height: 52px;
     margin-top: auto;
-    border-radius: var(--raio-pilula);
+    transform: none;
     gap: 10px;
     font-family: var(--font-body);
     font-size: var(--tipo-16);
@@ -105,34 +106,46 @@
   .avisos,
   .install-banner { left: calc(50% + 120px); }
 
-  /* ---------- acervo: 5 a 6 pôsteres por linha ---------- */
-  .acervo-grid { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 16px; }
-
-  /* ---------- início: ingresso e Lumi à esquerda, canhotos à direita ---------- */
+  /* ---------- início: a sala ocupa a largura toda; os outros blocos embaixo ---------- */
   .home {
     display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
-    column-gap: 40px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 24px;
     align-items: start;
   }
-  .home__dir > :first-child { margin-top: 0; }
-  .home__dir .cabine-sec:first-child { margin-top: 14px; }
+  .home__esq { display: contents; }
+  .home__esq > *, .home__dir { grid-column: 1 / -1; }
+  .home__esq > .esc-faixa:not(:last-child), .home__esq > .gala { grid-column: auto; margin-top: 28px; }
+  .home__esq > .esc-faixa:not(:last-child) { grid-column: 1; }
+  .home__esq > .esc-faixa, .home__esq > .gala { min-height: 220px; }
+  .esc-faixa { display: flex; flex-direction: column; justify-content: space-between; margin-top: 28px; }
+  .cabine { margin: 16px -32px 0; padding: 44px 32px 0; }
+  .cabine::before { height: 34px; -webkit-mask-size: 68px 34px, 100% 14px; mask-size: 68px 34px, 100% 14px; }
+  .cabine__cortina { --aberta: clamp(90px, 14%, 170px); bottom: 100px; }
+  .cabine__tela-wrap, .cabine__plateia { width: min(100%, 660px); margin-inline: auto; }
+  .cabine__plateia { --lumi-w: 132px; height: 172px; }
+  .cabine__feixe, .cabine__poeiras { height: calc(30px + 172px - var(--lumi-w) * 0.62); }
+  .cabine .tela { padding: 26px 28px 24px; }
+  .cabine .tela__poster { width: 116px; }
+  .cabine .tela__frame { gap: 22px; }
+  .cabine .tela__title { font-size: var(--tipo-39); }
+  .cabine__poltronas { width: min(100%, 860px); margin-inline: auto; height: 54px; gap: 10px; }
+  .poltrona { height: 46px; }
+  .cabine__fileira { height: 38px; margin: 8px -32px 0; }
+  .cabine-head__names { font-size: var(--tipo-61); }
   .canhotos__trilho {
     display: grid;
-    /* a 1024 px cada canhoto só tem ~96 px e o "Nº 11" quebra: 2 colunas; 3 a partir de 1280 */
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 14px;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 16px;
     margin: 0;
     padding: 4px 0 12px;
     overflow: visible;
   }
   .canhoto { flex: none; }
-  /* com a gaveta aberta sobram ~700 px: volta a uma coluna só */
-  html[data-gaveta-lateral] .home { display: block; }
 }
 
 @media (min-width: 1280px) {
-  .canhotos__trilho { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .canhotos__trilho { grid-template-columns: repeat(6, minmax(0, 1fr)); }
 }
 
 /* o 4º e o 5º selo do Casal só aparecem onde cabem (a partir de 1024 px) */
@@ -182,10 +195,49 @@
 
   /* com a gaveta aberta ao lado, o "Registrar" do menu vira contorno:
      o único botão vermelho cheio da tela é o da gaveta */
+  html[data-gaveta-lateral] .v3-nav__fab::before { display: none; }
   html[data-gaveta-lateral] .v3-nav__fab {
     background: transparent;
+    border-radius: var(--raio-s);
+    filter: none;
     color: var(--text-primary);
     border: 1px solid var(--border-strong);
     box-shadow: none;
   }
+}
+
+/* ---------- os jogos em dois painéis: o que se vê de um lado, o que se decide do outro ---------- */
+@media (min-width: 1024px) {
+  .adv .subpage__inner, .prog:not(.match, .rol) .subpage__inner { max-width: 1000px; }
+  .adv__jogo { display: grid; grid-template-columns: auto minmax(0, 1fr); grid-template-rows: auto auto; align-content: center; column-gap: 56px; min-height: calc(100dvh - 170px); }
+  .adv__parede { grid-row: 1 / 3; width: min(430px, 62dvh); margin: 0; }
+  .adv__cabeca { align-self: end; }
+  .adv__pergunta { align-self: start; }
+  .adv__pergunta h2 { font-size: var(--tipo-39); }
+
+  .prog__palco { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; column-gap: 48px; }
+  .prog__detalhe { align-items: flex-start; margin-top: 0; text-align: left; }
+  .prog__detalhe .prog__titulo { font-size: var(--tipo-39); }
+  .prog__detalhe .prog__assistir, .prog__detalhe .prog__acoes { width: 100%; }
+
+  .rol__roda { width: min(460px, 58dvh); margin-top: 26px; }
+  .match .subpage__inner { max-width: 600px; }
+}
+
+/* ---------- tablet: a sala e a película vão de ponta a ponta, o resto ganha largura ---------- */
+@media (min-width: 700px) and (max-width: 1023px) {
+  .v3-shell { max-width: 720px; padding-inline: 28px; }
+  .cabine { margin-inline: calc(50% - 50vw); padding-inline: calc(50vw - 50%); }
+  .cabine__cortina { --aberta: calc(50vw - 330px); min-width: 0; }
+  .cabine__tela-wrap, .cabine__plateia, .cabine__poltronas { width: min(100%, 600px); margin-inline: auto; }
+  .cabine .tela__poster { width: 104px; }
+  .cabine .tela__title { font-size: var(--tipo-31); }
+  .cabine__fileira { margin-inline: calc(50% - 50vw); }
+  .rolo { margin-inline: calc(50% - 50vw); }
+  .rolo__fita { padding-inline: calc(50vw - 332px); }
+  .rolo__trilho { scroll-padding-inline: calc(50vw - 332px); }
+  .rolo__item { width: 400px; }
+  .marquise__titulo { font-size: var(--tipo-39); }
+  .elenco { grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); }
+  .subpage__inner { max-width: 640px; }
 }

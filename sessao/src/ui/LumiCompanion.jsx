@@ -1,11 +1,14 @@
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
-import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, moodPoses } from "./lumiMood.js";
+import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, PAUSA_TOQUES_MS, PERDAO, moodPoses, reacaoAosToques } from "./lumiMood.js";
+import { assistirRecados } from "./lumiEventos.js";
+import { temExpressao } from "./lumivivo/expressoes.js";
 import { hapticMedium, hapticSuccess, hapticTap } from "../nativeDevice.js";
 
 const REACTION_MS = 1700;
 const TRIPLE_TAP_MS = 900;
 const LONG_PRESS_MS = 550;
+const ESPERA_DO_RIG_MS = 4000;   // sem o rig até aqui, a novidade sai com a pose do kit mesmo
 // de vez em quando, parado na tela, ele pisca ou espia: sinal de vida, sem falar nada
 const IDLE_MOODS = ["winking", "curious", "winking", "proud"];
 const IDLE_MIN_MS = 11000;
@@ -36,16 +39,23 @@ const HEARTS = [
  * - mood/line: o que o contexto pede (veja lumiMood.js)
  * - sleepy: começa dormindo; um toque acorda (onWake avisa o cenário)
  * - talk: false desliga as falas (preferência "Comentários do Lumi")
+ * - vivo: troca a imagem pelo Lumi articulado (lumivivo/) assim que ele carrega; até lá,
+ *   nos humores que ele não faz e se algo falhar, continua a pose do kit. É também quem
+ *   reage ao que acontece no app (veja lumiEventos.js)
  */
-export default function LumiCompanion({ mood = "happy", line, sleepy = false, talk = true, size = 108, onWake, className = "" }) {
+export default function LumiCompanion({ mood = "happy", line, sleepy = false, talk = true, size = 108, vivo = false, onWake, className = "" }) {
   const [reaction, setReaction] = useState(null);
   const [awake, setAwake] = useState(!sleepy);
   const [burst, setBurst] = useState(0);
   const [apertado, setApertado] = useState(false);
+  const [Rig, setRig] = useState(null);
+  const [rigPronto, setRigPronto] = useState(false);
+  const [gesto, setGesto] = useState(null);
   const bodyRef = useRef(null);
   const timer = useRef(null);
   const taps = useRef([]);
   const tapIndex = useRef(0);
+  const seguidos = useRef({ n: 0, em: 0 });
   const press = useRef({ t: null, fired: false });
 
   // pré-carrega as poses: a troca de humor nunca pisca em branco
@@ -55,22 +65,74 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     return () => { clearTimeout(timer.current); clearTimeout(pressState.t); };
   }, []);
 
+  useEffect(() => {
+    if (!vivo) return;
+    let montado = true;
+    import("./lumivivo/LumiVivo.jsx").then(m => { if (montado) setRig(() => m.default); }, () => { /* sem rede: fica a pose */ });
+    return () => { montado = false; };
+  }, [vivo]);
+
   const react = (r, ms = REACTION_MS, after) => {
     clearTimeout(timer.current);
     setReaction(r);
     timer.current = setTimeout(() => { setReaction(null); after?.(); }, ms);
   };
 
+  const gesticular = nome => setGesto(g => ({ nome, n: (g?.n || 0) + 1 }));
+
+  // com o Lumi articulado, insistir no toque conta uma história (veja reacaoAosToques)
+  const brincar = now => {
+    const s = seguidos.current;
+    const insiste = now - s.em < PAUSA_TOQUES_MS || reaction?.mood === "sulking";
+    seguidos.current = { n: insiste ? s.n + 1 : 1, em: now };
+    const r = reacaoAosToques(seguidos.current.n, { rapidos: taps.current.length >= 3, vez: tapIndex.current });
+    if (r.gesto === "alegrar" && !r.amor) tapIndex.current++;
+    if (r.gesto === "irritar" || r.gesto === "emburrar") hapticMedium();
+    gesticular(r.gesto);
+    if (r.amor) {
+      setBurst(b => b + 1);
+      hapticSuccess();
+      // a pose do coração só entra se os toques pararem aqui; se vier mais um, a brincadeira segue
+      react(r, r.ms, () => react(LOVE_REACTION, 2200));
+    } else if (r.perdoa) {
+      react(r, r.ms, () => { seguidos.current = { n: 0, em: 0 }; gesticular(PERDAO.gesto); react(PERDAO, PERDAO.ms); });
+    } else react(r, r.ms);
+  };
+
+  // check-in, nota, filme salvo: reage quando a novidade chega e ele está à vista
+  const contar = r => {
+    if (!awake) { setAwake(true); onWake?.(); }
+    seguidos.current = { n: 0, em: 0 };
+    if (rigPronto && temExpressao(r.mood)) gesticular(r.gesto); else hop(bodyRef.current);
+    if (r.coracoes) setBurst(b => b + 1);
+    react(r, r.ms);
+  };
+  const palco = useRef(null);
+  useEffect(() => { palco.current = { contar, rigPronto, ocupado: Boolean(reaction && !reaction.idle) || apertado }; });
+  useEffect(() => {
+    if (!vivo) return;
+    const desde = Date.now();
+    return assistirRecados(() => {
+      const el = bodyRef.current, p = palco.current;
+      if (!el || p.ocupado || document.visibilityState !== "visible") return false;
+      if (!p.rigPronto && Date.now() - desde < ESPERA_DO_RIG_MS) return false;
+      // à vista = nada na frente dele: uma janela aberta, a barra de abas ou a rolagem escondem
+      const c = el.getBoundingClientRect(), emCima = document.elementFromPoint(c.left + c.width / 2, c.top + c.height / 2);
+      return Boolean(emCima && el.parentElement.contains(emCima));
+    }, r => palco.current.contar(r));
+  }, [vivo]);
+
   const onTap = () => {
     if (press.current.fired) { press.current.fired = false; return; }
     hapticTap();
-    hop(bodyRef.current);
+    if (!articulado) hop(bodyRef.current);
     if (!awake) {
       react(WAKE_REACTION, 1900, () => { setAwake(true); onWake?.(); });
       return;
     }
     const now = Date.now();
     taps.current = [...taps.current.filter(t => now - t < TRIPLE_TAP_MS), now];
+    if (articulado) { brincar(now); return; }
     if (taps.current.length >= 3) {
       taps.current = [];
       setBurst(b => b + 1);
@@ -97,6 +159,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
   const sleeping = !awake && !reaction;
   const shownMood = reaction?.mood || (sleeping ? "sleepy" : mood);
   const pose = MOOD_POSE[shownMood] || shownMood;
+  const articulado = rigPronto && temExpressao(shownMood);
   const shownLine = reaction?.line || (sleeping ? null : line);
 
   const [poseVista, setPoseVista] = useState(pose);
@@ -108,9 +171,10 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     return () => clearTimeout(t);
   }, [poseSaindo]);
 
-  // parado na tela, ele dá sinais de vida de tempos em tempos
+  // parado na tela, ele dá sinais de vida de tempos em tempos. O Lumi articulado tem os
+  // próprios (lumivivo/cenas.js); aqui é só para a pose
   useEffect(() => {
-    if (!awake || reducedMotion()) return;
+    if (!awake || rigPronto || reducedMotion()) return;
     let proximo, volta;
     const agendar = () => {
       proximo = setTimeout(() => {
@@ -124,10 +188,10 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     };
     agendar();
     return () => { clearTimeout(proximo); clearTimeout(volta); };
-  }, [awake]);
+  }, [awake, rigPronto]);
 
   return (
-    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${apertado ? "lumi-co--apertado" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
+    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${apertado ? "lumi-co--apertado" : ""} ${articulado ? "lumi-co--vivo" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
       <button
         type="button"
         className="lumi-co__hit"
@@ -142,7 +206,8 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
         <span className="lumi-co__floor" aria-hidden="true"/>
         <span ref={bodyRef} className="lumi-co__body">
           <span className="lumi-co__aperto">
-            {poseSaindo && <img key={`sai-${poseSaindo}`} src={lumiSrc(poseSaindo)} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
+            {Rig && <Rig humor={shownMood} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
+            {poseSaindo && !articulado && <img key={`sai-${poseSaindo}`} src={lumiSrc(poseSaindo)} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
             <img key={pose} src={lumiSrc(pose)} alt="" className="lumi-co__img" draggable={false}/>
           </span>
         </span>

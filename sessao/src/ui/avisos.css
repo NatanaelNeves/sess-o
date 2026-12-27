@@ -42,8 +42,8 @@
   height: var(--altura, auto);
   overflow: hidden;
   border-radius: var(--raio-m);
-  /* a barra de 3px na cor do tipo do aviso, sobre o fundo */
-  background: linear-gradient(var(--acento), var(--acento)) left / 3px 100% no-repeat, var(--bombom);
+  /* a cor do tipo do aviso acende o canto onde o Lumi está */
+  background: radial-gradient(150px 90px at 24px 50%, color-mix(in srgb, var(--acento) 34%, transparent), transparent) , var(--bombom);
   color: var(--pipoca);
   box-shadow: var(--sombra-2);
   outline: 1px solid var(--cor-borda);
@@ -136,7 +136,7 @@
   min-height: 44px;
   padding: 0 15px 0 12px;
   border: 1px solid var(--cor-borda-forte);
-  border-radius: var(--raio-pilula);
+  border-radius: var(--raio-botao);
   background: transparent;
   color: var(--cor-texto);
   font: inherit;

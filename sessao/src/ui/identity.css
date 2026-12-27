@@ -20,14 +20,8 @@
 /* sobrancelhas e rótulos pequenos: legíveis, sem caixa alta */
 .v3-eyebrow,
 .continue-hero__eyebrow,
-.ep-hero__eyebrow,
-.ep-hero__badge,
-.celebrate__eyebrow,
-.ep-input > span,
-.mdetail-banner__eyebrow,
 .wl-card__providers-label,
 .pf-cinema-card__eyebrow,
-.ns-hero__eyebrow,
 .cine-head__eyebrow,
 .cfg-badge {
   text-transform: none;
@@ -80,7 +74,6 @@
   pointer-events: none;
 }
 .v3-nav__lumi { width: 24px; height: 24px; }
-.v3-nav__fab { background: var(--cachecol); box-shadow: var(--brilho-acao); }
 
 /* ---------- filtros: o que está selecionado fica sob a luz ---------- */
 .chip { min-height: 44px; }
@@ -148,14 +141,12 @@
    ============================================================ */
 .canhoto__cinema,
 .acervo-item__selo { font-size: var(--tipo-12); }
-.critica-row__date { font-size: var(--tipo-12); }
 .stats-bar span { font-size: var(--tipo-12); }
 .emotion-chip__label { font-size: var(--tipo-12); }
 .field-sub { font-size: var(--tipo-14); color: var(--text-secondary); }
-.ns-where-chip { min-height: 44px; }
 .cfg-ingresso__copiar { min-height: 44px; }
 /* campos de texto: pelo menos 44px de altura para o toque */
-.text-input, .auth-input { min-height: 44px; }
+.text-input { min-height: 44px; }
 .delete-account__label { display: block; min-height: 44px; padding-top: 12px; box-sizing: border-box; }
 
 /* em tablets a navegação acompanha a coluna de 520px do app, sem espalhar os ícones */
@@ -205,11 +196,9 @@ a.cfg-row { text-decoration: none; }
 
 /* nenhum campo abaixo de 16px no toque: o iPhone dá zoom ao focar */
 @media (max-width: 720px), (pointer: coarse) {
-  .note-textarea,
   .review-inline__textarea,
   .review-card__textarea,
   .text-input,
-  .auth-input,
   .search-pill input { font-size: var(--tipo-16); }
 }
 
@@ -238,7 +227,6 @@ a.cfg-row { text-decoration: none; }
   background: linear-gradient(#1e1316, rgba(30, 19, 22, 0));
   pointer-events: none;
 }
-.ns-topo .ns-head { padding-right: 44px; }
 
 @media (max-width: 480px) {
   /* o desfoque do fundo pesa enquanto o teclado anima, e o fundo já é quase preto */
@@ -258,9 +246,3 @@ a.cfg-row { text-decoration: none; }
 
 .continue-hero__bar > span { background: var(--lente); }
 .wl-swipe__knob { background: linear-gradient(140deg, var(--lente), #c47f2e); color: #2b1716; }
-.ep-marker { border-color: var(--cor-luz-borda); }
-.ep-marker__check { background: var(--cor-luz-borda); }
-.ep-hero__still { background: linear-gradient(160deg, #3a2328, #241518); }
-
-/* nas janelas com o X flutuante, o título não passa por baixo dele */
-.modal-panel__body > .ns-head { padding-right: 44px; }

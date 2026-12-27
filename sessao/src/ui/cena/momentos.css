@@ -1,0 +1,188 @@
+/* ============================================================
+   OS MOMENTOS: guardar na lista (a vitrine de "Em breve"),
+   marcar cinema (a bilheteria) e a comemoração (a película e a gala).
+   ============================================================ */
+
+/* ---------- guardar na lista: a vitrine na calçada ---------- */
+.vitrine {
+  --luz: 0.12;
+  position: relative;
+  display: grid;
+  grid-template-columns: 148px minmax(0, 1fr);
+  align-items: end;
+  gap: 26px;
+  margin: -26px -28px 24px;
+  padding: 34px 28px 28px;
+  overflow: hidden;
+  isolation: isolate;
+  background: linear-gradient(var(--cena-rua), var(--cor-janela));
+}
+.vitrine--2 { --luz: 0.24; }
+.vitrine--3 { --luz: 0.4; }
+.vitrine__fundo { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover; opacity: 0.3; }
+.vitrine::before { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(rgb(23 22 48 / 0.35), var(--cor-janela)); }
+/* a luz das lâmpadas na parede */
+.vitrine::after { content: ""; position: absolute; z-index: -1; left: -80px; top: -50px; width: 400px; height: 400px; background: radial-gradient(circle, var(--lente-400), transparent 66%); opacity: var(--luz); transition: opacity var(--dur-longa) var(--curva-saida); }
+.vitrine__moldura { position: relative; padding: 10px; border-radius: var(--raio-s); background: linear-gradient(var(--cacau-600), var(--cacau-800)); box-shadow: var(--sombra-3); }
+.vitrine__moldura > i { position: absolute; width: 7px; height: 7px; margin: -3.5px; border-radius: 50%; background: #6d5148; }
+.vitrine__moldura > i::after { content: ""; position: absolute; inset: 0; border-radius: 50%; background: #fff1d2; box-shadow: 0 0 9px 3px var(--cor-luz-forte); opacity: 0; transition: opacity var(--dur-curta) calc(var(--i) * 12ms); }
+.vitrine__moldura > i.acesa::after { opacity: 1; }
+.vitrine--guardando .vitrine__moldura > i::after { animation: lampada-corre 240ms calc(var(--i) * 9ms) 2 alternate; }
+@keyframes lampada-corre { from { opacity: 1; } to { opacity: 0.15; } }
+.vitrine__placa { margin: 0 0 8px; padding: 1px 0; border-radius: 4px; background: linear-gradient(#fff9ee, #f8e9cf); color: var(--tinta-900); font-family: var(--fonte-titulo); font-size: var(--tipo-20); font-weight: 700; text-align: center; }
+.vitrine__cartazes { position: relative; aspect-ratio: 2 / 3; border-radius: 4px; background: #0d0809; }
+.vitrine__cartazes img, .vitrine__sem-cartaz { position: absolute; inset: 0; width: 100%; height: 100%; border-radius: 4px; object-fit: cover; }
+.vitrine__cartazes > :last-child { animation: cartaz-entra 620ms var(--curva-saida); }
+@keyframes cartaz-entra { from { transform: translateY(-26px) rotate(-5deg); opacity: 0; } }
+.vitrine__cartazes--pilha img { box-shadow: 0 6px 16px rgb(0 0 0 / 0.6); transition: transform var(--dur-longa) var(--curva-mola); }
+.vitrine__cartazes--pilha img:first-child { transform: translate(17%, 2%) rotate(9deg); }
+.vitrine__cartazes--pilha img:nth-child(2):not(:last-child) { transform: translate(8%, 1%) rotate(4.5deg); }
+.vitrine__sem-cartaz { display: grid; place-items: center; padding: 10px; background: linear-gradient(165deg, var(--cachecol-500), #6e1a24); color: #fff; font-family: var(--fonte-titulo); font-weight: 700; text-align: center; }
+.vitrine__txt { min-width: 0; padding-bottom: 4px; }
+.vitrine__txt p { margin: 0; }
+.vitrine__lumi { display: block; width: 104px; height: 104px; margin: 0 0 8px -8px; object-fit: contain; object-position: 0 100%; animation: balconista-surge 320ms var(--curva-saida); }
+.vitrine__rotulo { font-size: var(--tipo-14); font-weight: 650; line-height: 1.3; color: var(--cor-luz); }
+.vitrine__titulo { margin: 3px 0 5px; font-family: var(--fonte-titulo); font-size: var(--tipo-25); font-weight: 700; line-height: 1.06; text-wrap: balance; overflow-wrap: anywhere; }
+.vitrine__titulo--longo { font-size: var(--tipo-20); }
+.vitrine__meta { font-size: var(--tipo-14); color: var(--cor-texto-2); }
+
+.saga-fila { display: flex; gap: 10px; margin: 14px -28px 0; padding: 2px 28px 8px; overflow-x: auto; list-style: none; scrollbar-width: none; }
+.saga-fila li { position: relative; flex: none; width: 64px; animation: capa-chega 380ms var(--curva-saida) backwards; animation-delay: calc(var(--i) * 40ms); }
+.saga-fila img, .saga-fila__sem { display: block; width: 100%; aspect-ratio: 2 / 3; border-radius: var(--raio-s); object-fit: cover; background: var(--cor-superficie-3); box-shadow: var(--sombra-1); }
+.saga-fila b { position: absolute; left: -4px; bottom: -6px; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 50%; background: var(--cor-papel); color: var(--tinta-900); font-family: var(--fonte-titulo); font-size: var(--tipo-14); }
+.saga-fila:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -2px; }
+.saga-escolha + .saga-nota, .saga-fila + .saga-nota { margin: 10px 0 0; font-size: var(--tipo-14); line-height: 1.4; color: var(--cor-texto-2); }
+
+/* o recado preso com fita ao lado do cartaz */
+.recado { position: relative; display: block; margin: 0 4px 24px; padding: 22px 18px 14px; background: var(--cena-papel); color: var(--tinta-900); border-radius: 3px; box-shadow: var(--sombra-2); transform: rotate(-0.8deg); transition: transform var(--dur-media) var(--curva-saida); }
+.recado:focus-within { transform: none; box-shadow: var(--sombra-2), 0 0 0 2px var(--cor-foco); }
+.recado::before { content: ""; position: absolute; left: 50%; top: -9px; width: 88px; height: 22px; margin-left: -44px; background: rgb(255 199 116 / 0.72); transform: rotate(1.6deg); }
+.recado > span { display: block; font-size: var(--tipo-14); font-weight: 650; }
+.recado small { font-size: var(--tipo-12); font-weight: 500; color: rgb(43 23 22 / 0.75); }
+.recado textarea { display: block; width: 100%; min-height: 58px; padding: 6px 0 0; border: 0; outline: none; resize: none; field-sizing: content; background: none; color: var(--tinta-900); caret-color: var(--cachecol-600); font-family: var(--fonte-titulo); font-style: italic; font-size: var(--tipo-20); line-height: 1.4; }
+.recado textarea::placeholder { color: rgb(43 23 22 / 0.62); }
+
+/* ---------- marcar cinema: a bilheteria ---------- */
+.guiche .balconista__lumi { margin-bottom: -4px; }
+.marquise--sessao { margin: 0 8px 28px; }
+.marquise--sessao::before, .marquise--gala::before { inset: -12px -8px; height: auto; }
+.marquise--sessao .marquise__lampadas--baixo, .marquise--gala .marquise__lampadas--baixo { bottom: -12px; }
+.marquise--sessao .marquise__titulo { margin: 0; font-size: var(--tipo-25); }
+.marquise--sessao .marquise__titulo--longo { font-size: var(--tipo-20); }
+.marquise--sessao .marquise__anuncio { min-height: 40px; }
+.marquise__anuncio > span { display: block; animation: anuncio-troca 300ms var(--curva-saida); }
+@keyframes anuncio-troca { from { transform: translateY(9px); opacity: 0; } }
+.marquise__anuncio small { display: block; font-size: var(--tipo-12); font-weight: 500; color: var(--pipoca-50); overflow-wrap: anywhere; }
+
+.dias { display: flex; gap: 8px; margin: 0 -28px; padding: 2px 28px 6px; overflow-x: auto; scrollbar-width: none; scroll-snap-type: x proximity; scroll-padding-inline: 28px; }
+.dias__dia { flex: none; display: flex; flex-direction: column; align-items: stretch; width: 60px; padding: 0; overflow: hidden; border: 0; border-radius: 10px; background: var(--cor-superficie-2); box-shadow: var(--anel); color: var(--cor-texto); text-align: center; scroll-snap-align: start; transition: transform var(--dur-media) var(--curva-saida), background var(--dur-curta), color var(--dur-curta); }
+.dias__dia span { padding: 5px 0 4px; background: var(--cor-superficie-3); font-size: var(--tipo-12); font-weight: 650; color: var(--cor-texto-2); transition: background var(--dur-curta), color var(--dur-curta); }
+.dias__dia span::first-letter { text-transform: uppercase; }
+.dias__dia b { padding: 4px 0 6px; font-family: var(--fonte-titulo); font-size: var(--tipo-25); line-height: 1.1; font-variant-numeric: lining-nums; }
+.dias__dia--on { background: var(--cor-papel); box-shadow: var(--sombra-2); color: var(--tinta-900); transform: translateY(-2px); }
+.dias__dia--on span { background: var(--cachecol-600); color: #fff; }
+.dias__dia:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
+
+.ingresso-inteiro { margin: 14px 0 22px; }
+.ingresso-inteiro .bilhete { grid-template-columns: 1.3fr 1fr; margin: 0; border-radius: var(--raio-s) var(--raio-s) 0 0; }
+.ingresso-inteiro .bilhete__campo input[type="date"] { font-size: var(--tipo-16); }
+.bilhete .bilhete__campo input::-webkit-calendar-picker-indicator { filter: none; opacity: 0.7; }
+.admite { display: flex; align-items: center; gap: 14px; padding: 14px 22px; background: linear-gradient(170deg, #f3dcb8, #ecd0a6); color: var(--tinta-900); border-radius: 0 0 var(--raio-s) var(--raio-s); border-top: 2px dashed rgb(43 23 22 / 0.4); transform-origin: 100% 0; }
+.admite--destacado { animation: destaca 460ms var(--curva-padrao) forwards; }
+@keyframes destaca { 30% { transform: rotate(1.5deg) translateY(3px); } 100% { transform: rotate(7deg) translate(10px, 30px); opacity: 0.25; } }
+.admite__poster { flex: none; width: 40px; aspect-ratio: 2 / 3; object-fit: cover; border-radius: 4px; }
+.admite__txt { flex: 1; min-width: 0; margin: 0; line-height: 1.15; }
+.admite__txt b { display: block; font-family: var(--fonte-titulo); font-size: var(--tipo-20); font-weight: 700; }
+.admite__txt span { font-size: var(--tipo-12); font-weight: 650; color: rgb(43 23 22 / 0.8); }
+.admite__barras { flex: none; width: 58px; height: 36px; background: repeating-linear-gradient(90deg, var(--tinta-900) 0 2px, transparent 2px 4px, var(--tinta-900) 4px 5px, transparent 5px 8px); }
+
+/* ---------- a comemoração ---------- */
+.comemora { position: fixed; inset: 0; z-index: 4000; display: flex; overflow: hidden auto; overscroll-behavior: contain; background: radial-gradient(90% 46% at 50% 34%, #33201f, transparent), #0e0809; color: var(--cor-texto); animation: fadeIn var(--dur-media) ease; }
+.comemora__fundo { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.comemora__cena { position: relative; width: 100%; max-width: 560px; margin: auto; padding: calc(28px + env(safe-area-inset-top)) 0 calc(24px + env(safe-area-inset-bottom)); text-align: center; pointer-events: none; }
+.comemora__cena button { pointer-events: auto; }
+.comemora__lumi { position: relative; z-index: 1; display: block; margin: 0 auto -9px; }
+.comemora__feixe { position: absolute; left: 50%; top: -60px; width: min(760px, 160vw); height: 62%; background: linear-gradient(var(--cor-luz-borda), transparent 86%); clip-path: polygon(49% 0, 51% 0, 88% 100%, 12% 100%); transform: translateX(-50%); animation: feixe-liga 700ms ease; pointer-events: none; }
+@keyframes feixe-liga { 0%, 30% { opacity: 0; } 42% { opacity: 1; } 52% { opacity: 0.25; } }
+
+.revelar { position: relative; left: 50%; width: 100vw; margin-left: -50vw; overflow: hidden; padding: 22px 0; background: repeating-linear-gradient(90deg, transparent 0 8px, var(--cena-furo) 8px 19px, transparent 19px 27px) 0 6px / 27px 10px repeat-x, repeating-linear-gradient(90deg, transparent 0 8px, var(--cena-furo) 8px 19px, transparent 19px 27px) 0 calc(100% - 6px) / 27px 10px repeat-x, var(--cena-pelicula); }
+.revelar__tira { --q: min(74vw, 400px); display: flex; justify-content: center; gap: 10px; animation: tira-avanca 900ms 160ms cubic-bezier(0.5, 0, 0.1, 1) backwards; }
+@keyframes tira-avanca { from { transform: translateX(calc(var(--q) + 10px)); } }
+.revelar__q { position: relative; flex: none; width: var(--q); aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #171012; }
+.revelar__q img { width: 100%; height: 100%; object-fit: cover; }
+.revelar__q:not(.revelar__q--nova) img { filter: brightness(0.45) saturate(0.7); }
+.revelar__q em { display: grid; place-items: center; height: 100%; padding: 16px; background: linear-gradient(165deg, var(--cachecol-500), #6e1a24); font-family: var(--fonte-titulo); font-size: var(--tipo-25); font-weight: 700; }
+.revelar__q--nova { box-shadow: 0 0 60px -4px var(--cor-luz-forte); }
+.revelar__q--nova img { animation: revela-cena 1200ms 900ms var(--curva-saida) backwards; }
+@keyframes revela-cena { from { filter: sepia(1) brightness(3.4) blur(12px); transform: scale(1.08); } }
+.revelar__q small { position: absolute; right: 8px; bottom: 6px; padding: 0 7px; border-radius: 4px; background: rgb(10 6 7 / 0.75); color: var(--cena-impresso); font-size: var(--tipo-14); font-weight: 700; }
+
+.comemora__txt { padding: 22px 26px 0; }
+.comemora__txt p { margin: 0; }
+.comemora:not(.comemora--gala) .comemora__txt > * { animation: texto-chega 520ms 1100ms var(--curva-saida) backwards; }
+@keyframes texto-chega { from { transform: translateY(12px); opacity: 0; } }
+.comemora__rotulo { font-size: var(--tipo-14); font-weight: 650; color: var(--cor-luz); }
+.comemora__rotulo::first-letter { text-transform: uppercase; }
+.comemora__titulo { margin: 4px 0 8px; font-family: var(--fonte-titulo); font-size: var(--tipo-39); font-weight: 700; line-height: 1.04; text-wrap: balance; overflow-wrap: anywhere; }
+.comemora__fala { font-family: var(--fonte-titulo); font-style: italic; font-size: var(--tipo-20); line-height: 1.35; color: var(--cor-texto); white-space: pre-line; text-wrap: balance; }
+.comemora__fala q { quotes: "“" "”"; }
+.comemora__selo { padding-top: 12px; font-size: var(--tipo-14); color: var(--cor-texto-2); }
+.comemora__selo::first-letter { text-transform: uppercase; }
+.comemora__selo b { color: var(--cor-luz); }
+.comemora__acoes { display: flex; flex-direction: column; gap: 10px; max-width: 360px; margin: 24px auto 0; padding: 0 24px; }
+.comemora__acoes .pill { width: 100%; }
+.comemora__aviso { min-height: 20px; margin: 10px 24px 0; font-size: var(--tipo-14); color: var(--cor-aviso); }
+.comemora__arte { display: block; max-width: 74%; max-height: 54dvh; margin: 0 auto; border-radius: var(--raio-m); box-shadow: var(--sombra-3); animation: cartaz-entra 520ms var(--curva-saida); }
+
+/* a noite de gala */
+.comemora--gala { background: radial-gradient(70% 40% at 50% 46%, rgb(255 226 178 / 0.16), transparent), linear-gradient(var(--cena-palco), #12070b 88%); }
+.comemora__pano { position: absolute; z-index: 0; inset: 0 auto 0 0; width: 51%; background: linear-gradient(90deg, transparent 80%, rgb(0 0 0 / 0.45)), var(--cena-veludo); transform: scaleX(0.17); transform-origin: 0 0; animation: pano-abre 1300ms 180ms cubic-bezier(0.6, 0, 0.12, 1) backwards; pointer-events: none; }
+.comemora__pano--dir { inset: 0 0 0 auto; transform-origin: 100% 0; background: linear-gradient(270deg, transparent 80%, rgb(0 0 0 / 0.45)), var(--cena-veludo); }
+@keyframes pano-abre { from { transform: scaleX(1); } }
+.comemora__foco { position: absolute; left: 16%; top: -8%; width: 340px; height: 84%; margin-left: -170px; background: linear-gradient(rgb(255 226 178 / 0.34), transparent 92%); clip-path: polygon(46% 0, 54% 0, 100% 100%, 0 100%); transform: rotate(-17deg); transform-origin: 50% 0; animation: foco-varre 1700ms 500ms var(--curva-saida) backwards; pointer-events: none; }
+.comemora__foco--dir { left: 84%; transform: rotate(17deg); animation-name: foco-varre-dir; }
+@keyframes foco-varre { from { transform: rotate(34deg); opacity: 0; } }
+@keyframes foco-varre-dir { from { transform: rotate(-34deg); opacity: 0; } }
+.marquise--gala { max-width: 340px; margin: 14px auto 0; width: calc(100% - 96px); }
+.marquise--gala .marquise__titulo { margin: 0; font-size: var(--tipo-39); }
+.palco { position: relative; display: flex; justify-content: center; align-items: flex-end; min-height: 232px; margin-top: 34px; }
+.palco::after { content: ""; position: absolute; left: 50%; bottom: -8px; width: 270px; height: 34px; margin-left: -135px; border-radius: 50%; background: radial-gradient(closest-side, rgb(255 226 178 / 0.5), transparent); }
+.palco__lumi { position: relative; z-index: 1; animation: gala-sobe 800ms 950ms var(--curva-saida) backwards; }
+@keyframes gala-sobe { from { transform: translateY(70px); opacity: 0; } }
+.palco__cartazes { position: absolute; left: 50%; bottom: 34px; }
+.palco__cartazes img { position: absolute; bottom: 0; left: -56px; width: 112px; aspect-ratio: 2 / 3; border-radius: var(--raio-s); object-fit: cover; box-shadow: 0 10px 26px rgb(0 0 0 / 0.6); transform-origin: 50% 130%; transform: rotate(calc(var(--p) * 17deg)); animation: leque-abre 700ms calc(900ms + var(--i) * 70ms) var(--curva-saida) backwards; }
+@keyframes leque-abre { from { transform: rotate(0) translateY(60px); opacity: 0; } }
+.confete { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.confete i { position: absolute; top: -12vh; width: 9px; height: 14px; border-radius: 2px; animation: confettiFall linear forwards; }
+
+@media (hover: hover) {
+  .dias__dia:hover:not(.dias__dia--on) { background: var(--cor-superficie-3); transform: translateY(-2px); }
+  .recado:hover { transform: none; }
+}
+@media (max-width: 480px) {
+  .vitrine { margin: -18px -18px 22px; padding: 30px 18px 24px; gap: 22px; }
+  .saga-fila, .dias { margin-inline: -18px; padding-inline: 18px; scroll-padding-inline: 18px; }
+}
+@media (max-width: 359px) {
+  .vitrine { grid-template-columns: 118px minmax(0, 1fr); gap: 18px; }
+  .vitrine__placa { font-size: var(--tipo-16); }
+  .vitrine__lumi { width: 72px; height: 72px; }
+  .vitrine__titulo { font-size: var(--tipo-20); }
+  .guiche .balconista__lumi { width: 64px; height: 64px; }
+  .ingresso-inteiro .bilhete { padding-inline: 16px; column-gap: 12px; }
+  .ingresso-inteiro .bilhete__campo input[type="date"] { font-size: var(--tipo-14); }
+  .comemora__titulo, .marquise--gala .marquise__titulo { font-size: var(--tipo-31); }
+  .comemora__pano { transform: scaleX(0.1); }
+}
+/* celular baixo ou deitado: a cena encolhe para os botões caberem */
+@media (max-height: 640px) {
+  .revelar__tira { --q: min(60vw, 260px); }
+  .comemora__cena { padding-top: calc(12px + env(safe-area-inset-top)); }
+  .palco { min-height: 180px; margin-top: 22px; }
+  .palco__lumi { max-height: 150px; }
+  .palco__cartazes img { width: 84px; left: -42px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .vitrine *, .vitrine *::after, .saga-fila li, .marquise__anuncio > span, .admite, .comemora, .comemora *:not(.confete i) { animation: none !important; transition: none !important; }
+  .confete { display: none; }
+}

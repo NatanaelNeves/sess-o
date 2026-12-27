@@ -12,6 +12,7 @@ import Esqueleto from "./Esqueleto.jsx";
 import ErroDeCarregamento from "./ErroDeCarregamento.jsx";
 import { comLimite, erroDoCarregamento } from "./carregamento.js";
 import useBackClose from "./useBackClose.js";
+import CabecaDoJogo from "./CabecaDoJogo.jsx";
 import "./programacao.css";
 import "./match.css";
 
@@ -27,7 +28,7 @@ const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)
  */
 export default function Match({
   users, watched, watchlist, streamings = [], prefs,
-  onSaveStreamings, onSalvarNaLista, loadVereditos, onClose,
+  onSaveStreamings, onSalvarNaLista, loadVereditos, onClose, onOutroJeito,
   request = tmdbCached, now,
 }) {
   useBackClose(onClose);
@@ -128,7 +129,7 @@ export default function Match({
 
   if (users.length < 2) {
     return createPortal(
-      <Casca titulo="Match a dois" onClose={onClose}>
+      <Casca onClose={onClose} onOutroJeito={onOutroJeito}>
         <div className="match__lumi">
           <LumiCompanion mood="waiting" size={64} className="lumi-co--inline" talk
             line="O match precisa de vocês dois. Quando sua pessoa entrar no diário, a gente joga."/>
@@ -151,7 +152,7 @@ export default function Match({
   );
 
   return createPortal(
-    <Casca titulo="Match a dois" onClose={onClose} fundo={fundo}>
+    <Casca onClose={onClose} onOutroJeito={onOutroJeito} fundo={fundo}>
       {fase === "streamings" && (
         <>
           <div className="match__lumi">
@@ -179,10 +180,15 @@ export default function Match({
 
       {fase === "intro" && (
         <div className="match__intro">
+          {/* o baralho da noite, aberto na mesa: os dois votam nestes mesmos cartazes */}
+          <div className="match__leque" aria-hidden="true">
+            {baralho.filter(c => c.poster).slice(0, 5).map((c, i, l) => (
+              <img key={c.key} src={`${TMDB_SM}${c.poster}`} alt="" style={{ "--p": i - (l.length - 1) / 2, "--i": i }}/>
+            ))}
+          </div>
           <h2 className="match__titulo">Um ingresso, duas metades</h2>
           <p className="match__texto">
-            Cada um desliza {baralho.length} cartazes sozinho: para a direita é quero, para a esquerda é passo.
-            O filme que os dois quiserem junta o ingresso.
+            São {baralho.length} cartazes para cada um: direita é quero, esquerda é passo. O voto fica em segredo até o fim.
           </p>
 
           <div className="ingresso ingresso--rasgado" role="radiogroup" aria-label="Quem começa">
@@ -354,17 +360,12 @@ const Ava = ({ i, nome }) => (
   <span className={`match__ava match__ava--${i ? "b" : "a"}`} aria-hidden="true">{nome?.[0]}</span>
 );
 
-function Casca({ titulo, onClose, fundo, children }) {
+function Casca({ onClose, onOutroJeito, fundo, children }) {
   return (
     <div className="subpage prog match">
       {fundo}
       <div className="subpage__inner prog__inner">
-        <div className="cfg-head">
-          <button className="cfg-back" onClick={onClose} aria-label="Voltar">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-          </button>
-          <h1 className="cfg-title">{titulo}</h1>
-        </div>
+        <CabecaDoJogo titulo="Match a dois" quem="Os dois decidem" onClose={onClose} onOutroJeito={onOutroJeito}/>
         {children}
       </div>
     </div>

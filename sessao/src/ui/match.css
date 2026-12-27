@@ -4,7 +4,7 @@
    ============================================================ */
 
 .match__lumi { margin: 12px 0 6px; }
-.match__centro { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: 48px; text-align: center; }
+.match__centro { display: flex; flex-direction: column; align-items: center; gap: 14px; margin-top: clamp(40px, 11dvh, 110px); text-align: center; }
 
 .match__ava {
   display: inline-grid;
@@ -71,12 +71,15 @@
   padding-bottom: 24px;
   text-align: center;
 }
+.match__leque { position: relative; width: 100%; height: clamp(120px, 24dvh, 196px); margin-bottom: 26px; }
+.match__leque img { position: absolute; left: 50%; bottom: 0; height: 88%; aspect-ratio: 2 / 3; border-radius: var(--raio-s); object-fit: cover; box-shadow: var(--sombra-2); transform-origin: 50% 150%; transform: translateX(-50%) rotate(calc(var(--p) * 13deg)); animation: leque-da-mesa 620ms calc(var(--i) * 60ms) var(--curva-saida) backwards; }
+@keyframes leque-da-mesa { from { opacity: 0; transform: translateX(-50%) translateY(50px) rotate(0); } }
 .match__titulo { font-family: var(--font-display); font-size: var(--tipo-31); font-weight: 700; line-height: 1.08; }
 .match__texto { margin-top: 10px; max-width: 34ch; font-size: var(--tipo-16); line-height: 1.55; color: var(--text-secondary); }
 
-.ingresso--rasgado { gap: 12px; margin-top: 34px; }
+.ingresso--rasgado { gap: 12px; margin-top: 22px; }
 .ingresso--rasgado .meio {
-  min-height: 168px;
+  min-height: 148px;
   justify-content: center;
   cursor: pointer;
   filter: brightness(0.62) saturate(0.8);
@@ -127,7 +130,7 @@
 
 /* ---------- o baralho ---------- */
 .bar { display: flex; flex-direction: column; align-items: center; width: 100%; margin-top: 18px; }
-.bar__pilha { --forca: 0; position: relative; isolation: isolate; width: min(74vw, 290px); aspect-ratio: 2 / 3; outline: none; }
+.bar__pilha { --forca: 0; position: relative; isolation: isolate; width: min(74vw, 290px, max(170px, (100dvh - 390px) * 0.667)); aspect-ratio: 2 / 3; outline: none; }
 .bar__pilha::before,
 .bar__pilha::after {
   content: "";
@@ -366,11 +369,15 @@
 }
 .meio__cartazes span { display: grid; place-items: center; overflow: hidden; background: #2b1716; color: var(--pipoca); font-size: var(--tipo-12); }
 
+/* celular baixinho: o botão de começar vem antes do enfeite */
+@media (max-height: 660px) { .match__leque { display: none; } .match__intro { min-height: 0; padding-top: 8px; } }
+
 @media (prefers-reduced-motion: reduce) {
   .bar__carta,
   .match__furos i,
   .ingresso--rasgado .meio { transition: none; }
   .match-cortina i,
+  .match__leque img,
   .match__troca,
   .match__vencedor .prog__poster,
   .ingresso--junto .meio--esq,

@@ -2,6 +2,7 @@
 export const TMDB_BASE = "https://api.themoviedb.org/3";
 export const TMDB_IMG = "https://image.tmdb.org/t/p/w500";
 export const TMDB_BG = "https://image.tmdb.org/t/p/w1280";
+export const TMDB_QUADRO = "https://image.tmdb.org/t/p/w780"; // fotogramas do acervo
 export const TMDB_LOGO = "https://image.tmdb.org/t/p/w92";
 export const TMDB_SM = "https://image.tmdb.org/t/p/w300";
 export const TMDB_MINI = "https://image.tmdb.org/t/p/w92";

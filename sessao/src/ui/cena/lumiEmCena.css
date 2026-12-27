@@ -1,0 +1,6 @@
+/* O Lumi vivo no cenário. :where deixa quem chama decidir posição e tamanho. */
+:where(.lumi-cena) { position: relative; display: block; }
+.lumi-cena > img { display: block; width: 100%; height: 100%; object-fit: contain; object-position: 50% 100%; }
+/* do tamanho da pose, sem crescer: quase sempre há um título logo acima da cabeça */
+.lumi-cena > .lumi-vivo { inset: auto 0 0; height: auto; aspect-ratio: 1; transform: none; }
+.lumi-cena--vivo > img { visibility: hidden; }

@@ -43,7 +43,9 @@
 .telinha__pergunta { font-family: var(--fonte-titulo); font-size: var(--tipo-20); font-weight: 700; line-height: 1.12; text-wrap: balance; }
 .telinha__acao { display: inline-flex; align-items: center; gap: 8px; min-height: 38px; padding: 0 14px; border-radius: var(--raio-s); background: var(--tinta-900); color: #ffe2a8; font-size: var(--tipo-14); font-weight: 700; white-space: nowrap; }
 .telinha__acao svg { transition: transform 180ms var(--curva-saida); }
-.telinha__lumi { position: absolute; right: 12px; bottom: -8px; width: 96px; height: 110px; object-fit: contain; object-position: 50% 100%; filter: drop-shadow(0 4px 8px rgb(80 40 10 / 0.4)); }
+.telinha__lumi { position: absolute; right: 12px; bottom: -8px; width: 96px; height: 110px; }
+.telinha__lumi.lumi-cena > .lumi-vivo { transform: scale(1.18); }
+.telinha__lumi > img { filter: drop-shadow(0 4px 8px rgb(80 40 10 / 0.4)); }
 .telinha__cortina { position: absolute; top: 0; bottom: 0; width: 24px; background: var(--cena-veludo); box-shadow: 0 0 14px rgb(0 0 0 / 0.55); transition: transform 320ms var(--curva-saida); }
 .telinha__cortina--e { left: 0; transform-origin: 0 0; } .telinha__cortina--d { right: 0; transform-origin: 100% 0; }
 
@@ -58,6 +60,7 @@
   .balcao__obj { padding-inline: 4px; }
   .telinha__tela { padding: 12px 74px 12px 16px; }
   .telinha__lumi { right: 14px; width: 60px; height: 74px; }
+  .telinha__lumi.lumi-cena > .lumi-vivo { transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .balcao__obj { animation: none; }

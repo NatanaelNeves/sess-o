@@ -1,11 +1,17 @@
 import { TMDB_BG, TMDB_IMG } from "../../tmdb.js";
-import { lumiSrc } from "../../lumi.jsx";
 import { Letras } from "./Letreiro.jsx";
+import LumiEmCena from "./LumiEmCena.jsx";
 import { lampadasAcesas, lampadasDaMoldura } from "./folha.js";
 import "./momentos.css";
 
 const LAMPADAS = lampadasDaMoldura(5, 8);
-const POSES = { 1: "thinking", 2: "happy", 3: "inLove" };
+// como ele recebe cada vontade; ao guardar, a pose dos corações toma o lugar
+const LUMI = {
+  1: { humor: "thinking", pose: "thinking", gesto: "concordar" },
+  2: { humor: "happy", pose: "happy", gesto: "alegrar" },
+  3: { humor: "veryHappy", pose: "inLove", gesto: "festejar" },
+};
+const GUARDOU = { humor: "hearts", pose: "hearts" };
 
 /**
  * A vitrine de "Em breve" na calçada do cinema: o cartaz escolhido entra na moldura e
@@ -27,7 +33,7 @@ export default function Vitrine({ rotulo, titulo, meta, poster, fundo, nivel, pi
         </div>
       </div>
       <div className="vitrine__txt">
-        <img key={nivel} src={lumiSrc(guardando ? "hearts" : POSES[nivel])} alt="" className="vitrine__lumi"/>
+        <LumiEmCena className="vitrine__lumi" vez={nivel} {...(guardando ? GUARDOU : LUMI[nivel])}/>
         <p className="vitrine__rotulo">{rotulo}</p>
         <h2 className={`vitrine__titulo ${titulo.length > 26 ? "vitrine__titulo--longo" : ""}`}>{titulo}</h2>
         <p className="vitrine__meta">{meta}</p>

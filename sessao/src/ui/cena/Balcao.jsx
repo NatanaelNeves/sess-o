@@ -1,8 +1,8 @@
 import { useState } from "react";
 import Gaveta from "../Gaveta.jsx";
 import { hapticSelect } from "../../nativeDevice.js";
-import { lumiSrc } from "../../lumi.jsx";
 import CenaDoCartaz from "./CenaDoCartaz.jsx";
+import LumiEmCena from "./LumiEmCena.jsx";
 import "./balcao.css";
 
 /**
@@ -48,7 +48,7 @@ export default function Balcao({ onEscolha, onClose }) {
               <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
             </span>
           </span>
-          <img src={lumiSrc("thinking")} alt="" className="telinha__lumi"/>
+          <LumiEmCena className="telinha__lumi" humor="thinking" pose="thinking" gesto="concordar"/>
         </span>
         <span className="telinha__cortina telinha__cortina--e" aria-hidden="true"/>
         <span className="telinha__cortina telinha__cortina--d" aria-hidden="true"/>

@@ -3,6 +3,7 @@ import { lumiSrc } from "../lumi.jsx";
 import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, PAUSA_TOQUES_MS, PERDAO, moodPoses, reacaoAosToques } from "./lumiMood.js";
 import { assistirRecados } from "./lumiEventos.js";
 import { temExpressao } from "./lumivivo/expressoes.js";
+import Rig from "./lumivivo/Rig.jsx";
 import { hapticMedium, hapticSuccess, hapticTap } from "../nativeDevice.js";
 
 const REACTION_MS = 1700;
@@ -48,7 +49,6 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
   const [awake, setAwake] = useState(!sleepy);
   const [burst, setBurst] = useState(0);
   const [apertado, setApertado] = useState(false);
-  const [Rig, setRig] = useState(null);
   const [rigPronto, setRigPronto] = useState(false);
   const [gesto, setGesto] = useState(null);
   const bodyRef = useRef(null);
@@ -64,13 +64,6 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     const pressState = press.current;
     return () => { clearTimeout(timer.current); clearTimeout(pressState.t); };
   }, []);
-
-  useEffect(() => {
-    if (!vivo) return;
-    let montado = true;
-    import("./lumivivo/LumiVivo.jsx").then(m => { if (montado) setRig(() => m.default); }, () => { /* sem rede: fica a pose */ });
-    return () => { montado = false; };
-  }, [vivo]);
 
   const react = (r, ms = REACTION_MS, after) => {
     clearTimeout(timer.current);
@@ -206,7 +199,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
         <span className="lumi-co__floor" aria-hidden="true"/>
         <span ref={bodyRef} className="lumi-co__body">
           <span className="lumi-co__aperto">
-            {Rig && <Rig humor={shownMood} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
+            {vivo && <Rig humor={shownMood} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
             {poseSaindo && !articulado && <img key={`sai-${poseSaindo}`} src={lumiSrc(poseSaindo)} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
             <img key={pose} src={lumiSrc(pose)} alt="" className="lumi-co__img" draggable={false}/>
           </span>

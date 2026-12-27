@@ -7,7 +7,7 @@
 .esc__sub b { color: var(--cor-luz); font-weight: 700; }
 .esc__sub { margin: 0 0 20px; font-size: var(--tipo-16); line-height: 1.4; color: var(--cor-texto-2); }
 /* o Lumi fica de pé em cima da primeira sala */
-.esc__lumi { flex: none; width: 92px; height: 92px; margin: -14px 6px -5px 0; object-fit: contain; object-position: 50% 100%; }
+.esc__lumi { flex: none; width: 92px; height: 92px; margin: -14px 6px -5px 0; }
 .esc-ic { flex: none; }
 
 .esc__salas { display: flex; flex-direction: column; gap: 12px; margin: 0; padding: 0 0 12px; list-style: none; }

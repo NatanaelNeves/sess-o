@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
 import { ANEIS, SEGUINTE, esperaMs } from "./abertura.js";
+import Rig from "./lumivivo/Rig.jsx";
 import "./abertura.css";
 
 const semMovimento = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
@@ -16,17 +17,13 @@ export default function Abertura({ pronto, onFim }) {
   const [calmo] = useState(semMovimento);
   const [fase, setFase] = useState("aneis");
   const [pressa, setPressa] = useState(false);
-  const [Rig, setRig] = useState(null);
   const [rigPronto, setRigPronto] = useState(false);
   const [comPose, setComPose] = useState(false);   // o rig demorou: vai de pose até o fim, sem troca no meio
   const [gesto, setGesto] = useState(null);
   const desde = useRef(0);
 
   useEffect(() => {
-    let montado = true;
     for (const pose of ["waving", "winking"]) new Image().src = lumiSrc(pose);
-    import("./lumivivo/LumiVivo.jsx").then(m => { if (montado) setRig(() => m.default); }, () => { /* sem rede: vai de pose */ });
-    return () => { montado = false; };
   }, []);
 
   useEffect(() => { desde.current = performance.now(); }, [fase]);
@@ -60,7 +57,7 @@ export default function Abertura({ pronto, onFim }) {
           <div className="abertura__lumi">
             {comPose
               ? <img src={lumiSrc(piscando ? "winking" : "waving")} alt="" className="abertura__pose"/>
-              : Rig && <Rig humor={piscando ? "winking" : "waving"} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
+              : <Rig humor={piscando ? "winking" : "waving"} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
             <svg className="abertura__brilho" viewBox="-10 -10 20 20"><path d="M0 -10Q1.2 -1.2 10 0Q1.2 1.2 0 10Q-1.2 1.2 -10 0Q-1.2 -1.2 0 -10Z"/></svg>
           </div>
           <div className="abertura__borda"/>

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TMDB_MINI } from "../tmdb.js";
 import { lumiSrc } from "../lumi.jsx";
+import LumiEmCena from "./cena/LumiEmCena.jsx";
 import useBackClose from "./useBackClose.js";
 import "./escolher.css";
 
@@ -53,7 +54,7 @@ export default function Escolher({ users, watchlist = [], streamings = [], onSes
         </div>
         <div className="esc__topo">
           <p className="esc__sub">São quatro jeitos de escolher. O que muda é <b>quem decide</b>.</p>
-          <img src={lumiSrc("thinking")} alt="" className="esc__lumi"/>
+          <LumiEmCena className="esc__lumi" humor="thinking" pose="thinking" gesto="concordar"/>
         </div>
 
         <ul className="esc__salas">

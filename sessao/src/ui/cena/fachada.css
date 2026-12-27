@@ -12,7 +12,8 @@
 .fachada__lamina { position: absolute; z-index: 2; left: 14px; top: 16px; display: flex; gap: 3px; padding: 7px 10px; border: 2px solid #ffd88a; border-radius: 6px; background: #8e1d28; box-shadow: 0 0 26px rgb(239 107 111 / 0.6); font-family: var(--fonte-titulo); font-size: var(--tipo-25); line-height: 1; color: #fff3d6; }
 .fachada__lamina b { width: 0.86em; text-align: center; text-shadow: 0 0 10px #ffb54a; animation: fachada-neon 7s calc(var(--i) * 90ms) steps(1) infinite; }
 @keyframes fachada-neon { 0%, 3%, 5%, 100% { opacity: 1; } 2%, 4% { opacity: 0.35; } }
-.fachada__lumi { position: absolute; z-index: 4; right: 10px; top: -28px; width: 104px; height: 104px; object-fit: contain; filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.5)); }
+.fachada__lumi { position: absolute; z-index: 4; right: 10px; top: -28px; width: 104px; height: 104px; }
+.fachada__lumi > img { filter: drop-shadow(0 4px 12px rgb(0 0 0 / 0.5)); }
 
 .fachada__parede { position: relative; display: grid; grid-template-columns: 1fr 1.35fr 1fr; align-items: end; gap: 14px; height: 218px; margin: 0 8px; padding: 0 14px; background: radial-gradient(80% 70% at 50% 0, rgb(255 206 122 / 0.6), transparent 80%), repeating-linear-gradient(#5b2830 0 13px, #4a1f27 13px 15px); }
 .fachada__cartaz { align-self: center; overflow: hidden; aspect-ratio: 2 / 3; border: 4px solid #c9a35b; border-radius: 3px; box-shadow: 0 0 22px rgb(255 214 150 / 0.5); }

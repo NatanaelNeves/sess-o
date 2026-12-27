@@ -1,6 +1,6 @@
-import { lumiSrc } from "../../lumi.jsx";
 import CenaDoCartaz from "./CenaDoCartaz.jsx";
 import { Letras } from "./Letreiro.jsx";
+import LumiEmCena from "./LumiEmCena.jsx";
 import "./fachada.css";
 
 // os prédios da rua: [x, largura, altura]; as janelas acesas saem da conta, sempre iguais
@@ -44,7 +44,7 @@ export default function Fachada({ convite, children }) {
       <span className="rua__chao" aria-hidden="true"/>
       <div className="rua__palco">
         <div className={`fachada ${convite ? "fachada--convite" : ""}`}>
-          <img src={lumiSrc(convite ? "hugHeart" : "acenando")} alt="" className="fachada__lumi"/>
+          <LumiEmCena className="fachada__lumi" {...(convite ? { humor: "excited", pose: "hugHeart", gesto: "festejar" } : { humor: "waving", pose: "acenando", gesto: "acenar" })}/>
           <span className="fachada__lamina" aria-hidden="true">{[..."SESSÃO"].map((l, i) => <b key={i} style={{ "--i": i }}>{l}</b>)}</span>
           <div className="ent-letreiro">
             <span className="ent-letreiro__lampadas ent-letreiro__lampadas--cima" aria-hidden="true"/>

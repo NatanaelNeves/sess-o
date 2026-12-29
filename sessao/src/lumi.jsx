@@ -3,7 +3,9 @@
 // Assets live in /public/assets/kit as flat <name>.png files.
 // Reference by semantic name via the <Lumi> component or LUMI map.
 
-const KIT = "/assets/kit";
+import { useRetrato } from "./ui/claqui/retratos.js";
+
+const KIT = "/assets/kit/claqui";   // o kit do Lumi continua em /assets/kit: voltar é trocar esta linha
 
 // Semantic name -> file basename. Names mirror the V3 design canvas.
 export const LUMI = {
@@ -84,7 +86,7 @@ export const Lumi = ({
   breathe = false,
   float = false,
   glow = false,
-  alt = "Lumi",
+  alt = "Claqui",
   className = "",
   style = {},
   ...rest
@@ -96,9 +98,10 @@ export const Lumi = ({
     glow && "lumi--glow",
     className,
   ].filter(Boolean).join(" ");
+  const src = useRetrato(name);
   return (
     <img
-      src={lumiSrc(name)}
+      src={src}
       alt={alt}
       className={cls}
       style={{ width: size, height: "auto", ...style }}

@@ -22,31 +22,38 @@
 .abertura__fundo { position: absolute; inset: 0; background: var(--cor-fundo); }
 .abertura--sai .abertura__fundo { visibility: hidden; }
 
-/* ---------- os círculos: vazados, cada um passa um pouco por baixo do de dentro ---------- */
+/* ---------- a espera: a vinheta do estúdio cobre tudo, parada, e a cena já está inteira por trás ----------
+   Na primeira vez o aparelho compila dezenas de programas de vídeo só para pintar isto e o app.
+   Feito aqui, ninguém vê; feito com os círculos em movimento, eles travavam. */
+.abertura__estudio { position: absolute; inset: 0; background: var(--cor-fundo); }
+.abertura__estudio .vinheta { position: absolute; z-index: auto; }
+/* 0.999: igual a opaco para o olho, mas assim o navegador não descarta o que está por trás */
+.abertura--espera .abertura__estudio { z-index: 1; opacity: 0.999; }
+.abertura--espera :is(.abertura__anel, .abertura__furo, .abertura__nome, .abertura__lema, .abertura__pontos) { animation: none; }
+.abertura--espera .abertura__anel { transform: scale(0.93); }
+.abertura--espera .abertura__lumi { transform: translateY(3%); }
+.abertura__regua { position: absolute; width: var(--faixa); height: 0; visibility: hidden; }
+
+/* ---------- os círculos: vazados, cada um passa um pouco por baixo do de dentro; a pintura está em anel.js ---------- */
 .abertura__anel {
-  --s: calc(var(--d) + var(--faixa) * 2 * var(--i));
+  --s: calc(var(--d) + var(--faixa) * 2 * var(--i) + 52px);   /* 52px: a sombra, 26 de cada lado (anel.js) */
   position: absolute;
   top: calc(50% - var(--s) / 2);
   left: calc(50% - var(--s) / 2);
   width: var(--s);
   height: var(--s);
-  border-radius: 50%;
-  background: radial-gradient(circle closest-side,
-    transparent calc(100% - var(--faixa) * 1.5), var(--sombra) calc(100% - var(--faixa) * 1.5 + 1px),
-    var(--sombra) calc(100% - var(--faixa)), var(--claro) calc(100% - 3px), var(--cachecol-300) calc(100% - 2px));
-  box-shadow: 0 0 26px rgb(0 0 0 / 0.5);
   will-change: transform;
   animation:
     aberturaAnel 0.6s var(--curva-saida) calc((7 - var(--i)) * 45ms) backwards,
     aberturaPulso 1.5s ease-in-out calc(0.9s + var(--i) * 130ms) infinite alternate;
 }
-.abertura__anel:nth-of-type(8) { --claro: var(--cachecol-500); --sombra: var(--cachecol-600); }
-.abertura__anel:nth-of-type(7) { --claro: var(--cachecol-500); --sombra: var(--wr-veludo-500); }
-.abertura__anel:nth-of-type(6) { --claro: var(--cachecol-600); --sombra: var(--wr-veludo-700); }
-.abertura__anel:nth-of-type(5) { --claro: var(--wr-veludo-500); --sombra: var(--wr-veludo-700); }
-.abertura__anel:nth-of-type(4) { --claro: var(--wr-veludo-500); --sombra: var(--wr-veludo-900); }
-.abertura__anel:nth-of-type(3) { --claro: var(--wr-veludo-700); --sombra: var(--wr-veludo-900); }
-.abertura__anel:nth-of-type(2) { --claro: var(--wr-veludo-700); --sombra: var(--cacau-950); }
+.abertura__anel:nth-of-type(7) { --claro: var(--cachecol-500); --sombra: var(--cachecol-600); }
+.abertura__anel:nth-of-type(6) { --claro: var(--cachecol-500); --sombra: var(--wr-veludo-500); }
+.abertura__anel:nth-of-type(5) { --claro: var(--cachecol-600); --sombra: var(--wr-veludo-700); }
+.abertura__anel:nth-of-type(4) { --claro: var(--wr-veludo-500); --sombra: var(--wr-veludo-700); }
+.abertura__anel:nth-of-type(3) { --claro: var(--wr-veludo-500); --sombra: var(--wr-veludo-900); }
+.abertura__anel:nth-of-type(2) { --claro: var(--wr-veludo-700); --sombra: var(--wr-veludo-900); }
+.abertura__anel:nth-of-type(1) { --claro: var(--wr-veludo-700); --sombra: var(--cacau-950); }
 @keyframes aberturaAnel { from { transform: scale(0); } }
 @keyframes aberturaPulso { to { scale: 1.02; } }
 

@@ -119,7 +119,7 @@ export default function Programacao({
       )}
 
       <div className="subpage__inner prog__inner">
-        <CabecaDoJogo titulo="Sessão de hoje" quem="O Lumi decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
+        <CabecaDoJogo titulo="Sessão de hoje" quem="O Claqui decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
 
         {fala && (
           <div className="prog__lumi" aria-live="polite">

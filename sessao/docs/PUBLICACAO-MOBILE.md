@@ -36,7 +36,7 @@ as partes que dependem do navegador e cumprir as regras das lojas (seção 2).
 | `allowBackup="true"` copiava a sessão do Firebase para o backup do Google Drive | Android | Desligado |
 | Sem configuração de assinatura de release | Android | Criada, com chave fora do repositório |
 | Rodapé dizia "beta 0.3" | Configurações | Mostra a versão real (`package.json`) |
-| Página de privacidade diz "fase beta" | `public/privacy.html` | **Pendente — decisão sua** (seção 5). Contato já incluído: natanaelnevesalves@gmail.com |
+| Página de privacidade diz "fase beta" | `public/privacy.html` | **Pendente — decisão sua** (seção 5). Contato já incluído: estudiodoisparafusos@gmail.com |
 | Chaves do TMDB vão no bundle (`VITE_*`) | build | Aceitável (token de leitura, como já é na web); não há segredo de servidor no front |
 | Config web do Firebase e `google-services.json` versionados | repo | Não são segredos (a segurança vem das regras); mantidos |
 | Nenhuma credencial admin/service account no front | — | Verificado |
@@ -206,7 +206,7 @@ em Ajustes do iPhone → Apple ID → *Entrar com a Apple* que o Sessão sumiu d
 
 1. **Contas**: Google Play Console (pessoal ou organização) e Apple Developer Program.
 2. **Ative o login por e-mail/senha** no Firebase Console (seção 1b). Contato público: feito
-   (natanaelnevesalves@gmail.com, vai ao ar com o site).
+   (estudiodoisparafusos@gmail.com, vai ao ar com o site).
 3. **"Beta"**: a página de privacidade diz "O Sessão está em fase beta". A Apple recusa apps
    apresentados como beta na loja (diretriz 2.2). Decida o texto e a versão pública.
 4. **Revisar a política de privacidade** alterada (Apple + correção do Storage) — ela vai ao ar no próximo push na `main`.

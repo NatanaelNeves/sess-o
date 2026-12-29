@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import { lumiSrc } from "../lumi.jsx";
 import { SAIDA_MS, alturaDaPilha, arrumarPilha, dispensaPorArrasto, duracaoDoAviso, tomDoAviso } from "./avisosPilha.js";
 import "./avisos.css";
+import Retrato from "./claqui/Retrato.jsx";
 
 // o Lumi dá o recado: feliz quando deu certo, tristinho quando algo falhou
 const poseDoLumi = type => (type === "error" ? "headSad" : (type || "success") === "success" ? "headHappy" : "headNeutral");
@@ -129,7 +129,7 @@ function Aviso({ aviso, pos, pausado, saida, onFechar, onAltura, onInteragir, on
       data-frente={pos.frente} data-visivel={pos.visivel} data-saida={saida || undefined}
       onPointerDown={aoPressionar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar}>
       <div ref={corpoRef} className="aviso__corpo">
-        <img src={lumiSrc(poseDoLumi(aviso.type))} alt="" className="aviso__lumi"/>
+        <Retrato nome={poseDoLumi(aviso.type)} alt="" className="aviso__lumi"/>
         <p className="aviso__msg">{aviso.message}</p>
         {aviso.desfazer ? (
           <button type="button" className="aviso__desfazer" onClick={desfazer}>

@@ -1,15 +1,15 @@
 import { TMDB_IMG } from "../../tmdb.js";
-import { lumiSrc } from "../../lumi.jsx";
 import { Letras } from "./Letreiro.jsx";
 import "./modais.css";
 import "./momentos.css";
+import Retrato from "../claqui/Retrato.jsx";
 
 /** O letreiro da bilheteria anuncia a sessão de vocês enquanto o ingresso é preenchido. */
 export default function Bilheteria({ titulo, fala, filme, anuncio, lugar }) {
   return (
     <div className="guiche">
       <div className="balconista">
-        <img src={lumiSrc("cinemaSign")} alt="" className="balconista__lumi"/>
+        <Retrato nome="cinemaSign" alt="" className="balconista__lumi"/>
         <div className="balconista__txt">
           <h2 className="balconista__titulo">{titulo}</h2>
           <p className="balconista__fala">{fala}</p>

@@ -1,0 +1,4 @@
+/* o 3D cabe exatamente em cima da figura: mesmo quadro de poses.js (512 de 640, a partir de 64,100) */
+.lumi-vivo.claqui-vivo { display: block; }
+.lumi-co .lumi-vivo.claqui-vivo { transform: none; }
+.claqui-vivo__caixa { position: absolute; left: -12.5%; top: -19.53125%; width: 125%; height: 125%; }

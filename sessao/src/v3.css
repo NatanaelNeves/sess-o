@@ -1141,7 +1141,7 @@
 .cfg-row:disabled { cursor: not-allowed; }
 .cfg-row:disabled .toggle { opacity: .42; }
 .cfg-footer { display: flex; align-items: center; justify-content: center; gap: 8px; font-size: var(--tipo-12); color: var(--text-tertiary); margin-top: 26px; }
-.cfg-footer img { width: 18px; height: 18px; object-fit: contain; opacity: 0.6; }
+.cfg-footer > img { width: 18px; height: 18px; object-fit: contain; opacity: 0.6; }
 
 /* ---------- Modo cinema ---------- */
 /* página inteira âmbar, como no canvas */

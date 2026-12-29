@@ -6,7 +6,7 @@ import { Lumi } from "../lumi.jsx";
 export default function ErroDeCarregamento({ texto, onTentar }) {
   return (
     <div className="lumi-state erro-carregamento" role="alert">
-      <Lumi name="error" size={160} breathe alt="Lumi aflito" />
+      <Lumi name="error" size={160} breathe alt="Claqui aflito" />
       <div className="lumi-state__title">O projetor travou</div>
       <p className="lumi-state__text">{texto}</p>
       <button type="button" className="pill pill--primary" style={{ marginTop: 24 }} onClick={onTentar}>Tentar de novo</button>

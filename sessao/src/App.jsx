@@ -1,6 +1,6 @@
 ﻿import { useState, useEffect, useRef, useMemo, useContext, Component } from "react";
 import { createPortal } from "react-dom";
-import { useCallback } from "react";
+import { useCallback, useLayoutEffect } from "react";
 import { auth, db } from "./firebase";
 import { TMDB_IMG, TMDB_BG, TMDB_MINI, TMDB_QUADRO, tmdbRequest, tmdbCached } from "./tmdb.js";
 import { isNativeApp, canSignInWithApple, nativeGoogleSignIn, nativeAppleSignIn, nativeReauth, nativeSignOut } from "./nativeAuth.js";
@@ -28,6 +28,8 @@ import { homeLumi } from "./ui/lumiMood.js";
 import { avisarLumi, esquecerDoLumi } from "./ui/lumiEventos.js";
 import useNovidades, { PREFIXO_VIU } from "./ui/useNovidades.js";
 import LumiCompanion from "./ui/LumiCompanion.jsx";
+import { retratoAtual } from "./ui/claqui/retratos.js";
+import LojaDoClaqui from "./ui/claqui/LojaDoClaqui.jsx";
 import Programacao from "./ui/Programacao.jsx";
 import Match from "./ui/Match.jsx";
 import Adivinha from "./ui/Adivinha.jsx";
@@ -67,6 +69,8 @@ import TiraDeEpisodios from "./ui/cena/Episodios.jsx";
 import { caraDaEmocao } from "./ui/cena/emocoes.js";
 import useAvisos from "./ui/useAvisos.js";
 import Abertura from "./ui/Abertura.jsx";
+import Estudio from "./ui/Estudio.jsx";
+import { tirarVinheta } from "./ui/vinheta.js";
 import "./ui/telas.css";
 import "./ui/estrelas.css";
 import NotaExterna from "./ui/NotaExterna.jsx";
@@ -91,6 +95,7 @@ import { dataCurta, capitalizarGenero, generosEmTexto } from "./formatos.js";
 import { albumKinds, compressPhotoToDataUrl, deleteCouplePhotos, forgetLocalPhotos, loadAlbum, newAlbumId, removePhoto, savePhoto, sendPendingPhotos, subscribePendingPhotos } from "./photoAlbum";
 import { planAlbumSave } from "./albumPlan.js";
 import { backupToday } from "./cloud.js";
+import Retrato from "./ui/claqui/Retrato.jsx";
 
 const coupleLabel = couple => [couple?.name1, couple?.name2].filter(Boolean).join(" & ");
 
@@ -251,7 +256,7 @@ async function generateSharePng(entry, users, format, specialInfo = null) {
   const [poster, backdropImage, lumiImg] = await Promise.all([
     tryLoad(posterUrl),
     tryLoad(backdropUrl),
-    tryLoad(`/assets/kit/${lumiPose}.png`),
+    tryLoad(await retratoAtual(lumiPose)),
   ]);
   const coverImage = poster || backdropImage;
   const glow = (coverImage && sampleAverageColor(coverImage)) || "201,153,58";
@@ -858,7 +863,7 @@ const ConfirmModal = ({ message, onConfirm, onCancel }) => (
   <div onClick={e=>e.target===e.currentTarget&&onCancel()}
     className="modal-backdrop modal-backdrop--confirm">
     <div className="modal-panel modal-panel--confirm">
-      <img src={lumiSrc("sad")} alt="" className="modal-panel__lumi"/>
+      <Retrato nome="sad" alt="" className="modal-panel__lumi"/>
       <p className="modal-panel__copy">{message}</p>
       <div className="modal-panel__actions">
         <button onClick={onCancel} className="button button--ghost">
@@ -1049,7 +1054,7 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
             só os resultados mudam, então o campo nunca pula para trás do teclado */}
         <div className="ns-topo">
           <div className="balconista">
-            <img key={pose} src={lumiSrc(pose)} alt="" className="balconista__lumi"/>
+            <Retrato key={pose} nome={pose} alt="" className="balconista__lumi"/>
             <div className="balconista__txt">
               <h2 className="balconista__titulo">{headTitle}</h2>
               <p className="balconista__fala" aria-live="polite">
@@ -1093,7 +1098,7 @@ const SearchModal = ({ onSelect, onClose, headTitle = "Nova sessão", headSub = 
 
         {nada && (
           <div className="sem-achado">
-            <img src={lumiSrc("confuso")} alt=""/>
+            <Retrato nome="confuso" alt=""/>
             <p className="sem-achado__fala">“Procurei em todas as prateleiras e nada.”</p>
             <p>Confiram o nome ou tentem o título original.</p>
           </div>
@@ -1411,7 +1416,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
             )}
             {seriesStatus === "watching" && (
               <div className="ep-add-note" style={{ marginTop: 12 }}>
-                <img src={lumiSrc("tooltip")} alt=""/>
+                <Retrato nome="tooltip" alt=""/>
                 <span>Depois de salvar, marquem <strong>onde vocês pararam</strong> pelos episódios reais da série, na tela dela.</span>
               </div>
             )}
@@ -2143,7 +2148,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
             {!capturedDataUrl && !shareLoading && (
               <button onClick={handleShare} className="pill pill--primary pill--block" style={{ marginTop: 12 }}>Gerar a arte</button>
             )}
-            {shareLoading && <div className="share-loading">O Lumi está caprichando na arte...</div>}
+            {shareLoading && <div className="share-loading">O Claqui está caprichando na arte...</div>}
             {capturedDataUrl && !shareLoading && (
               <div className="share-done">
                 <img src={capturedDataUrl} alt="" className="share-preview"/>
@@ -2162,7 +2167,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
           <>
             {prefs?.lumiComments !== false && (
               <div className="lumi-insight" style={{ marginTop: 16 }}>
-                <img src={lumiSrc("pointing")} alt="Lumi"/>
+                <Retrato nome="pointing" alt="Claqui"/>
                 <div className="lumi-insight__text">
                   {wlMonths >= 2 ? "“Esse está esperando faz tempo. Hoje é a noite?”" : "“Boa escolha pra próxima sessão de vocês.”"}
                 </div>
@@ -2568,7 +2573,7 @@ const BarraAbas = ({ page, irPara, navRef, onMais }) => {
         className={`v3-nav__item ${aba.id === "profile" ? "v3-nav__item--gold" : ""} ${page === aba.id ? "v3-nav__item--active" : ""}`}>
         {aba.icone
           ? <Ic n={aba.icone} s={21}/>
-          : <img src={lumiSrc(page === "profile" ? "headHappy" : "headNeutral")} alt="" className="v3-nav__lumi"/>}
+          : <Retrato nome={page === "profile" ? "headHappy" : "headNeutral"} alt="" className="v3-nav__lumi"/>}
         <span className="v3-nav__label" aria-hidden="true">{aba.rotulo}</span>
       </button>
     ) : (
@@ -2925,9 +2930,9 @@ const V3Demo = () => {
         ))}
       </div>
 
-      <div className="v3-eyebrow">Lumi note</div>
+      <div className="v3-eyebrow">Claqui note</div>
       <div className="lumi-note">
-        <img src={lumiSrc("pointing")} alt="Lumi"/>
+        <img src={lumiSrc("pointing")} alt="Claqui"/>
         <div className="lumi-note__text">"Interestelar está aí há 3 meses. Hoje é a noite dele?"</div>
       </div>
 
@@ -3474,7 +3479,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
     return (
       <Tela kicker={evening ? "Hoje à noite" : "Para hoje"} title="O que vamos ver hoje?"
         meta={onEscolher
-          ? "O Lumi ajuda: sugere três, adivinha com perguntas, faz o match de vocês ou gira a roleta da lista."
+          ? "O Claqui ajuda: sugere três, adivinha com perguntas, faz o match de vocês ou gira a roleta da lista."
           : n ? `A lista de vocês tem ${n} ${n === 1 ? "título" : "títulos"} esperando.` : "Escolham um filme e guardem na lista a dois."}
         actions={<>
           {onEscolher && <button type="button" className="tela-btn" onClick={onEscolher}>Escolher o que ver</button>}
@@ -3941,7 +3946,7 @@ const TicketModal = ({ item, couple, onEdit, onClear, onCheckin, onRegister, onC
               </div>
               <div className="ticket__barcode"/>
             </div>
-            <img src={lumiSrc("peeking")} alt="" className="ticket__lumi"/>
+            <Retrato nome="peeking" alt="" className="ticket__lumi"/>
           </div>
           <p style={{ fontSize: "var(--tipo-14)", color: state === "passou" ? "var(--gold-soft)" : "var(--text-secondary)", textAlign: "center", margin: "18px 0 0", fontWeight: 600 }}>
             {countdownCopy(plan.date)}
@@ -4111,7 +4116,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
           {/* lembrete do Lumi quando o dia já passou */}
           {state === "passou" && (
             <div className="lumi-note lumi-note--gold" role="note">
-              <img src={lumiSrc("tooltip")} alt="Lumi"/>
+              <Retrato nome="tooltip" alt="Claqui"/>
               <div className="lumi-note__text">"Vocês já assistiram? Quero saber como foi essa noite"</div>
             </div>
           )}
@@ -4848,7 +4853,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
     .sort((x, y) => diaDaSessao(x).localeCompare(diaDaSessao(y))).slice(-14).map(w => w.poster);
   // os créditos no pé do cartaz, como em pôster de cinema
   const creditos = [
-    `Um filme de ${coupleLabel(couple)}`, "no projetor, Lumi",
+    `Um filme de ${coupleLabel(couple)}`, "na claquete, Claqui",
     sinceLabel && `em cartaz desde ${sinceLabel}`,
   ].filter(Boolean);
 
@@ -4869,7 +4874,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
           <button type="button" className="cabine-foto" onClick={tirarFoto} aria-label="Tirar outra foto na cabine">
             <span key={fotos} className={`fotocabine ${fotos ? "fotocabine--clique" : ""}`} aria-hidden="true">
               <span className="fotocabine__quadro fotocabine__quadro--a">{couple.name1?.[0]?.toUpperCase()}</span>
-              <span className="fotocabine__quadro fotocabine__quadro--lumi"><img src={lumiSrc(lumiPose)} alt=""/></span>
+              <span className="fotocabine__quadro fotocabine__quadro--lumi"><Retrato nome={lumiPose} alt=""/></span>
               <span className="fotocabine__quadro fotocabine__quadro--b">{couple.name2?.[0]?.toUpperCase() || "?"}</span>
               {sinceLabel && <span className="fotocabine__data">{sinceLabel}</span>}
             </span>
@@ -4980,7 +4985,7 @@ const LeaveCoupleModal = ({ kind, staying, leaving, error, onCancel, onConfirm, 
   <Overlay onClose={() => { if (!leaving) onCancel(); }}>
     <Modal title="Sair do diário" onClose={onCancel} closeDisabled={leaving} maxW={440}>
       <div className="delete-account">
-        <Lumi name="sad" size={82} style={{ margin: "0 auto" }} alt="Lumi preocupado" />
+        <Lumi name="sad" size={82} style={{ margin: "0 auto" }} alt="Claqui preocupado" />
         <p className="delete-account__copy">{leaveCopy(kind, staying)}</p>
         <p className="delete-account__copy">Sua conta continua: depois você pode criar um diário novo ou entrar em outro com um convite.</p>
         <ExportBeforeLeaving onExport={onExport} disabled={leaving}/>
@@ -5018,7 +5023,7 @@ const DeleteAccountModal = ({ kind, staying, deleting, error, onCancel, onConfir
     <Overlay onClose={() => { if (!deleting) onCancel(); }}>
       <Modal title="Excluir conta" onClose={onCancel} closeDisabled={deleting} maxW={440}>
         <div className="delete-account">
-          <Lumi name="sad" size={82} style={{ margin: "0 auto" }} alt="Lumi preocupado" />
+          <Lumi name="sad" size={82} style={{ margin: "0 auto" }} alt="Claqui preocupado" />
           <p className="delete-account__copy">{copy}</p>
           <p className="delete-account__warning">Essa ação não pode ser desfeita.</p>
           <ExportBeforeLeaving onExport={onExport} disabled={deleting}/>
@@ -5113,6 +5118,7 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
   const [carimbo, setCarimbo] = useState(0);   // cada cópia carimba o ingresso de novo
   const [editStreamings, setEditStreamings] = useState(false);
   const [reacao, setReacao] = useState(null);
+  const [loja, setLoja] = useState(false);
   const [giros, setGiros] = useState(0);       // cada ajuste dá um tranco nos rolos do projetor
   const nStreamings = (couple.streamings || []).length;
   const completo = !!couple.uid2;
@@ -5175,7 +5181,7 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
           )}
         </div>
 
-        <div className="cfg-section">O Lumi</div>
+        <div className="cfg-section">O Claqui</div>
         {/* prévia ao vivo: ele responde a cada ajuste; com os comentários desligados, só reage */}
         <div className="cfg-lumi">
           <LumiCompanion key={reacao?.line || "base"} mood={prefs.lumiComments ? (reacao?.mood || "happy") : "shy"} size={64}
@@ -5184,9 +5190,17 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         </div>
         <div className="cfg-group">
           <CfgSwitchRow icon={lumiSrc("headSmiling")} on={prefs.lumiComments} onToggle={() => mudar("lumiComments", !prefs.lumiComments)}>
-            Comentários do Lumi
+            Comentários do Claqui
             <small className="cfg-row__hint">as frases dele pelas telas do app</small>
           </CfgSwitchRow>
+          <button type="button" className="cfg-row" onClick={() => setLoja(true)}>
+            <Retrato nome="avatar" alt=""/>
+            <span className="cfg-row__label">
+              Camarim do Claqui
+              <small className="cfg-row__hint">roupas, chapéus e outras surpresas</small>
+            </span>
+            <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
+          </button>
           <FridayReminderRow on={prefs.fridayReminders} onChange={v => mudar("fridayReminders", v)}/>
           <CfgSwitchRow icon={lumiSrc("milestone365")} on={prefs.onThisDay} onToggle={() => mudar("onThisDay", !prefs.onThisDay)}>
             Lembranças de “nesse dia”
@@ -5196,14 +5210,14 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
 
         {onSaveStreamings && (
           <>
-            <div className="cfg-section">Sugestões do Lumi</div>
+            <div className="cfg-section">Sugestões do Claqui</div>
             <div className="cfg-group">
               <button className="cfg-row" onClick={() => setEditStreamings(v => !v)} aria-expanded={editStreamings}>
                 <CfgIcone n="tv"/>
                 <span className="cfg-row__label">
                   Nossos streamings
                   <small className="cfg-row__hint">
-                    {nStreamings ? `${nStreamings} ${nStreamings === 1 ? "serviço" : "serviços"}: o Lumi só sugere o que dá pra ver neles` : "Ainda não escolhidos"}
+                    {nStreamings ? `${nStreamings} ${nStreamings === 1 ? "serviço" : "serviços"}: o Claqui só sugere o que dá pra ver neles` : "Ainda não escolhidos"}
                   </small>
                 </span>
                 <span className={`cfg-row__chev ${editStreamings ? "cfg-row__chev--aberto" : ""}`}><Ic n="chev" s={16}/></span>
@@ -5271,8 +5285,10 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
           <LumiCompanion mood="happy" size={58} className="lumi-co--inline cfg-footer__lumi"/>
           <p className="cfg-footer__frase">Feito com carinho para as noites de vocês</p>
           <p className="cfg-footer__versao">Sessão · versão {appVersion}</p>
+          <Estudio frase/>
         </div>
       </div>
+      {loja && <LojaDoClaqui onClose={() => setLoja(false)}/>}
     </div>,
     document.body
   );
@@ -5312,7 +5328,10 @@ export class ErrorBoundary extends Component {
     this.state = { hasError: false };
   }
   static getDerivedStateFromError() { return { hasError: true }; }
-  componentDidCatch(error, info) { console.error("ErrorBoundary:", error, info); }
+  componentDidCatch(error, info) {
+    tirarVinheta();   // ela cobriria o aviso
+    console.error("ErrorBoundary:", error, info);
+  }
   render() {
     if (this.state.hasError) {
       return (
@@ -5344,6 +5363,7 @@ export default function App() {
     if (demora) setTimeout(() => setPronto(true), demora); else setPronto(true);
   }, []);
   const aoAbrir = useCallback(() => setAbrindo(false), []);
+  useLayoutEffect(() => { if (!abrindo) tirarVinheta(); }, [abrindo]);
   return <>
     <Sessao abrindo={abrindo} onCarregou={aoCarregar}/>
     {abrindo && <Abertura pronto={pronto} onFim={aoAbrir}/>}
@@ -6500,7 +6520,7 @@ function Sessao({ abrindo, onCarregou }) {
         {/* offline — o Lumi guarda tudo até a conexão voltar */}
         {!online && (
           <div className="offline-bar" role="status">
-            <img src={lumiSrc("offline")} alt="" className="offline-bar__lumi"/>
+            <Retrato nome="offline" alt="" className="offline-bar__lumi"/>
             <span className="offline-bar__text">"Sem internet. Guardo tudo até vocês voltarem."</span>
           </div>
         )}

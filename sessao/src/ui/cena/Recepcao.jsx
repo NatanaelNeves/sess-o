@@ -1,5 +1,5 @@
-import { lumiSrc } from "../../lumi.jsx";
 import "./cena.css";
+import Retrato from "../claqui/Retrato.jsx";
 
 /** O saguão onde o casal retira o ingresso: o Lumi no guichê e o papel creme embaixo. */
 export function Saguao({ pose, titulo, texto, children, rodape }) {
@@ -9,7 +9,7 @@ export function Saguao({ pose, titulo, texto, children, rodape }) {
       <div className="saguao__miolo">
         <h1 className="saguao__titulo">{titulo}</h1>
         <p className="saguao__texto">{texto}</p>
-        <div className="saguao__guiche"><img src={lumiSrc(pose)} alt="" className="saguao__lumi"/></div>
+        <div className="saguao__guiche"><Retrato nome={pose} alt="" className="saguao__lumi"/></div>
         {children}
         {rodape}
       </div>

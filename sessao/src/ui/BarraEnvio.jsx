@@ -1,5 +1,5 @@
-import { lumiSrc } from "../lumi.jsx";
 import "./envio.css";
+import Retrato from "./claqui/Retrato.jsx";
 
 // A barra de envio é outra coisa que a barra "Sem internet": aqui há internet, a crítica
 // só ainda não chegou. Por isso tem o Lumi da claquete, um ponto âmbar que pulsa e texto
@@ -8,7 +8,7 @@ export default function BarraEnvio({ fase, estatica = false, texto = "Enviando s
   if (!fase) return null;
   return (
     <div className={`barra-envio barra-envio--${fase} ${estatica ? "barra-envio--estatica" : ""}`} role="status" aria-live="polite">
-      <img src={lumiSrc("clapper")} alt="" className="barra-envio__lumi"/>
+      <Retrato nome="clapper" alt="" className="barra-envio__lumi"/>
       {fase === "enviando" && <span className="barra-envio__ponto" aria-hidden="true"/>}
       <span className="barra-envio__texto">{fase === "enviando" ? texto : "Enviado ✓"}</span>
     </div>

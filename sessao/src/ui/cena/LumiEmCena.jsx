@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { lumiSrc } from "../../lumi.jsx";
-import { temExpressao } from "../lumivivo/expressoes.js";
+import { temExpressao } from "../claqui/humores.js";
+import { useRetrato } from "../claqui/retratos.js";
 import Rig from "../lumivivo/Rig.jsx";
 import "./lumiEmCena.css";
 
@@ -17,6 +17,7 @@ const semMovimento = () => window.matchMedia("(prefers-reduced-motion: reduce)")
  */
 export default function LumiEmCena({ humor, pose, gesto, vez = 0, className = "" }) {
   const [calmo] = useState(semMovimento);
+  const figura = useRetrato(pose);
   const [pronto, setPronto] = useState(false);
   const [feito, setFeito] = useState(null);
   const vivo = pronto && temExpressao(humor);
@@ -33,8 +34,8 @@ export default function LumiEmCena({ humor, pose, gesto, vez = 0, className = ""
 
   return (
     <span className={`lumi-cena ${vivo ? "lumi-cena--vivo" : ""} ${className}`} aria-hidden="true" onClick={() => fazer("alegrar")}>
-      {!calmo && <Rig humor={humor} gesto={feito} onPronto={() => setPronto(true)}/>}
-      <img src={lumiSrc(pose)} alt="" draggable={false}/>
+      {!calmo && <Rig humor={humor} gesto={feito} onPronto={setPronto}/>}
+      <img src={figura} alt="" draggable={false}/>
     </span>
   );
 }

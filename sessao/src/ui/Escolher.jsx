@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TMDB_MINI } from "../tmdb.js";
-import { lumiSrc } from "../lumi.jsx";
 import LumiEmCena from "./cena/LumiEmCena.jsx";
 import useBackClose from "./useBackClose.js";
 import "./escolher.css";
+import Retrato from "./claqui/Retrato.jsx";
 
 /**
  * "O que vamos ver hoje?": os quatro jeitos de escolher, todos à vista. O que separa
@@ -18,13 +18,13 @@ export default function Escolher({ users, watchlist = [], streamings = [], onSes
 
   const jeitos = [
     {
-      id: "sessao", quem: "O Lumi decide", nome: "Sessão de hoje", tempo: "Na hora",
+      id: "sessao", quem: "O Claqui decide", nome: "Sessão de hoje", tempo: "Na hora",
       quando: "Sem ideia nenhuma?",
       texto: `Ele separa três filmes pelo gosto de vocês, ${streamings.length ? "nos streamings que vocês assinam" : "depois que vocês marcarem os streamings"}.`,
       arte: <ArteSalas cartazes={cartazes}/>, abrir: onSessao,
     },
     {
-      id: "adivinha", quem: "O clima decide", nome: "O Lumi adivinha", tempo: "2 minutos",
+      id: "adivinha", quem: "O clima decide", nome: "O Claqui adivinha", tempo: "2 minutos",
       quando: "Só sabem o clima?",
       texto: "Respondam sim ou não, juntos. Cada resposta apaga cartazes, até sobrar um.",
       arte: <ArteParede cartazes={cartazes}/>, abrir: onAdivinha,
@@ -78,7 +78,7 @@ export default function Escolher({ users, watchlist = [], streamings = [], onSes
   );
 }
 
-const ATALHOS = [["sessao", "O Lumi"], ["adivinha", "O clima"], ["match", "Nós dois"], ["roleta", "A sorte"]];
+const ATALHOS = [["sessao", "O Claqui"], ["adivinha", "O clima"], ["match", "Nós dois"], ["roleta", "A sorte"]];
 
 /**
  * "Não conseguem decidir?", no Início e na Lista: os quatro jeitos no balcão, a um toque
@@ -106,7 +106,7 @@ export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false
           <span id="esc-faixa-titulo" className="esc-faixa__titulo">Não conseguem decidir?</span>
           <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>
         </span>
-        <img src={lumiSrc("thinking")} alt="" className="esc-faixa__lumi"/>
+        <Retrato nome="thinking" alt="" className="esc-faixa__lumi"/>
       </button>
       <div className="esc-faixa__balcao">
         {ATALHOS.map(([id, rotulo]) => (
@@ -118,7 +118,7 @@ export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false
       </div>
       {seguir && passou && createPortal(
         <button type="button" className="esc-atalho" onClick={() => onAbrir()}>
-          <img src={lumiSrc("headNeutral")} alt=""/>Não conseguem decidir?
+          <Retrato nome="headNeutral" alt=""/>Não conseguem decidir?
         </button>, document.body)}
     </section>
   );

@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
 import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, PAUSA_TOQUES_MS, PERDAO, moodPoses, reacaoAosToques } from "./lumiMood.js";
 import { assistirRecados } from "./lumiEventos.js";
-import { temExpressao } from "./lumivivo/expressoes.js";
+import { temExpressao } from "./claqui/humores.js";
+import { useRetrato } from "./claqui/retratos.js";
 import Rig from "./lumivivo/Rig.jsx";
 import { hapticMedium, hapticSuccess, hapticTap } from "../nativeDevice.js";
 
@@ -157,6 +158,7 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
 
   const [poseVista, setPoseVista] = useState(pose);
   const [poseSaindo, setPoseSaindo] = useState(null);
+  const figura = useRetrato(pose), figuraSaindo = useRetrato(poseSaindo || pose);
   if (pose !== poseVista) { setPoseSaindo(poseVista); setPoseVista(pose); }
   useEffect(() => {
     if (!poseSaindo) return;
@@ -194,14 +196,14 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
         onPointerLeave={onPressEnd}
         onPointerCancel={onPressEnd}
         onContextMenu={e => e.preventDefault()}
-        aria-label={sleeping ? "Lumi está dormindo. Toque para acordar" : "Lumi. Toque para brincar"}
+        aria-label={sleeping ? "Claqui está dormindo. Toque para acordar" : "Claqui. Toque para brincar"}
       >
         <span className="lumi-co__floor" aria-hidden="true"/>
         <span ref={bodyRef} className="lumi-co__body">
           <span className="lumi-co__aperto">
-            {vivo && <Rig humor={shownMood} gesto={gesto} onPronto={() => setRigPronto(true)}/>}
-            {poseSaindo && !articulado && <img key={`sai-${poseSaindo}`} src={lumiSrc(poseSaindo)} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
-            <img key={pose} src={lumiSrc(pose)} alt="" className="lumi-co__img" draggable={false}/>
+            {vivo && <Rig humor={shownMood} gesto={gesto} onPronto={setRigPronto}/>}
+            {poseSaindo && !articulado && <img key={`sai-${poseSaindo}`} src={figuraSaindo} alt="" className="lumi-co__img lumi-co__img--saindo" draggable={false}/>}
+            <img key={pose} src={figura} alt="" className="lumi-co__img" draggable={false}/>
           </span>
         </span>
         {burst > 0 && (

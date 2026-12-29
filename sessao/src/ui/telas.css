@@ -849,6 +849,7 @@
 .cfg-footer .lumi-co__img { width: 100%; height: auto; opacity: 1; }
 .cfg-footer__frase { margin-top: 8px; font-family: var(--font-display); font-style: italic; font-size: var(--tipo-16); color: var(--text-secondary); }
 .cfg-footer__versao { font-size: var(--tipo-12); color: var(--text-tertiary); }
+.cfg-footer .estudio { margin-top: 24px; }
 @media (prefers-reduced-motion: reduce) {
   .cfg-ingresso__carimbo { animation: none; }
   .cfg-row__chev svg { transition: none; }

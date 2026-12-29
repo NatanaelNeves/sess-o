@@ -1,6 +1,6 @@
 import { TMDB_MINI } from "../../tmdb.js";
-import { lumiSrc } from "../../lumi.jsx";
 import "./cena.css";
+import Retrato from "../claqui/Retrato.jsx";
 
 const Seta = () => (
   <svg className="convite__seta" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
@@ -15,7 +15,7 @@ export function ConviteWrapped({ ano, titulo = "Sessão Wrapped", onAbrir }) {
         <span className="gala__titulo">{titulo}</span>
         <span className="gala__sub">O ano de vocês em filmes, numa sessão especial</span>
       </span>
-      <img src={lumiSrc("retrospective")} alt="" className="gala__lumi"/>
+      <Retrato nome="retrospective" alt="" className="gala__lumi"/>
       <Seta/>
     </button>
   );

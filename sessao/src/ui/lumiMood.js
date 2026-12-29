@@ -63,24 +63,24 @@ export const TAP_REACTIONS = [
   { mood: "laughing", line: "Hihi, faz cócegas!" },
   { mood: "winking", line: "Psiu: tô de olho na pipoca de vocês." },
   { mood: "veryHappy", line: "Oi, oi! Que bom ver vocês." },
-  { mood: "proud", line: "Projetor ligado e calibrado" },
+  { mood: "proud", line: "Claquete pronta e afinada." },
   { mood: "excited", line: "Que a pipoca esteja com vocês!" },
   { mood: "winking", line: "Fiz uma pipoca que vocês não vão recusar." },
   { mood: "laughing", line: "Ao infinito e à pipoca!" },
 ];
 export const LOVE_REACTION = { mood: "loving", line: "Vocês dois, hein?" };
 export const SHY_REACTION = { mood: "shy", line: "Ei… assim eu fico sem graça." };
-export const WAKE_REACTION = { mood: "yawning", line: "Uaaah… oi! Tava só descansando as lentes." };
+export const WAKE_REACTION = { mood: "yawning", line: "Uaaah… oi! Tava só descansando a haste." };
 
 // Toques seguidos (só com o Lumi articulado): a brincadeira cresce, e ele sempre perdoa no fim.
 //   1-2 graça · 3 rápidos amor · 4-5 susto · 6-7 bronca de mentira · 8+ vira a cara
 export const PAUSA_TOQUES_MS = 1600;   // passou disso sem tocar, a conta recomeça
 export const PERDAO = { mood: "veryHappy", line: "Tá bom, passou. Não sei ficar bravo com vocês.", gesto: "alegrar", ms: 2300 };
-const SUSTOS = ["Opa! Essa eu não esperava.", "Uou! Assim a película pula."];
-const BRONCAS = ["Ei! Desse jeito o filme sai tremido.", "Grrr… tá saindo até fumaça!"];
+const SUSTOS = ["Opa! Essa eu não esperava.", "Uou! Quase bati sem querer."];
+const BRONCAS = ["Ei! Desse jeito a cena sai tremida.", "Grrr… tá saindo até fumaça!"];
 
 export function reacaoAosToques(seguidos, { rapidos = false, vez = 0 } = {}) {
-  if (seguidos >= 8) return { mood: "sulking", line: seguidos === 8 ? "Hmpf. Virei a lente pro outro lado." : "Não tô nem olhando.", gesto: "emburrar", ms: 3400, perdoa: true };
+  if (seguidos >= 8) return { mood: "sulking", line: seguidos === 8 ? "Hmpf. Virei a cara pro outro lado." : "Não tô nem olhando.", gesto: "emburrar", ms: 3400, perdoa: true };
   if (seguidos >= 6) return { mood: "angry", line: BRONCAS[seguidos - 6], gesto: "irritar", ms: 2100 };
   if (seguidos >= 4) return { mood: "surprised", line: SUSTOS[seguidos - 4], gesto: "assustar", ms: 1500 };
   if (seguidos === 3 && rapidos) return { mood: "laughing", line: LOVE_REACTION.line, gesto: "alegrar", ms: 520, amor: true };

@@ -9,6 +9,7 @@ import NotaDoCasal from "./NotaDoCasal.jsx";
 import BotoesDeEntrar, { GoogleIcon } from "./BotoesDeEntrar.jsx";
 import Fachada from "./cena/Fachada.jsx";
 import { Quadro } from "./cena/Parede.jsx";
+import Estudio from "./Estudio.jsx";
 import { coupleAchievements } from "../conquistas.js";
 import "./entrada.css";
 
@@ -80,7 +81,7 @@ const CenaSugestoes = () => {
   const acesa = SUGESTOES[sala];
   return (
     <div className="ent-cena ent-cena--sugestoes">
-      <p className="ent-cena__instrucao">Toque num cartaz pra ver por que o Lumi indicou.</p>
+      <p className="ent-cena__instrucao">Toque num cartaz pra ver por que o Claqui indicou.</p>
       <div className="ent-salas">
         {SUGESTOES.map((f, i) => (
           <button key={f.titulo} type="button" className={`ent-sala ent-cartaz--${f.tom} ${i === sala ? "is-acesa" : ""}`}
@@ -273,15 +274,15 @@ const ProvaDaNota = () => {
 const PROGRAMACAO = [
   {
     id: "sugestoes", hora: "19h00", rotulo: "Sugestões", oque: "O que ver hoje", Cena: CenaSugestoes,
-    titulo: "O Lumi indica três, e diz por quê.",
-    texto: "Nada de catálogo pra rolar. O Lumi olha as notas de vocês e traz três títulos, cada um com o motivo, só dos streamings que vocês assinam. Não gostaram? Troquem as três.",
+    titulo: "O Claqui indica três, e diz por quê.",
+    texto: "Nada de catálogo pra rolar. O Claqui olha as notas de vocês e traz três títulos, cada um com o motivo, só dos streamings que vocês assinam. Não gostaram? Troquem as três.",
     tem: ["Só dos streamings de vocês", "O motivo de cada sugestão", "Trocar as três"],
   },
   {
     id: "decidir", hora: "19h30", rotulo: "Decidir", oque: "Decidir a dois", Cena: CenaEscolher,
     titulo: "Cada um quer uma coisa? Dá match.",
-    texto: "Cada um diz sim ou não aos cartazes, passando o mesmo celular, e o que os dois querem vira a sessão. Sabem o clima, mas não o filme? O Lumi adivinha com perguntas de sim ou não. Já têm a lista? A roleta sorteia.",
-    tem: ["Match a dois", "O Lumi adivinha", "Roleta"],
+    texto: "Cada um diz sim ou não aos cartazes, passando o mesmo celular, e o que os dois querem vira a sessão. Sabem o clima, mas não o filme? O Claqui adivinha com perguntas de sim ou não. Já têm a lista? A roleta sorteia.",
+    tem: ["Match a dois", "O Claqui adivinha", "Roleta"],
   },
   {
     id: "registrar", hora: "21h00", rotulo: "Diário", oque: "O diário", Cena: CenaSessao,
@@ -292,7 +293,7 @@ const PROGRAMACAO = [
   {
     id: "notas", hora: "23h00", rotulo: "Notas", oque: "As notas dos dois", Cena: ProvaDaNota,
     titulo: "Cada um dá a sua. Das duas nasce a de vocês.",
-    texto: "Ninguém mexe na nota do outro. Das duas nasce a nota do casal, e o Lumi diz se vocês estavam em sintonia.",
+    texto: "Ninguém mexe na nota do outro. Das duas nasce a nota do casal, e o Claqui diz se vocês estavam em sintonia.",
     tem: ["A nota de cada um", "A nota do casal", "Compatibilidade"],
   },
   {
@@ -309,7 +310,7 @@ const PROGRAMACAO = [
   },
   {
     id: "nesse-dia", hora: "Todo dia", rotulo: "Nesse dia", oque: "Nesse dia", Cena: CenaNesseDia,
-    titulo: "O Lumi lembra por vocês.",
+    titulo: "O Claqui lembra por vocês.",
     texto: "O que vocês assistiram nesta mesma data, em anos anteriores, volta como lembrança.",
   },
 ];
@@ -412,7 +413,7 @@ const ParedeDeAmostra = () => (
   <section className="ent-parede" id="ent-conquistas" aria-labelledby="ent-parede-titulo">
     <div className="ent-parede__txt">
       <h2 id="ent-parede-titulo" className="ent-h2">{TODAS.length} conquistas esperando moldura</h2>
-      <p>De “Primeira sessão” a “100 filmes”, com uma ala inteira para quem ama os clássicos. O Lumi comemora cada uma e pendura na parede de vocês.</p>
+      <p>De “Primeira sessão” a “100 filmes”, com uma ala inteira para quem ama os clássicos. O Claqui comemora cada uma e pendura na parede de vocês.</p>
     </div>
     <div className="galeria">
       <span className="galeria__luz" aria-hidden="true"/>
@@ -482,7 +483,7 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
           <p className="ent-oque__texto">
             {convite
               ? "Sua pessoa te chamou. Entre com a sua conta e o convite já vem preenchido."
-              : "Guardem cada sessão, deem as duas notas e deixem o Lumi ajudar a escolher o próximo."}
+              : "Guardem cada sessão, deem as duas notas e deixem o Claqui ajudar a escolher o próximo."}
           </p>
           {/* quem veio por convite recebe o ingresso com o código */}
           {convite
@@ -580,6 +581,7 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
 
       <footer className="ent-rodape">
         <p>Sessão, feito para assistir junto.</p>
+        <Estudio/>
         <nav aria-label="Links do Sessão" className="ent-rodape__links">
           {onPagina && <button type="button" onClick={() => onPagina("/privacy.html")}>Privacidade</button>}
           {onPagina && <button type="button" onClick={() => onPagina("/credits.html")}>Créditos</button>}

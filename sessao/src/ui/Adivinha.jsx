@@ -143,7 +143,7 @@ export default function Adivinha({
   return createPortal(
     <div className="subpage prog adv">
       <div className="subpage__inner prog__inner">
-        <CabecaDoJogo titulo="O Lumi adivinha" quem="O clima decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
+        <CabecaDoJogo titulo="O Claqui adivinha" quem="O clima decide" onClose={onClose} onOutroJeito={onOutroJeito}/>
 
         {fase === "streamings" && (
           <>

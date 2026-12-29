@@ -1,0 +1,19 @@
+<!doctype html><meta charset="utf-8"><style>html,body{margin:0;overflow:hidden}svg{display:block;width:100vw;height:100vh}</style>
+<script>
+// O ícone do Sessão: a cena da abertura (círculos vermelhos, a luz dourada e o Claqui dando tchau).
+// ?k= escala do desenho no quadro: 1 enche o quadrado; menos que isso deixa folga para o recorte do sistema
+// ?r= raio do buraco; ?s= tamanho do Claqui
+const q=new URLSearchParams(location.search),k=+(q.get("k")||1),r=+(q.get("r")||408),s=+(q.get("s")||1640),c=512,y0=c;
+const X=c-.49*s,Y=506-.50*s;
+const aneis=[[1700,"#5d101b","#2c070d"],[1180,"#7a1622","#3d0a12"],[860,"#8f1c28","#4a0d16"],[660,"#a3242f","#6b131e"],[r+94,"#dc4247","#b8302f"]];
+document.write(`<svg viewBox="0 0 1024 1024" preserveAspectRatio="xMidYMid slice"><defs>
+<filter id="s" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="6" stdDeviation="18" flood-opacity=".5"/></filter>
+<filter id="b" x="-20%" y="-20%" width="140%" height="140%"><feDropShadow dy="12" stdDeviation="20" flood-color="#6b1a08" flood-opacity=".5"/></filter>
+<clipPath id="c"><path d="M-900 -900H1924V${y0}H${c+r}A${r} ${r} 0 0 1 ${c-r} ${y0}H-900Z"/></clipPath>
+<radialGradient id="f"><stop stop-color="#ffedc2"/><stop offset=".5" stop-color="#ffc862"/><stop offset=".88" stop-color="#f7a13a"/><stop offset="1" stop-color="#d9702a"/></radialGradient>
+${aneis.map(([R,a,d],i)=>`<radialGradient id="a${i}"><stop offset=".7" stop-color="${d}"/><stop offset="1" stop-color="${a}"/></radialGradient>`).join("")}</defs>
+<rect width="1024" height="1024" fill="#3d0a12"/><g transform="translate(512 512) scale(${k}) translate(-512 -512)">
+${aneis.map(([R],i)=>`<circle cx="${c}" cy="${c}" r="${R}" fill="url(#a${i})" stroke="#ef6b6f" stroke-opacity=".6" stroke-width="5" filter="url(#s)"/>`).join("")}
+<circle cx="${c}" cy="${c}" r="${r}" fill="url(#f)" stroke="#7a1622" stroke-width="7"/>
+<g clip-path="url(#c)"><image href="fotos/acena.png" x="${X}" y="${Y}" width="${s}" height="${s}" filter="url(#b)"/></g></g></svg>`);
+</script>

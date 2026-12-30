@@ -157,6 +157,24 @@ service cloud.firestore {
           && request.resource.data.em is string;
       }
 
+      // As trocas da bombonière: um documento por item, criado uma vez e nunca alterado. O saldo de pipocas é
+      // calculado no app; sem dinheiro envolvido, a regra só garante a forma do documento e quem escreve.
+      // Se um dia houver passe pago, ele não passa por aqui: só o servidor poderá gravá-lo.
+      match /loja/{itemId} {
+        allow read, delete: if isAuth() && isMember(coupleData(coupleId));
+        allow create: if isAuth() && isMember(coupleData(coupleId))
+          && itemId.matches('^(conjunto|roupa|chapeu|rosto|mao|haste|tela)_[a-z0-9]{1,20}$')
+          && request.resource.data.keys().hasOnly(["em", "preco"])
+          && request.resource.data.em is string
+          && request.resource.data.em.size() <= 40
+          && request.resource.data.preco is int
+          && request.resource.data.preco >= 0
+          && request.resource.data.preco <= 1000;
+        // sem internet o aparelho pode reenviar a mesma troca: só a cópia idêntica passa, nada muda depois
+        allow update: if isAuth() && isMember(coupleData(coupleId))
+          && request.resource.data.diff(resource.data).affectedKeys().size() == 0;
+      }
+
       // Álbum das sessões — uma foto por documento, guardada como data URL
       // porque o plano gratuito do Firebase não inclui o Storage.
       match /photos/{photoId} {

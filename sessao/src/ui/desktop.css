@@ -162,6 +162,11 @@
   }
   html[data-gaveta-lateral] .subpage { right: 440px; }
   .subpage__inner { max-width: 760px; }
+  /* Início: a fachada da bombonière e o próximo quadro lado a lado */
+  .home__dupla { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(380px, 100%), 1fr)); gap: 32px; align-items: end; margin-top: var(--entre-secoes); }
+  .home__dupla > * { margin-top: 0; }
+  .home__dupla > .proximo { min-height: 240px; padding: 28px; }
+  .home__dupla > .proximo .moldura { flex-basis: 120px; }
 
   /* Lista: os ingressos e cartões ficam em duas colunas (uma só quando falta largura) */
   .wl-cards {

@@ -34,7 +34,7 @@ Uso no celular, à noite, antes e depois de assistir. Ritual semanal de escolher
 
 ## Brand Commitments
 
-- Nome "Sessão"; mascote Lumi, um pequeno projetor (kit de poses em `sessao/public/assets/kit/`).
+- Nome "Sessão"; mascote Claqui, uma claquete de lanterninha (figuras em `sessao/public/assets/kit/claqui/`; substituiu o Lumi em 29/12/2026).
 - Voz em português do Brasil, afetuosa e leve, sem culpar o casal pela frequência.
 - Identidade visual "A cabine do Lumi" já implementada (tokens em `sessao/src/theme.css`).
 

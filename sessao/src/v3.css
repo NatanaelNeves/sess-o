@@ -763,7 +763,7 @@
 .wl-card__poster--fallback { display: flex; align-items: center; justify-content: center; color: rgba(255, 255, 255, 0.35); }
 
 /* a luz do próprio cartaz tinge o cartão */
-.wl-card__luz { position: absolute; z-index: -1; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) saturate(1.6) brightness(0.42); opacity: 0.38; pointer-events: none; }
+.wl-card__luz { position: absolute; z-index: -1; inset: -30px; width: calc(100% + 60px); height: calc(100% + 60px); object-fit: cover; filter: blur(22px) saturate(1.9) brightness(0.26); opacity: 0.6; pointer-events: none; }
 .wl-card__body { flex: 1; min-width: 0; }
 .wl-card__title { font-family: var(--font-display); font-size: var(--tipo-20); font-weight: 600; line-height: 1.08; margin-top: 2px; }
 .wl-card__wait { font-size: var(--tipo-12); color: var(--cor-texto-2); margin-top: 8px; }

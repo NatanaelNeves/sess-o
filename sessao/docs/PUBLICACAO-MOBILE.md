@@ -255,7 +255,7 @@ em Ajustes do iPhone → Apple ID → *Entrar com a Apple* que o Sessão sumiu d
 
 **Rascunho da ficha (revise)** — curta: *O diário de cinema do casal: registrem filmes, notas e memórias a dois.*
 Completa: o que o app faz hoje (registrar filmes e séries assistidos juntos, nota de cada um, lista a dois,
-sessões de cinema com ingresso, álbum de fotos da noite, retrospectiva anual, Lumi como companheiro),
+sessões de cinema com ingresso, álbum de fotos da noite, retrospectiva anual, Claqui, a claquete, como companheiro),
 privacidade (só vocês dois leem o diário), crédito ao TMDB.
 
 ## 8. Checklist — App Store

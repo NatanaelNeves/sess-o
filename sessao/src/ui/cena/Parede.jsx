@@ -30,3 +30,17 @@ export default function Parede({ quadros, feitas, total, onOpen }) {
     </section>
   );
 }
+
+/** No Início: o quadro que está mais perto de ir para a parede e o que falta para isso. */
+export function ProximoQuadro({ c, onOpen }) {
+  return (
+    <button type="button" className="proximo" onClick={onOpen}>
+      <Quadro c={c}/>
+      <span className="proximo__texto">
+        <strong>Falta pouco para mais um quadro</strong>
+        <span>{c.como}</span>
+        <span className="proximo__trilho" aria-hidden="true"><i style={{ width: `${Math.min(100, c.progress / c.target * 100)}%` }}/></span>
+      </span>
+    </button>
+  );
+}

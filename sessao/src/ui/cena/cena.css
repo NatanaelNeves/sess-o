@@ -379,9 +379,8 @@
 .subpage--maquinas { overflow-x: hidden; background: radial-gradient(420px 260px at calc(50% + 150px) 90px, var(--cor-luz-fundo), transparent), linear-gradient(#1c1a1c, var(--cor-fundo) 520px); }
 .subpage--maquinas .subpage__inner { position: relative; }
 .subpage--maquinas .cfg-head { min-height: 128px; align-items: flex-start; }
-.subpage--maquinas .cfg-ingresso { position: relative; margin-top: 0; }
+.subpage--maquinas .cfg-ingresso { position: relative; z-index: 1; margin-top: 0; }
 .projetor { position: absolute; top: -6px; right: -26px; width: 206px; overflow: visible; pointer-events: none; }
-.projetor__feixe { fill: rgb(255 206 130 / 0.16); }
 .projetor__rolo { transform: rotate(var(--giro)); transition: transform 1.1s var(--curva-saida); }
 @media (max-width: 440px) { .projetor { width: 148px; top: 24px; right: -26px; } }
 
@@ -475,5 +474,5 @@
 @media (min-width: 1024px) {
   /* a cinemateca em duas estantes: cada mês é uma folha de três colunas */
   .arquivo { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 40px; align-items: start; }
-  .arquivo .acervo-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 20px 14px; }
+  .arquivo .acervo-grid { --vao: 14px; grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }

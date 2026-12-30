@@ -156,25 +156,34 @@
 /* o tampo de madeira: os objetos ficam em cima e as plaquinhas na frente */
 .esc-faixa__balcao::before { content: ""; position: absolute; inset: auto 0 0; height: 44px; background: var(--cena-madeira); }
 .esc-faixa__jeito { position: relative; display: flex; flex-direction: column; align-items: center; min-width: 0; padding: 0; border: 0; background: none; font: inherit; }
-.esc-faixa__objeto { display: grid; place-items: end center; height: 74px; padding-bottom: 2px; transition: transform var(--dur-media) var(--curva-mola); }
+.esc-faixa__objeto { display: grid; place-items: end center; height: 74px; padding-bottom: 2px; transform: translateY(var(--sobe, 0)) rotate(var(--gira, 0deg)) scale(var(--tam, 1)); transform-origin: 50% 100%; transition: transform var(--dur-media) var(--curva-mola); }
 .esc-faixa__placa { display: grid; place-items: center; width: calc(100% - 8px); height: 28px; margin: 8px 0; border-radius: 5px; background: var(--cor-papel); color: var(--tinta-900); font-size: var(--tipo-14); font-weight: 700; white-space: nowrap; box-shadow: 0 2px 5px rgb(0 0 0 / 0.4); }
-.esc-faixa__jeito:active .esc-faixa__objeto { transform: translateY(-6px); }
+.esc-faixa__jeito:active .esc-faixa__objeto { --sobe: -6px; }
 .esc-faixa__topo:focus-visible, .esc-faixa__jeito:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -3px; border-radius: var(--raio-s); }
 
-/* o atalho que acompanha a Lista depois que a faixa some */
-.esc-atalho { position: fixed; z-index: 45; right: 14px; bottom: calc(96px + env(safe-area-inset-bottom)); display: flex; align-items: center; gap: 8px; min-height: 48px; padding: 0 16px 0 8px; border: 0; border-radius: var(--raio-botao); background: var(--cor-papel); box-shadow: var(--sombra-3); color: var(--tinta-900); font: inherit; font-size: var(--tipo-14); font-weight: 700; animation: atalho-chega 380ms var(--curva-saida); }
-.esc-atalho img { width: 38px; height: 38px; object-fit: contain; }
+/* o atalho da Lista: só o rosto do Claqui nos círculos da abertura, e só quando a pessoa sobe */
+.esc-atalho { position: fixed; z-index: 45; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #ffb54a 0 57%, #d23a3f 59% 77%, #a3242f 79%); box-shadow: var(--sombra-3); animation: atalho-chega 260ms var(--curva-saida); }
+.esc-atalho img { width: 30px; height: 30px; object-fit: contain; }
 .esc-atalho:active { transform: scale(0.97); }
 .esc-atalho:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
 @keyframes atalho-chega { from { opacity: 0; transform: translateY(20px); } }
 
 @media (min-width: 1024px) { .esc-atalho { right: 32px; bottom: 32px; } }
-@media (max-width: 359px) { .esc-faixa__objeto { transform: scale(0.86); transform-origin: 50% 100%; } .esc-faixa__lumi { width: 68px; height: 68px; } .esc-faixa__placa { font-size: var(--tipo-12); } }
+@media (max-width: 359px) { .esc-faixa__objeto { --tam: 0.86; } .esc-faixa__lumi { width: 68px; height: 68px; } .esc-faixa__placa { font-size: var(--tipo-12); } }
 @media (hover: hover) {
-  .esc-faixa__jeito:hover .esc-faixa__objeto { transform: translateY(-7px) rotate(-3deg); }
+  .esc-faixa__jeito:hover .esc-faixa__objeto { --sobe: -7px; --gira: -3deg; }
   .esc-faixa__topo:hover .esc-faixa__lumi { transform: translateY(-4px) scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) {
   .esc__salas > li, .esc-atalho { animation: none; }
   .esc__sala, .esc__arte, .esc-faixa__objeto, .esc-faixa__lumi { transition: none; }
 }
+
+/* na Lista a faixa é fina: o assunto da tela são os filmes */
+.esc-faixa--fina .esc-faixa__topo { align-items: center; padding: 10px 12px 0 16px; }
+.esc-faixa--fina .esc-faixa__topo > span { padding-bottom: 0; }
+.esc-faixa--fina .esc-faixa__titulo { font-size: var(--tipo-20); }
+.esc-faixa--fina .esc-faixa__lumi { width: 48px; height: 48px; }
+.esc-faixa--fina .esc-faixa__objeto { --tam: 0.76; height: 56px; }
+.esc-faixa--fina .esc-faixa__placa { height: 26px; margin: 5px 0 6px; }
+.esc-faixa--fina .esc-faixa__balcao::before { height: 37px; }

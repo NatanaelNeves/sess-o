@@ -83,11 +83,13 @@ const ATALHOS = [["sessao", "O Claqui"], ["adivinha", "O clima"], ["match", "Nó
 /**
  * "Não conseguem decidir?", no Início e na Lista: os quatro jeitos no balcão, a um toque
  * de cada um. onAbrir(jeito) entra direto; sem jeito, abre a tela que explica todos.
- * Com `seguir`, um atalho flutua quando a faixa sai da tela.
+ * Com `seguir`, um atalho pequeno aparece quando a faixa já passou e a pessoa volta a subir;
+ * descendo a lista ele some, para não ficar na frente dos títulos.
  */
-export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false }) {
+export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false, fina = false }) {
   const faixa = useRef(null);
   const [passou, setPassou] = useState(false);
+  const [subindo, setSubindo] = useState(false);
   useEffect(() => {
     if (!seguir || !faixa.current || !("IntersectionObserver" in window)) return;
     // só depois que a faixa sobe e some: ela embaixo da dobra ainda não foi vista
@@ -95,16 +97,27 @@ export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false
     olho.observe(faixa.current);
     return () => olho.disconnect();
   }, [seguir]);
+  useEffect(() => {
+    if (!passou) return;
+    let antes = window.scrollY;
+    const rolou = () => {
+      const y = window.scrollY;
+      if (Math.abs(y - antes) < 12) return;          // tremida do dedo não conta
+      setSubindo(y < antes); antes = y;
+    };
+    window.addEventListener("scroll", rolou, { passive: true });
+    return () => { window.removeEventListener("scroll", rolou); setSubindo(false); };
+  }, [passou]);
   const artes = {
     sessao: <ArteSalas cartazes={cartazes}/>, adivinha: <ArteParede cartazes={cartazes}/>,
     match: <ArteIngresso iniciais={iniciais}/>, roleta: <ArteRoleta/>,
   };
   return (
-    <section ref={faixa} className="esc-faixa" aria-labelledby="esc-faixa-titulo">
+    <section ref={faixa} className={`esc-faixa ${fina ? "esc-faixa--fina" : ""}`} aria-labelledby="esc-faixa-titulo">
       <button type="button" className="esc-faixa__topo" onClick={() => onAbrir()}>
         <span>
           <span id="esc-faixa-titulo" className="esc-faixa__titulo">Não conseguem decidir?</span>
-          <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>
+          {!fina && <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>}
         </span>
         <Retrato nome="thinking" alt="" className="esc-faixa__lumi"/>
       </button>
@@ -116,9 +129,9 @@ export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false
           </button>
         ))}
       </div>
-      {seguir && passou && createPortal(
-        <button type="button" className="esc-atalho" onClick={() => onAbrir()}>
-          <Retrato nome="headNeutral" alt=""/>Não conseguem decidir?
+      {seguir && passou && subindo && createPortal(
+        <button type="button" className="esc-atalho" onClick={() => onAbrir()} aria-label="Não conseguem decidir? Escolher o filme">
+          <Retrato nome="headNeutral" alt=""/>
         </button>, document.body)}
     </section>
   );

@@ -1,12 +1,13 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { existsSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONJUNTOS, ITENS, PADRAO, PECAS, SECOES, daSecao, item } from "./claqui/catalogo.js";
 import { chaveDoTraje, comItem, soOQueTem, tem, trajeValido, usando } from "./claqui/guardaRoupa.js";
 import { temExpressao } from "./claqui/humores.js";
-import { quemFica } from "./claqui/palco.js";
+import { somarPecasDaCasa } from "./claqui/pecasDaCasa.js";
+import { GESTOS, quemFica } from "./claqui/palco.js";
 import { RECEITAS } from "./claqui/poses.js";
 import { MOOD_POSE } from "./lumiMood.js";
 
@@ -22,8 +23,17 @@ test("toda figura que o app pede existe na versão do Claqui", () => {
   for (const humor of Object.keys(MOOD_POSE)) assert.ok(temExpressao(humor), humor);
 });
 
+test("todo gesto que uma tela pede existe no modelo", async () => {
+  const { ACOES, EMOCOES } = await import("./claqui/claqui.mjs"), src = path.resolve(aqui, "..");
+  const fontes = readdirSync(src, { recursive: true }).filter(f => /\.jsx?$/.test(f) && !/\.test\.js$/.test(f) && !f.includes("lumivivo"));
+  const pedidos = new Set(fontes.flatMap(f => [...readFileSync(path.join(src, f), "utf8").matchAll(/(?:gesto: ?|fazer\(|nome: ?)"([a-z]+)"(?=[,)} ]|\s)/g)].map(m => m[1])).filter(n => n in GESTOS || /(ar|er|ir)$/.test(n)));
+  assert.ok(pedidos.size >= 8, [...pedidos].join());
+  for (const g of pedidos) assert.ok(g in GESTOS, `${g} não está em GESTOS`);
+  for (const [pedido, nome] of Object.entries(GESTOS)) assert.ok(ACOES.includes(nome) || EMOCOES.includes(nome), `${pedido} -> ${nome}`);
+});
+
 test("o catálogo bate com o que o módulo sabe vestir, e todo item tem miniatura", async () => {
-  const m = await import("./claqui/claqui.mjs");
+  const m = somarPecasDaCasa({ ...await import("./claqui/claqui.mjs") });
   const doModulo = { roupa: m.ROUPAS, haste: m.HASTES, tela: m.TELAS, chapeu: m.CHAPEUS, rosto: m.ROSTOS, mao: m.MAOS };
   for (const [campo, lista] of Object.entries(doModulo)) assert.deepEqual(PECAS.filter(p => p.campo === campo).map(p => p.valor).sort(), Object.keys(lista).sort(), campo);
   for (const c of CONJUNTOS) assert.deepEqual(Object.values(c.traje), m.CONJUNTOS[c.valor].slice(1), c.id);

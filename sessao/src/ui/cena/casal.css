@@ -225,3 +225,13 @@
   .cartaz__coracoes { display: none; }
   .espaguete__fio, .espaguete__um, .espaguete__coracao { transition: none; }
 }
+
+/* ---------- no Início: só o quadro que está mais perto ---------- */
+.proximo { display: flex; align-items: center; gap: 18px; width: 100%; margin-top: var(--entre-secoes); padding: 18px; border: 0; border-radius: var(--raio-m); background: radial-gradient(150px 130px at 70px 0, rgb(255 226 178 / 0.24), transparent), linear-gradient(#2c4238, #1f3029); box-shadow: var(--anel), var(--sombra-2); color: var(--cor-texto); font: inherit; text-align: left; transition: transform var(--dur-curta) var(--curva-saida); }
+.proximo:active { transform: scale(0.985); }
+.proximo:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
+.proximo .moldura { flex: 0 0 92px; }
+.proximo__texto { flex: 1; min-width: 0; display: grid; gap: 5px; font-size: var(--tipo-14); line-height: 1.4; color: #d3dcd2; }
+.proximo__texto strong { font-family: var(--fonte-titulo); font-size: var(--tipo-20); line-height: 1.15; color: var(--cor-texto); text-wrap: balance; }
+.proximo__trilho { height: 6px; margin-top: 5px; overflow: hidden; border-radius: 3px; background: rgb(0 0 0 / 0.38); }
+.proximo__trilho i { display: block; height: 100%; border-radius: 3px; background: var(--cor-luz); }

@@ -2,6 +2,7 @@
 // (nada de 3D); com outro traje, um Claqui escondido tira a foto de cada pose uma vez e vai embora.
 import { useEffect, useState } from "react";
 import { PADRAO } from "./catalogo.js";
+import { somarPecasDaCasa } from "./pecasDaCasa.js";
 import { chaveDoTraje, mesmoTraje, trajeAtual, useTraje } from "./guardaRoupa.js";
 import { LUMI, lumiSrc } from "../../lumi.jsx";
 import { RECEITAS, retratar } from "./poses.js";
@@ -18,7 +19,7 @@ const posicionar = claqui => {
   document.body.append(caixa); claqui.em(caixa); claqui.em(null); caixa.remove();
   return claqui;
 };
-const abrir = () => { clearTimeout(fechar); return (estudio ??= import("./claqui.mjs").then(m => posicionar(m.criarClaqui({ quieta: true, nitidez: 1 })))); };
+const abrir = () => { clearTimeout(fechar); return (estudio ??= import("./claqui.mjs").then(m => posicionar(somarPecasDaCasa(m).criarClaqui({ quieta: true, nitidez: 1 })))); };
 const encerrar = () => { fechar = setTimeout(() => { const e = estudio; estudio = null; e?.then(c => c?.destruir(), () => {}); }, SOBRA_MS); };
 const paraUrl = c => new Promise((sim, nao) => c.toBlob(b => (b ? sim(URL.createObjectURL(b)) : nao(new Error("foto vazia"))), "image/webp", 0.9));
 

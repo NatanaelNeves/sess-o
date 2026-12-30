@@ -20,7 +20,7 @@ import {
 import "./App.css";
 import { Lumi, lumiSrc } from "./lumi.jsx";
 import { Cabine, Tela, Canhotos } from "./ui/Cabine.jsx";
-import Parede, { Quadro } from "./ui/cena/Parede.jsx";
+import Parede, { ProximoQuadro, Quadro } from "./ui/cena/Parede.jsx";
 import Cartaz from "./ui/cena/Cartaz.jsx";
 import { CreditosFinais, Espaguete, TelaGrande } from "./ui/cena/Casal.jsx";
 import { ALAS, coupleAchievements, quadrosDaParede, quaseLa } from "./conquistas.js";
@@ -29,7 +29,9 @@ import { avisarLumi, esquecerDoLumi } from "./ui/lumiEventos.js";
 import useNovidades, { PREFIXO_VIU } from "./ui/useNovidades.js";
 import LumiCompanion from "./ui/LumiCompanion.jsx";
 import { retratoAtual } from "./ui/claqui/retratos.js";
-import LojaDoClaqui from "./ui/claqui/LojaDoClaqui.jsx";
+import Bomboniere from "./ui/bomboniere/Bomboniere.jsx";
+import FachadaDaBomboniere from "./ui/bomboniere/Fachada.jsx";
+import usePipocas from "./ui/bomboniere/usePipocas.js";
 import Programacao from "./ui/Programacao.jsx";
 import Match from "./ui/Match.jsx";
 import Adivinha from "./ui/Adivinha.jsx";
@@ -38,7 +40,7 @@ import Roleta from "./ui/Roleta.jsx";
 import Entrada from "./ui/Entrada.jsx";
 import EntradaApp from "./ui/EntradaApp.jsx";
 import { itemDaLista, querendoJuntos } from "./recs/paraLista.js";
-import Streamings from "./ui/Streamings.jsx";
+import Streamings, { LogosDosStreamings } from "./ui/Streamings.jsx";
 import NotaDoCasal from "./ui/NotaDoCasal.jsx";
 import useBackClose from "./ui/useBackClose.js";
 import { useTravaRolagem, useTecladoVisivel } from "./ui/useJanela.js";
@@ -731,6 +733,9 @@ function nextEpisodeOf(last, seasons) {
 const Ic = ({ n, s=20, style={} }) => {
   const d = {
     home:     "M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z M9 22V12h6v10",
+    sino:     "M18 8a6 6 0 0 0-12 0c0 7-3 8-3 8h18s-3-1-3-8 M10.3 20a2 2 0 0 0 3.4 0",
+    balao:    "M21 12a8 8 0 0 1-8 8H4l2-3.2A8 8 0 1 1 21 12z",
+    dia:      "M4 6h16v14H4z M4 10h16 M8 3v4 M16 3v4 M12 13v4 M10 15h4",
     sala:     "M3 4h18v9H3z M4 20v-1.6a2 2 0 0 1 4 0V20 M10 20v-1.6a2 2 0 0 1 4 0V20 M16 20v-1.6a2 2 0 0 1 4 0V20",
     bobina:   "M12 3a9 9 0 1 0 0 18a9 9 0 0 0 0-18z M12 5.7a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M7.4 10.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M16.6 10.6a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M12 15.2a1.6 1.6 0 1 0 0 3.2a1.6 1.6 0 0 0 0-3.2z M12 21h9",
     marquise: "M3 8h18v8H3z M7 12h10 M4 4.5v.01 M9.3 4.5v.01 M14.7 4.5v.01 M20 4.5v.01 M4 19.5v.01 M9.3 19.5v.01 M14.7 19.5v.01 M20 19.5v.01",
@@ -2650,9 +2655,9 @@ const demoDoWrapped = variante => {
   return [...atual, ...DEMO_WATCHED.slice(0, 5).map(w => demoNoAno(w, "2025"))];
 };
 const DEMO_WATCHLIST = [
-  { id: "w1", title: "Interestelar", type: "movie", year: "2014", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", tmdbId: 157336, runtime: 169, tmdbRating: "8.4", genres: ["Ficção científica", "Drama"], overview: "Um grupo de exploradores atravessa um buraco de minhoca em busca de um novo lar para a humanidade.", priority: "alta", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-02-02T12:00:00.000Z", note: "os dois querem faz tempo" },
+  { id: "w1", title: "Interestelar", type: "movie", year: "2014", backdrop: "/8sNiAPPYU14PUepFNeSNGUTiHW.jpg", poster: "/tR1XVa5bxgdh2bRw2u0DzrgkO2l.jpg", tmdbId: 157336, runtime: 169, tmdbRating: "8.4", genres: ["Ficção científica", "Drama"], overview: "Um grupo de exploradores atravessa um buraco de minhoca em busca de um novo lar para a humanidade.", priority: "alta", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-02-02T12:00:00.000Z", note: "os dois querem faz tempo" },
   { id: "w2", title: "Mad Max: Estrada da Fúria", type: "movie", year: "2015", poster: "/tH64gzAHDFg7EFcgfkkZyHdGM5P.jpg", tmdbId: 76341, runtime: 120, tmdbRating: "7.6", genres: ["Ação", "Ficção científica"], overview: "Numa terra devastada, Max une forças com Furiosa para fugir de um tirano.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-06-20T12:00:00.000Z", plan: { date: "2027-01-15", time: "20:30", venue: "Kinoplex · Sala 4", seats: "H7 · H8", imax: true } },
-  { id: "w3", title: "Fleabag", type: "tv", year: "2016", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", tmdbId: 67070, tmdbRating: "8.7", genres: ["Comédia", "Drama"], overview: "Uma mulher irreverente navega a vida e o amor em Londres enquanto quebra a quarta parede.", priority: "baixa", suggestedBy: "Ana", wantedBy: ["Ana"], addedAt: "2026-07-01T12:00:00.000Z" },
+  { id: "w3", title: "Fleabag", type: "tv", year: "2016", backdrop: "/hXdQ4MWsEOX6qg6VydKrLb3YJ4g.jpg", poster: "/vFn0nLPcIggPH5LTWWaJ2hcsGlc.jpg", tmdbId: 67070, tmdbRating: "8.7", genres: ["Comédia", "Drama"], overview: "Uma mulher irreverente navega a vida e o amor em Londres enquanto quebra a quarta parede.", priority: "baixa", suggestedBy: "Ana", wantedBy: ["Ana"], addedAt: "2026-07-01T12:00:00.000Z" },
   // mais três, para a lista mostrar os estados da jornada (os dois querem, só um quer, sessão hoje)
   { id: "w4", tmdbId: 915935, title: "Anatomia de uma Queda", type: "movie", year: "2023", poster: "/woXYl0DJTx6TsfYWPkSfNHTsoOx.jpg", runtime: 151, tmdbRating: "7.5", genres: ["Thriller", "Mistério"], overview: "Uma escritora é acusada da morte do marido, e o julgamento vira uma autópsia do casamento.", priority: "normal", suggestedBy: "Ana", wantedBy: ["Ana", "Léo"], addedAt: "2026-09-12T12:00:00.000Z" },
   { id: "w5", tmdbId: 792307, title: "Pobres Criaturas", type: "movie", year: "2023", poster: "/iOdcXYSVzBgmBJzNIlIMOZ6fz0F.jpg", runtime: 141, tmdbRating: "7.6", genres: ["Ficção científica", "Romance"], overview: "Trazida de volta à vida por um cientista, Bella foge para descobrir o mundo.", priority: "normal", suggestedBy: "Léo", wantedBy: ["Léo"], addedAt: "2026-11-20T12:00:00.000Z" },
@@ -2727,6 +2732,10 @@ const DemoApp = () => {
   useEffect(() => { const t = setTimeout(() => setMemorias(DEMO_WATCHED), 4000); return () => clearTimeout(t); }, []);
   const conquistas = useMemo(() => coupleAchievements(memorias, DEMO_USERS, DEMO_COUPLE), [memorias]);
   useNovidades({ ativo: true, eu: "Ana", par: "Léo", parId: "demo-leo", memorias, conquistas });
+  const [compras, setCompras] = useState([]);
+  const [bomboniere, setBomboniere] = useState(false);
+  const pipocas = usePipocas({ watched: memorias, users: DEMO_USERS, couple: DEMO_COUPLE, conquistas, compras });
+  const trocarDemo = (i, preco) => new Promise(ok => setTimeout(() => { setCompras(c => [...c, { id: i.id, preco }]); ok(true); }, 500));
   const [checkin, setCheckin] = useState(null);
   const abrirCheckin = item => { setCheckin(item); avisarLumi("checkin", { titulo: item.title }); };
   const [mais, setMais] = useState(false);
@@ -2743,7 +2752,8 @@ const DemoApp = () => {
           {page === "home" && <HomePage watched={memorias} watchlist={DEMO_WATCHLIST} couple={DEMO_COUPLE} currentUser="Ana" users={DEMO_USERS}
             onEscolher={abrirJogo} onAdd={noop} onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop}
             onOpenSettings={() => setAjustes(true)} onOpenTicket={noop} onOpenCheckin={abrirCheckin} onGoWatchlist={() => irPara("watchlist")}
-            onGoDiary={() => irPara("diary")} onGoProfile={() => irPara("profile")} onEdit={noop} prefs={demoPrefs}/>}
+            onGoDiary={() => irPara("diary")} onGoProfile={() => irPara("profile")} onEdit={noop} prefs={demoPrefs}
+            pipocas={pipocas} diario="demo" onBomboniere={() => setBomboniere(true)}/>}
           {page === "diary" && <DiaryPage watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop} onEdit={noop}
             onSaveReview={salvarDemo} onUpdateStatus={noop} onContinueEpisode={noop} onToggleTogether={noop} onAddToWatchlist={noop} prefs={demoPrefs}/>}
           {page === "watchlist" && <WatchlistPage watchlist={DEMO_WATCHLIST} watched={DEMO_WATCHED} users={DEMO_USERS} currentUser="Ana" onDelete={noop}
@@ -2755,9 +2765,10 @@ const DemoApp = () => {
       {checkin && <CheckinModal item={checkin} onRegister={() => setCheckin(null)} onTicket={noop} onClose={() => setCheckin(null)}/>}
       {jogo && demoJogos(setJogo, () => setJogo(null))[jogo]}
       {mais && <Balcao onClose={() => setMais(false)} onEscolha={() => setMais(false)}/>}
+      {bomboniere && <Bomboniere {...pipocas} diario="demo" onTrocar={trocarDemo} onClose={() => setBomboniere(false)}/>}
       {ajustes && <SettingsPage couple={DEMO_COUPLE} users={DEMO_USERS} watched={DEMO_WATCHED} prefs={demoPrefs} onPref={noop}
         onSaveStreamings={async () => {}} onClose={() => setAjustes(false)} onSignOut={noop} onDeleteAccount={noop} onLeaveCouple={noop}/>}
-      <BarraAbas page={page} irPara={aba => { setAjustes(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
+      <BarraAbas page={page} irPara={aba => { setAjustes(false); setBomboniere(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMais(o => !o); }}/>
       <BarraEnvio fase={faseDoEnvio}/>
     </div>
     </PendentesCtx.Provider>
@@ -3296,7 +3307,7 @@ const InviteScreen = ({ inviteCode, couple, onContinue, onSignOut }) => {
 const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, addToast, onAdd,
   onSaveReview, onUpdateStatus, onContinueEpisode, onToggleTogether, onOpenSettings,
   onOpenTicket, onOpenCheckin, onGoWatchlist, onGoDiary, onGoProfile,
-  onEdit, onDelete, onEscolher, prefs, now }) => {
+  onEdit, onDelete, onEscolher, prefs, now, pipocas, diario, onBomboniere }) => {
   const [sel, setSel] = useState(null);
   const [editing, setEditing] = useState(null);
 
@@ -3425,9 +3436,8 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   const quoteAuthor = lastMemory ? users.find(u => lastMemory.reviews?.[u]?.text?.trim()) : null;
   const quote = lastMemoryQuote && quoteAuthor ? { text: lastMemoryQuote, author: quoteAuthor, title: lastMemory.title } : null;
 
-  // a parede: as conquistas mais recentes penduradas e a próxima esperando
-  const achievements = coupleAchievements(watched, users, couple);
-  const doneAch = achievements.filter(a => a.done);
+  // a parede inteira mora no Casal; aqui fica só o quadro que está mais perto de ser pendurado
+  const proximoQuadro = quaseLa(coupleAchievements(watched, users, couple), 1)[0] || null;
 
   const evening = today.getHours() >= 18;
   const tela = (() => {
@@ -3568,9 +3578,11 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
         );
       })}
 
-      {total > 0 && (
-        <Parede quadros={quadrosDaParede(achievements, 6)} feitas={doneAch.length} total={achievements.length} onOpen={onGoProfile}/>
-      )}
+      <div className="home__dupla">
+      {pipocas && <FachadaDaBomboniere conta={pipocas.conta} meus={pipocas.meus} presente={pipocas.presente} pronta={pipocas.pronta} diario={diario} onAbrir={onBomboniere}/>}
+
+      {proximoQuadro && <ProximoQuadro c={proximoQuadro} onOpen={onGoProfile}/>}
+      </div>
       </div>
     </div>
   );
@@ -3773,21 +3785,22 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                     return (
                       <button key={e.id} className={`acervo-item acervo-item--${forma}`} onClick={() => setSel(e)}>
                         <span className="acervo-item__poster">
-                          {forma !== "alto"
+                          {forma !== "alto" && e.backdrop
                             ? <img src={`${TMDB_QUADRO}${e.backdrop}`} alt="" loading="lazy"/>
                             : e.poster
                             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" loading="lazy"/>
                             : <span className="acervo-item__semposter"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></span>}
-                          {avg > 0 && <span className="acervo-item__nota">★ {notaEstrelas(avg, MEDIA_CASAL)}</span>}
-                          {e.type === "tv" && e.status === "watching" && <span className="acervo-item__selo">assistindo</span>}
-                          {e.where === "cinema" && (
-                            <span className="acervo-item__cine" title="Visto no cinema">
-                              <Ic n="ticket" s={14}/><span className="sr-only">, visto no cinema</span>
-                            </span>
-                          )}
                         </span>
+                        <span className="acervo-item__tabua" aria-hidden="true"/>
+                        <span className="acervo-item__etiqueta">
                         <span className="acervo-item__title">{e.title}</span>
-                        {critica && <span className="acervo-item__critica">{critica}</span>}
+                        <span className="acervo-item__dados">
+                          {avg > 0 && <b>★ {notaEstrelas(avg, MEDIA_CASAL)}</b>}
+                          {e.where === "cinema" && <span title="Visto no cinema"><Ic n="ticket" s={14}/><span className="sr-only">, visto no cinema</span></span>}
+                          {e.type === "tv" && e.status === "watching" && <span>assistindo</span>}
+                          {critica && <span className="acervo-item__critica">{critica}</span>}
+                        </span>
+                        </span>
                       </button>
                     );
                   })}
@@ -3857,11 +3870,10 @@ const fmtDur = m => m ? `${Math.floor(m / 60)}h${String(m % 60).padStart(2, "0")
 const waitingDays = e => e.addedAt ? Math.floor((new Date() - new Date(e.addedAt)) / 86400000) : 0;
 const waitingCopy = d => {
   if (d <= 0) return "adicionado hoje";
-  if (d === 1) return "esperando há 1 dia";
-  if (d < 30) return `esperando há ${d} dias`;
-  if (d < 90) return `esperando há ${Math.round(d / 30)} meses`;
-  if (d < 200) return `esperando há ${Math.round(d / 30)} meses`;
-  return `esperando há ${Math.round(d / 30)} meses, já passou da hora`;
+  if (d === 1) return "há 1 dia";
+  if (d < 30) return `há ${d} dias`;
+  const meses = Math.round(d / 30);
+  return `há ${meses} ${meses === 1 ? "mês" : "meses"}`;
 };
 
 // ---------- Planejar ida ao cinema (bottom sheet na jornada do filme) ----------
@@ -4027,11 +4039,13 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
     <div className={`wl-card ${planned ? `wl-card--planned wl-card--${state}` : ""} ${open ? "wl-card--open" : ""}`}>
       {/* a luz do próprio cartaz tinge o cartão */}
       {!planned && e.poster && <img src={`${TMDB_MINI}${e.poster}`} alt="" className="wl-card__luz" loading="lazy" aria-hidden="true"/>}
+      {!planned && e.backdrop && <img src={`${TMDB_QUADRO}${e.backdrop}`} alt="" className="wl-card__cena" loading="lazy" aria-hidden="true"/>}
       <button className="wl-card__main" onClick={() => setOpen(o => !o)}>
         <div className="wl-card__poster-wrap">
           {e.poster
             ? <img src={`${TMDB_IMG}${e.poster}`} alt="" className="wl-card__poster"/>
             : <div className="wl-card__poster wl-card__poster--fallback"><Ic n={e.type === "tv" ? "tv" : "film"} s={22}/></div>}
+          {!planned && e.priority === "alta" && <span className="wl-card__fita">Prioridade</span>}
         </div>
 
         <div className="wl-card__body">
@@ -4047,11 +4061,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             </div>
           ) : (
             <>
-              <div className="wl-card__meta">
-                {e.priority === "alta" && <span className="wl-card__prio">Prioridade</span>}
-                <NotaExterna className="wl-card__tmdb" valor={e.tmdbRating}/>
-                <span>{[e.runtime ? fmtDur(e.runtime) : e.type === "tv" ? "série" : null, genre, e.year].filter(Boolean).join(" · ")}</span>
-              </div>
+              <div className="wl-card__meta">{[e.runtime ? fmtDur(e.runtime) : e.type === "tv" ? "Série" : null, e.year, genre].filter(Boolean).join(" · ")}</div>
 
               {/* quem quer ver: as poltronas do casal acendem */}
               <div className="wl-poltronas">
@@ -4062,7 +4072,7 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
                   </span>
                 ))}
                 <span className="wl-poltronas__txt">
-                  {both ? waitingCopy(days) : `${wanted.map(u => u.split(" ")[0]).join(" e ")} quer ver, ${waitingCopy(days)}`}
+                  {both ? waitingCopy(days) : `${wanted.map(u => u.split(" ")[0]).join(" e ")} quer, ${waitingCopy(days)}`}
                 </span>
               </div>
             </>
@@ -4076,7 +4086,10 @@ const WatchlistCard = ({ e, users, currentUser, both, onAlsoWant, onMarkWatched,
             {plan.time && <span>{plan.time}</span>}
           </span>
         ) : (
-          <span className={`wl-card__chevron ${open ? "wl-card__chevron--open" : ""}`}><Ic n="chev" s={16}/></span>
+          <span className="wl-card__lado">
+            {notaExterna(e.tmdbRating) && <span className="wl-card__nota"><b>{notaExterna(e.tmdbRating)}</b><small>TMDB</small></span>}
+            <span className={`wl-card__chevron ${open ? "wl-card__chevron--open" : ""}`}><Ic n="chev" s={16}/></span>
+          </span>
         )}
       </button>
 
@@ -4358,7 +4371,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
       </Marquise>
 
       {/* não conseguem decidir? os quatro jeitos de escolher ficam numa tela só */}
-      {onEscolher && <FaixaEscolher seguir onAbrir={onEscolher} iniciais={users.map(u => u[0])} cartazes={watchlist.filter(w => w.poster).map(w => w.poster)}/>}
+      {onEscolher && <FaixaEscolher fina seguir onAbrir={onEscolher} iniciais={users.map(u => u[0])} cartazes={watchlist.filter(w => w.poster).map(w => w.poster)}/>}
 
       {watchlist.length === 0 ? (
         <LumiState
@@ -5007,7 +5020,7 @@ const DeleteAccountModal = ({ kind, staying, deleting, error, onCancel, onConfir
   const inputRef = useRef(null);
   const exact = confirmation.trim().toUpperCase() === "EXCLUIR";
   const copy = kind === "solo"
-    ? "Você é a única pessoa neste diário. A conta, as memórias, avaliações, fotos e a lista serão apagadas."
+    ? "Você é a única pessoa neste diário. A conta, as memórias, avaliações, fotos, a lista e as trocas da bombonière serão apagadas."
     : kind === "handover" || kind === "partner"
       ? `Sua conta será apagada. ${leaveCopy(kind, staying)}`
       : "Sua conta do Sessão será apagada permanentemente.";
@@ -5060,9 +5073,9 @@ const DeleteAccountModal = ({ kind, staying, deleting, error, onCancel, onConfir
 
 // configurações — "Lumi ajustável" (v3)
 // linha de ajuste liga/desliga: a linha inteira é o interruptor (toque de 44px+)
-const CfgSwitchRow = ({ icon, on, onToggle, disabled, children }) => (
+const CfgSwitchRow = ({ n, on, onToggle, disabled, children }) => (
   <button type="button" role="switch" aria-checked={!!on} className="cfg-row" onClick={onToggle} disabled={disabled}>
-    <img src={icon} alt=""/>
+    <CfgIcone n={n}/>
     <span className="cfg-row__label">{children}</span>
     <span className={`toggle ${on ? "toggle--on" : ""}`} aria-hidden="true"><i/></span>
   </button>
@@ -5083,12 +5096,12 @@ const FridayReminderRow = ({ on, onChange }) => {
     onChange(granted);
   };
   return (
-    <CfgSwitchRow icon={lumiSrc("notification")} on={active} onToggle={toggle} disabled={!native}>
+    <CfgSwitchRow n="sino" on={active} onToggle={toggle} disabled={!native}>
       Lembretes de sexta
-      {!native && <small className="cfg-badge">no app</small>}
+
       {native && permission === "denied"
         ? <small className="cfg-row__hint">notificações bloqueadas nos ajustes do celular</small>
-        : <small className="cfg-row__hint">um toque para escolherem o filme da noite</small>}
+        : <small className="cfg-row__hint">{native ? "um toque para escolherem o filme da noite" : "só no aplicativo do celular"}</small>}
     </CfgSwitchRow>
   );
 };
@@ -5118,7 +5131,6 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
   const [carimbo, setCarimbo] = useState(0);   // cada cópia carimba o ingresso de novo
   const [editStreamings, setEditStreamings] = useState(false);
   const [reacao, setReacao] = useState(null);
-  const [loja, setLoja] = useState(false);
   const [giros, setGiros] = useState(0);       // cada ajuste dá um tranco nos rolos do projetor
   const nStreamings = (couple.streamings || []).length;
   const completo = !!couple.uid2;
@@ -5184,25 +5196,17 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
         <div className="cfg-section">O Claqui</div>
         {/* prévia ao vivo: ele responde a cada ajuste; com os comentários desligados, só reage */}
         <div className="cfg-lumi">
-          <LumiCompanion key={reacao?.line || "base"} mood={prefs.lumiComments ? (reacao?.mood || "happy") : "shy"} size={64}
+          <LumiCompanion key={reacao?.line || "base"} mood={prefs.lumiComments ? (reacao?.mood || "happy") : "shy"} size={76}
             className="lumi-co--inline" talk={prefs.lumiComments}
             line={reacao?.line || "Eu comento as noites de vocês. Se preferir silêncio, é só desligar aqui embaixo."}/>
         </div>
         <div className="cfg-group">
-          <CfgSwitchRow icon={lumiSrc("headSmiling")} on={prefs.lumiComments} onToggle={() => mudar("lumiComments", !prefs.lumiComments)}>
+          <CfgSwitchRow n="balao" on={prefs.lumiComments} onToggle={() => mudar("lumiComments", !prefs.lumiComments)}>
             Comentários do Claqui
             <small className="cfg-row__hint">as frases dele pelas telas do app</small>
           </CfgSwitchRow>
-          <button type="button" className="cfg-row" onClick={() => setLoja(true)}>
-            <Retrato nome="avatar" alt=""/>
-            <span className="cfg-row__label">
-              Camarim do Claqui
-              <small className="cfg-row__hint">roupas, chapéus e outras surpresas</small>
-            </span>
-            <span className="cfg-row__chev"><Ic n="chev" s={16}/></span>
-          </button>
           <FridayReminderRow on={prefs.fridayReminders} onChange={v => mudar("fridayReminders", v)}/>
-          <CfgSwitchRow icon={lumiSrc("milestone365")} on={prefs.onThisDay} onToggle={() => mudar("onThisDay", !prefs.onThisDay)}>
+          <CfgSwitchRow n="dia" on={prefs.onThisDay} onToggle={() => mudar("onThisDay", !prefs.onThisDay)}>
             Lembranças de “nesse dia”
             <small className="cfg-row__hint">o que vocês viram nessa data, em outros anos</small>
           </CfgSwitchRow>
@@ -5220,6 +5224,7 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
                     {nStreamings ? `${nStreamings} ${nStreamings === 1 ? "serviço" : "serviços"}: o Claqui só sugere o que dá pra ver neles` : "Ainda não escolhidos"}
                   </small>
                 </span>
+                {!editStreamings && nStreamings > 0 && <LogosDosStreamings ids={couple.streamings}/>}
                 <span className={`cfg-row__chev ${editStreamings ? "cfg-row__chev--aberto" : ""}`}><Ic n="chev" s={16}/></span>
               </button>
             </div>
@@ -5288,7 +5293,6 @@ const SettingsPage = ({ couple, users, watched, prefs, onPref, onSaveStreamings,
           <Estudio frase/>
         </div>
       </div>
-      {loja && <LojaDoClaqui onClose={() => setLoja(false)}/>}
     </div>,
     document.body
   );
@@ -5398,6 +5402,8 @@ function Sessao({ abrindo, onCarregou }) {
   const [celebration, setCelebration] = useState(null);
   const [online,    setOnline]    = useState(typeof navigator !== "undefined" ? navigator.onLine : true);
   const [showSettings, setShowSettings] = useState(false);
+  const [showBomboniere, setShowBomboniere] = useState(false);
+  const [compras, setCompras] = useState(null);   // as trocas da bombonière; null = ainda não chegaram do banco
   const [showDeleteAccount, setShowDeleteAccount] = useState(() => (
     typeof window !== "undefined" && new URLSearchParams(window.location.search).get("action") === "delete-account"
   ));
@@ -5479,7 +5485,7 @@ function Sessao({ abrindo, onCarregou }) {
 
   // fora do diário (saiu, passou adiante, foi apagado): volta para a escolha de casal
   const resetCouple = useCallback(() => {
-    setCouple(null); setCoupleId(null);
+    setCouple(null); setCoupleId(null); setCompras(null);
     setWatchedBanco([]); setWatchlistBanco([]);
     setDataReadyFor(null); setConfirmadoFor(null); setDataError(null);
     setEnterSolo(false);
@@ -5488,6 +5494,16 @@ function Sessao({ abrindo, onCarregou }) {
   // nota nova do par e conquista desbloqueada: o Lumi da Home conta
   const parceiro = membros.find(m => m.uid !== authUser?.uid) || null;
   const conquistas = useMemo(() => coupleAchievements(watched, membrosDoCasal(couple).map(m => m.rotulo).filter(Boolean), couple), [watched, couple]);
+  const pipocas = usePipocas({ watched, users, couple, conquistas, compras });
+  // a troca aparece na hora neste aparelho; se o servidor recusar, o Firestore desfaz e a pessoa fica sabendo
+  const trocarPipocas = async (i, preco) => {
+    try {
+      await esperarServidor(
+        setDoc(doc(db, "couples", coupleId, "loja", i.id), { em: new Date().toISOString(), preco }), 5000,
+        erro => { console.error(erro); addToast(`A troca de ${i.nome} não foi aceita. As pipocas voltaram para vocês.`, "error"); });
+      return true;
+    } catch (erro) { console.error(erro); return false; }
+  };
   useNovidades({ ativo: !!currentUser && !!coupleId && confirmadoFor === coupleId, chave: `${coupleId}-${authUser?.uid}`,
     eu: currentUser, par: parceiro?.rotulo, parId: parceiro?.uid, memorias: watched, conquistas });
 
@@ -5591,6 +5607,16 @@ function Sessao({ abrindo, onCarregou }) {
     // ao trocar de diário ou de conta, o "confirmado" antigo não vale para a lista que ainda vai chegar
     return () => { unW(); unWL(); setConfirmadoFor(null); };
   }, [coupleId, listenTry, resetCouple]);
+
+  // As trocas da bombonière têm escuta própria: se ela falhar, só a loja fica com o caixa fechado.
+  useEffect(() => {
+    if (!coupleId) return;
+    // includeMetadataChanges: sem nenhuma troca, o primeiro aviso vem da cópia local e o do servidor só chega assim.
+    const parar = onSnapshot(collection(db, "couples", coupleId, "loja"), { includeMetadataChanges: true },
+      snap => { if (!snap.metadata.fromCache || !snap.empty) setCompras(snap.docs.map(d => ({ ...d.data(), id: d.id }))); },
+      error => { console.error(error); setCompras(null); });
+    return () => { parar(); setCompras(null); };
+  }, [coupleId, listenTry]);
 
   const retryListen = () => { setDataError(null); setListenTry(t => t + 1); };
 
@@ -5866,7 +5892,7 @@ function Sessao({ abrindo, onCarregou }) {
         // (se falhar, nada é apagado) e depois as subcoleções, antes do documento do casal,
         // que autoriza o acesso. "photos" guarda as fotos ainda não levadas para o Azure.
         await deleteCouplePhotos(coupleId);
-        const snapshots = await Promise.all(["watched", "watchlist", "photos", "sugestoes"]
+        const snapshots = await Promise.all(["watched", "watchlist", "photos", "sugestoes", "loja"]
           .map(name => getDocs(collection(db, "couples", coupleId, name))));
         const childRefs = snapshots.flatMap(snapshot => snapshot.docs.map(item => item.ref));
         for (const refs of chunkItems(childRefs)) {
@@ -5885,7 +5911,8 @@ function Sessao({ abrindo, onCarregou }) {
       await beforeDelete();
       await deleteUser(user);
       await nativeSignOut();
-      ["sessao-onboarded", "sessao-prefs", "pwa-install-dismissed", ...Object.keys(localStorage).filter(key => key.startsWith(PREFIXO_VIU))]
+      ["sessao-onboarded", "sessao-prefs", "sessao-claqui", "pwa-install-dismissed",
+        ...Object.keys(localStorage).filter(key => key.startsWith(PREFIXO_VIU) || key.startsWith("sessao-bomboniere-"))]
         .forEach(key => localStorage.removeItem(key));
       setShowDeleteAccount(false);
       setShowSettings(false);
@@ -6432,6 +6459,7 @@ function Sessao({ abrindo, onCarregou }) {
             onDeleteAccount={() => { setDeleteAccountError(""); setShowDeleteAccount(true); }}
             onLeaveCouple={() => { setLeaveError(""); setShowLeave(true); }}/>
         )}
+        {showBomboniere && <Bomboniere {...pipocas} diario={coupleId} onTrocar={trocarPipocas} onClose={() => setShowBomboniere(false)}/>}
         {showEscolher && (
           <Escolher users={users} watchlist={watchlist} streamings={couple.streamings || []}
             onSessao={() => setShowProgramacao(true)} onAdivinha={() => setShowAdivinha(true)}
@@ -6503,7 +6531,8 @@ function Sessao({ abrindo, onCarregou }) {
                                        onOpenSettings={()=>setShowSettings(true)}
                                        onOpenTicket={openTicket} onOpenCheckin={openCheckin} onGoWatchlist={()=>setPage("watchlist")}
                                        onGoDiary={()=>setPage("diary")} onGoProfile={()=>setPage("profile")}
-                                       onEdit={editWatched} onDelete={e=>requestDelete(e,"watched")} prefs={prefs}/>}
+                                       onEdit={editWatched} onDelete={e=>requestDelete(e,"watched")} prefs={prefs}
+                                       pipocas={pipocas} diario={coupleId} onBomboniere={()=>setShowBomboniere(true)}/>}
               {page==="diary"     && <DiaryPage     watched={watchedView} users={users} currentUser={currentUser} coupleId={coupleId} addToast={addToast}
                                        onDelete={e=>requestDelete(e,"watched")} onEdit={editWatched} onSaveReview={saveReview} onUpdateStatus={saveStatus}
                                        onContinueEpisode={continueEpisode} onToggleTogether={toggleTogether}
@@ -6548,7 +6577,7 @@ function Sessao({ abrindo, onCarregou }) {
         )}
 
         {/* bottom nav v3 */}
-        <BarraAbas page={page} irPara={aba => { setShowSettings(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
+        <BarraAbas page={page} irPara={aba => { setShowSettings(false); setShowBomboniere(false); irPara(aba); }} navRef={navRef} onMais={() => { hapticTap(); setMenuOpen(o => !o); }}/>
       </div>
     </PendentesCtx.Provider>
   );

@@ -163,7 +163,27 @@
 }
 
 /* os cartazes */
-.faixa .acervo-grid { margin-top: 2px; gap: 18px 10px; }
+/* cada mês é uma estante iluminada: os cartazes ficam em pé na tábua e a etiqueta vai embaixo, sem cobrir o cartaz */
+.faixa .acervo-grid {
+  --vao: 10px;
+  margin: 2px -10px 0;
+  gap: 20px var(--vao);
+  padding: 18px 10px 12px;
+  overflow: hidden;
+  border-radius: var(--raio-m);
+  background:
+    radial-gradient(75% 190px at 50% -20px, rgb(255 206 130 / 0.2), transparent),
+    linear-gradient(#2e1c17, #1e1312);
+  box-shadow: inset 0 0 0 1px rgb(255 206 150 / 0.12), inset 0 5px 0 #4a2a1a;
+}
+.acervo-item__tabua { display: block; height: 8px; margin: -6px calc(var(--vao, 10px) * -1) 2px; background: var(--cena-madeira); box-shadow: inset 0 1px 0 rgb(255 226 190 / 0.45), 0 6px 9px -3px rgb(0 0 0 / 0.7); }
+.acervo-item:last-child .acervo-item__tabua { margin-right: -100vw; }   /* o mês que não fecha a linha continua com a tábua inteira */
+/* altura fixa: as tábuas da mesma fileira ficam alinhadas com título de uma ou de duas linhas */
+.acervo-item__etiqueta { display: grid; align-content: start; gap: 5px; min-height: calc(var(--tipo-12) * 2.6 + 24px); }
+.acervo-item__dados { display: flex; align-items: center; gap: 7px; min-height: 18px; font-size: var(--tipo-12); color: var(--cor-texto-2); white-space: nowrap; overflow: hidden; }
+.acervo-item__dados b { font-weight: 750; font-variant-numeric: tabular-nums; color: var(--cor-luz); }
+.acervo-item__dados svg { display: block; color: var(--cor-luz); }
+.acervo-item__dados .acervo-item__critica { flex: 1; min-width: 0; margin: 0; }
 .acervo-item__poster {
   display: block;
   border-radius: var(--raio-s);
@@ -230,7 +250,7 @@
   font-size: var(--tipo-12);
   font-weight: 600;
   line-height: 1.3;
-  color: var(--text-secondary);
+  color: var(--cor-texto);
   transition: color 0.2s ease;
 }
 .acervo-item:hover .acervo-item__title { color: var(--text-primary); }
@@ -342,16 +362,20 @@
 }
 /* o que importa sobre o título, numa linha de texto em vez de cinco selos */
 .wl-card__meta {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: baseline;
-  gap: 2px 10px;
   margin-top: 6px;
+  line-height: 1.35;
+  text-wrap: pretty;
   font-size: var(--tipo-14);
   color: var(--text-secondary);
 }
-.wl-card__prio { color: var(--cor-afeto); font-weight: 700; }
-.wl-card__tmdb { font-weight: 500; }
+/* a cena do filme aparece na ponta do cartão e some antes do texto */
+.wl-card__cena { position: absolute; z-index: -1; inset: 0 0 auto auto; width: 72%; height: 132px; object-fit: cover; filter: saturate(1.25) brightness(0.36); opacity: 0.6; -webkit-mask: linear-gradient(90deg, transparent, #000 85%), linear-gradient(#000 55%, transparent); -webkit-mask-composite: source-in; mask: linear-gradient(90deg, transparent, #000 85%), linear-gradient(#000 55%, transparent); mask-composite: intersect; pointer-events: none; }
+.wl-card__fita { position: absolute; inset: auto 0 0; padding: 3px 0 4px; border-radius: 0 0 var(--raio-s) var(--raio-s); background: var(--cor-acao); color: #fff; font-size: var(--tipo-12); font-weight: 700; line-height: 1.1; text-align: center; }
+.wl-card__lado { flex: none; align-self: stretch; display: flex; flex-direction: column; align-items: center; justify-content: space-between; min-width: 34px; padding: 4px 2px; }
+.wl-card__lado .wl-card__chevron { margin-top: auto; }   /* sem nota do TMDB a seta continua embaixo */
+.wl-card__nota { display: grid; justify-items: center; text-shadow: 0 1px 4px rgb(0 0 0 / 0.8); }
+.wl-card__nota b { font-family: var(--fonte-titulo); font-size: var(--tipo-20); line-height: 1; color: var(--cor-luz); font-variant-numeric: tabular-nums; }
+.wl-card__nota small { margin-top: 3px; font-size: var(--tipo-12); color: #dccbc1; }
 .wl-card--saga .saga-bar > span { background: var(--lente); }
 
 /* quem quer ver: as poltronas do casal acendem */
@@ -373,7 +397,7 @@
   color: var(--bochecha);
   box-shadow: var(--sombra-1);
 }
-.wl-poltronas__txt { margin-left: 4px; font-size: var(--tipo-12); color: var(--text-secondary); min-width: 0; }
+.wl-poltronas__txt { margin-left: 4px; font-size: var(--tipo-12); line-height: 1.3; color: var(--text-secondary); min-width: 0; }
 
 /* sessão marcada: o cartão vira um ingresso de verdade, com canhoto picotado */
 .wl-card--planned {
@@ -789,6 +813,7 @@
   font-weight: 700;
 }
 .cfg-lumi { margin: 12px 0 4px; }
+.subpage--maquinas .cfg-section { margin-top: 32px; }
 .cfg-ingresso__desde { margin-top: -4px; font-size: var(--tipo-12); font-weight: 600; color: rgba(43, 23, 22, 0.66); }
 .cfg-ingresso__canhoto { position: relative; }
 .cfg-ingresso__copiar { display: inline-flex; align-items: center; gap: 6px; }
@@ -1061,4 +1086,3 @@
 
 /* Registrar: os ícones desenhados de onde assistiram e das fotos */
 /* entre "Onde assistimos?" e as fotos, o respiro de uma seção nova */
-

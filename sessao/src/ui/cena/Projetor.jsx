@@ -4,7 +4,9 @@ import "./cena.css";
 export default function Projetor({ giros = 0 }) {
   return (
     <svg className="projetor" viewBox="0 0 220 170" style={{ "--giro": `${giros * 144}deg` }} aria-hidden="true">
-      <path className="projetor__feixe" d="M64 112L-150 60V190L64 126z"/>
+      {/* o feixe desce até o ingresso, que cobre a ponta dele: nenhuma aresta fica à mostra */}
+      <defs><linearGradient id="projetor-luz" gradientUnits="userSpaceOnUse" x1="60" y1="118" x2="-150" y2="196"><stop offset="0" stopColor="#ffd79a" stopOpacity=".62"/><stop offset=".55" stopColor="#ffce82" stopOpacity=".22"/><stop offset="1" stopColor="#ffce82" stopOpacity="0"/></linearGradient></defs>
+      <path d="M60 108L-190 150V230H46L60 130z" fill="url(#projetor-luz)"/>
       <path d="M112 150l-22 20M160 150l22 20M136 150v20" stroke="var(--cacau-500)" strokeWidth="7" strokeLinecap="round"/>
       <rect x="84" y="88" width="104" height="62" rx="12" fill="var(--cacau-600)"/>
       <rect x="84" y="88" width="104" height="20" rx="10" fill="var(--cacau-500)"/>

@@ -61,3 +61,15 @@ export default function Streamings({ inicial = [], onSalvar, salvarLabel = "Salv
     </div>
   );
 }
+
+/** Os logotipos do que o casal assina, na linha das Configurações. Sem rede, a linha fica só com o texto. */
+export function LogosDosStreamings({ ids, max = 3, request = tmdbCached }) {
+  const [logos, setLogos] = useState([]);
+  useEffect(() => {
+    let vivo = true;
+    request("/watch/providers/movie", { watch_region: "BR", language: "pt-BR" })
+      .then(d => { if (vivo) setLogos((d.results || []).filter(p => ids.includes(p.provider_id)).slice(0, max)); }, () => {});
+    return () => { vivo = false; };
+  }, [ids, max, request]);
+  return <span className="stm-logos" aria-hidden="true">{logos.map(p => <img key={p.provider_id} src={`${TMDB_LOGO}${p.logo_path}`} alt=""/>)}</span>;
+}

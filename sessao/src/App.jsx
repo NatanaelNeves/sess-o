@@ -20,7 +20,8 @@ import {
 import "./App.css";
 import { Lumi, lumiSrc } from "./lumi.jsx";
 import { Cabine, Tela, Canhotos } from "./ui/Cabine.jsx";
-import Parede, { ProximoQuadro, Quadro } from "./ui/cena/Parede.jsx";
+import Parede, { ProximoQuadro, Quadros } from "./ui/cena/Parede.jsx";
+import QuadroAberto from "./ui/cena/QuadroAberto.jsx";
 import Cartaz from "./ui/cena/Cartaz.jsx";
 import { CreditosFinais, Espaguete, TelaGrande } from "./ui/cena/Casal.jsx";
 import { ALAS, coupleAchievements, quadrosDaParede, quaseLa } from "./conquistas.js";
@@ -35,7 +36,7 @@ import usePipocas from "./ui/bomboniere/usePipocas.js";
 import Programacao from "./ui/Programacao.jsx";
 import Match from "./ui/Match.jsx";
 import Adivinha from "./ui/Adivinha.jsx";
-import Escolher, { FaixaEscolher } from "./ui/Escolher.jsx";
+import Escolher, { FaixaEscolher, LinhaEscolher } from "./ui/Escolher.jsx";
 import Roleta from "./ui/Roleta.jsx";
 import Entrada from "./ui/Entrada.jsx";
 import EntradaApp from "./ui/EntradaApp.jsx";
@@ -98,6 +99,8 @@ import { albumKinds, compressPhotoToDataUrl, deleteCouplePhotos, forgetLocalPhot
 import { planAlbumSave } from "./albumPlan.js";
 import { backupToday } from "./cloud.js";
 import Retrato from "./ui/claqui/Retrato.jsx";
+import { PADRAO } from "./ui/claqui/catalogo.js";
+import LumiEmCena from "./ui/cena/LumiEmCena.jsx";
 
 const coupleLabel = couple => [couple?.name1, couple?.name2].filter(Boolean).join(" & ");
 
@@ -1462,7 +1465,7 @@ const WatchedForm = ({ users, currentUser, initial, onSave, onClose, title, coup
               aria-pressed={emotions.includes(em.id)}
               className={`emotion-chip ${emotions.includes(em.id) ? "emotion-chip--on" : ""}`}
               onClick={() => toggleEmotion(em.id)}>
-              <span className="emotion-chip__cara"><img src={lumiSrc(caraDaEmocao(em.id))} alt=""/></span>
+              <span className="emotion-chip__cara"><Retrato nome={caraDaEmocao(em.id)} traje={PADRAO} vivo={emotions.includes(em.id)} alt=""/></span>
               <span className="emotion-chip__label">{em.label}</span>
             </button>
           ))}
@@ -2251,7 +2254,7 @@ const DetailModal = ({ entry, users, onClose, onMarkWatched, onEdit, onSaveRevie
 const SplashScreen = ({ leaving }) => (
   <div className={`splash ${leaving ? "splash--out" : ""}`}>
     <div className="splash__glow" aria-hidden="true" />
-    <Lumi name="projector" size={186} breathe glow className="splash__lumi" alt="Sessão" />
+    <Lumi name="projector" size={186} parado breathe glow className="splash__lumi" alt="Sessão" />
     <div className="splash__logo">Sessão</div>
     <div className="splash__tagline">o álbum de vocês</div>
     <div className="splash__dots" aria-hidden="true"><span/><span/><span/></div>
@@ -2261,7 +2264,7 @@ const SplashScreen = ({ leaving }) => (
 // Content skeleton — shown while the couple's data streams in
 const ContentSkeleton = () => (
   <div className="v3-loading">
-    <Contagem legenda="Preparando a sessão..."><Lumi name="popcornFlying" size={128} breathe/></Contagem>
+    <Contagem legenda="Preparando a sessão..."><Lumi name="popcornFlying" size={128} parado breathe/></Contagem>
     <div className="skel-stack">
       <div className="skel" style={{ height: 150 }} />
       <div className="skel-row">
@@ -3310,6 +3313,7 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
   onEdit, onDelete, onEscolher, prefs, now, pipocas, diario, onBomboniere }) => {
   const [sel, setSel] = useState(null);
   const [editing, setEditing] = useState(null);
+  const [quadro, setQuadro] = useState(null);
 
   // Sessão Wrapped: em dezembro o ano atual abre aqui, na Início, sem esconder em Casal
   const anoDoWrapped = String(new Date().getFullYear());
@@ -3581,9 +3585,10 @@ const HomePage = ({ watched, watchlist, couple, currentUser, users, coupleId, ad
       <div className="home__dupla">
       {pipocas && <FachadaDaBomboniere conta={pipocas.conta} meus={pipocas.meus} presente={pipocas.presente} pronta={pipocas.pronta} diario={diario} onAbrir={onBomboniere}/>}
 
-      {proximoQuadro && <ProximoQuadro c={proximoQuadro} onOpen={onGoProfile}/>}
+      {proximoQuadro && <ProximoQuadro c={proximoQuadro} onOpen={() => setQuadro(proximoQuadro)}/>}
       </div>
       </div>
+      {quadro && <QuadroAberto c={quadro} watched={watched} users={users} couple={couple} onClose={() => setQuadro(null)}/>}
     </div>
   );
 };
@@ -3611,6 +3616,7 @@ const formas = n => { if (!folhas.has(n)) folhas.set(n, folhaDeContato(n)); retu
 
 const MESES = ["Janeiro", "Fevereiro", "Março", "Abril", "Maio", "Junho", "Julho", "Agosto", "Setembro", "Outubro", "Novembro", "Dezembro"];
 
+const NA_ESTANTE = ["segurando_pipoca", "sentado", "dormindo"];   // as poses sentadas do Claqui
 // diary page — "A cinemateca de vocês"
 const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, onEdit, onSaveReview, onUpdateStatus, onContinueEpisode, onToggleTogether, onAddToWatchlist, prefs }) => {
   const [sel, setSel] = useState(null);
@@ -3768,7 +3774,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
 
           {/* cada mês é um rolo: o cabeçalho fica preso no topo enquanto se passa por ele */}
           <div className={view === "grid" ? "arquivo" : undefined}>
-          {reels.map(r => (
+          {reels.map((r, m) => (
             <section key={r.key} className="faixa" aria-labelledby={`rolo-${r.key}`}>
               <h2 className="faixa__head" id={`rolo-${r.key}`}>
                 <span className="rolo__lata" aria-hidden="true"/>
@@ -3776,6 +3782,9 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                 <span className="faixa__conta">{r.items.length} {r.items.length === 1 ? "sessão" : "sessões"}</span>
               </h2>
               {view === "grid" ? (
+                <div className="acervo-estante">
+                {/* de tempos em tempos ele está sentado na beirada da estante, sem tapar cartaz nenhum */}
+                {m % 3 === 1 && <LumiEmCena pose={NA_ESTANTE[Math.floor(m / 3) % NA_ESTANTE.length]} className="acervo-estante__claqui"/>}
                 <div className="acervo-grid">
                   {r.items.map((e, i) => {
                     const avg = mediaEntry(e);
@@ -3804,6 +3813,7 @@ const DiaryPage = ({ watched, users, currentUser, coupleId, addToast, onDelete, 
                       </button>
                     );
                   })}
+                </div>
                 </div>
               ) : (
                 <ol className="programa">
@@ -4371,7 +4381,7 @@ const WatchlistPage = ({ watchlist, watched = [], users, currentUser, onDelete, 
       </Marquise>
 
       {/* não conseguem decidir? os quatro jeitos de escolher ficam numa tela só */}
-      {onEscolher && <FaixaEscolher fina seguir onAbrir={onEscolher} iniciais={users.map(u => u[0])} cartazes={watchlist.filter(w => w.poster).map(w => w.poster)}/>}
+      {onEscolher && <LinhaEscolher onAbrir={onEscolher}/>}
 
       {watchlist.length === 0 ? (
         <LumiState
@@ -4442,6 +4452,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
   useBackClose(onClose);
   const subRef = useRef(null);
   const voltar = useVoltarDeslizando(subRef, onClose);
+  const [quadro, setQuadro] = useState(null);
   const list = coupleAchievements(watched, users, couple);
   const conquistados = list.filter(a => a.done);
   const perto = quaseLa(list);
@@ -4454,7 +4465,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
           <button className="cfg-back" onClick={voltar} aria-label="Voltar"><Ic n="arrow" s={20}/></button>
           <h1 className="cfg-title">Conquistas</h1>
         </div>
-        <p className="historia-sub">{conquistados.length} de {list.length} já estão na parede de vocês.</p>
+        <p className="historia-sub">{conquistados.length} de {list.length} já estão na parede de vocês. Toquem num quadro para ver de perto.</p>
         <div className="aw-progress" role="progressbar" aria-valuemin={0} aria-valuemax={list.length} aria-valuenow={conquistados.length}
           aria-label="Conquistas na parede"><i style={{ width: `${Math.round(conquistados.length / list.length * 100)}%` }}/></div>
 
@@ -4463,7 +4474,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
           {perto.length > 0 && (
             <section className="galeria__ala" aria-labelledby="ala-perto">
               <h2 id="ala-perto">Quase na parede</h2>
-              <ul className="galeria__lista">{perto.map(a => <li key={a.id}><Quadro c={a} legenda={a.como}/></li>)}</ul>
+              <Quadros faltam={perto} onAbrir={setQuadro}/>
             </section>
           )}
           {ALAS.map(ala => {
@@ -4472,11 +4483,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
             return (
               <section key={ala.id} className="galeria__ala" aria-labelledby={`ala-${ala.id}`}>
                 <h2 id={`ala-${ala.id}`}>{ala.nome}<span>{feitas.length} de {daAla.length}</span></h2>
-                <ul className="galeria__lista">
-                  {[...feitas, ...daAla.filter(a => !a.done)].map(a => (
-                    <li key={a.id}><Quadro c={a} legenda={a.done ? a.prova : a.como}/></li>
-                  ))}
-                </ul>
+                <Quadros feitos={feitas} faltam={daAla.filter(a => !a.done)} onAbrir={setQuadro}/>
               </section>
             );
           })}
@@ -4488,6 +4495,7 @@ const AchievementsPage = ({ watched, users, couple, onClose, prefs }) => {
               line={`Faltam ${faltam100} ${faltam100 === 1 ? "filme" : "filmes"} para o quadro dos 100 filmes. Tô torcendo!`}/>
           </div>
         )}
+        {quadro && <QuadroAberto c={quadro} watched={watched} users={users} couple={couple} onClose={() => setQuadro(null)}/>}
       </div>
     </div>,
     document.body
@@ -4732,6 +4740,7 @@ const StoryTimelinePage = ({ watched, users, retroYears = [], onOpenRetro, onClo
 const POSES_CABINE = ["apaixonado", "piscando", "muito_feliz", "reacao_coracao", "rindo", "vergonha", "animado"];
 
 const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings }) => {
+  const [quadro, setQuadro] = useState(null);
   const [retroAno, setRetroAno] = useState(null);
   const [showAwards, setShowAwards] = useState(false);
   const [showHistory, setShowHistory] = useState(false);
@@ -4924,7 +4933,8 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
       )}
 
       <Parede quadros={quadrosDaParede(awards, 9)}
-        feitas={unlocked.length} total={awards.length} onOpen={() => setShowAwards(true)}/>
+        feitas={unlocked.length} total={awards.length} onOpen={() => setShowAwards(true)} onAbrir={setQuadro}/>
+      {quadro && <QuadroAberto c={quadro} watched={watched} users={users} couple={couple} onClose={() => setQuadro(null)}/>}
 
       {/* a linha do tempo e a retrospectiva */}
       <PortaHistoria cartazes={cartazesDaHistoria} onAbrir={() => setShowHistory(true)}
@@ -4968,7 +4978,7 @@ const ProfilePage = ({ watched, watchlist, couple, users, prefs, onOpenSettings 
             <h2 className="casal__titulo" id="casal-ficha">Créditos finais</h2>
             <CreditosFinais linhas={ficha}/>
             <div className="casal__pos">
-              <img src={lumiSrc("peeking")} alt="" loading="lazy"/>
+              <Retrato nome="peeking" alt=""/>
               <p>Ainda estão aqui? Acabou! Podem ir. Ou escolham o próximo.</p>
             </div>
           </section>

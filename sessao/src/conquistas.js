@@ -148,3 +148,17 @@ function destaquesDaParede(lista, n) {
   for (let i = 0; fora.length < n && porAla.some(l => l[i]); i++) porAla.forEach(l => { if (l[i] && fora.length < n) fora.push(l[i]); });
   return fora;
 }
+
+/**
+ * A memória que pendurou o quadro: refaz a história em ordem de data e acha a primeira que completa a conta.
+ * null para o que ainda falta e para o que depende só do tempo de app. Acrescentar memória nunca tira conquista,
+ * então basta procurar pela metade.
+ */
+export function quemPendurou(id, watched, users, couple) {
+  const historia = watched.filter(dia).sort((a, b) => dia(a).localeCompare(dia(b)));
+  const feita = n => coupleAchievements(historia.slice(0, n), users, couple).find(c => c.id === id)?.done;
+  if (feita(0) || !feita(historia.length)) return null;
+  let antes = 0, depois = historia.length;
+  while (depois - antes > 1) { const meio = (antes + depois) >> 1; if (feita(meio)) depois = meio; else antes = meio; }
+  return historia[depois - 1];
+}

@@ -10,6 +10,7 @@ import "./gaveta.css";
 // quando ele está no topo); a partir de 720px vira um painel centralizado; a
 // partir de 1024px é um painel de 440px à direita, sem escurecer nem travar a
 // tela de trás (a grade continua à vista e clicável: desktop.css abre espaço).
+// `centro`: continua no meio também no computador, para telas que não cabem espremidas.
 // Fecha também com Esc, com o fundo e com o "voltar" do celular, e devolve o
 // foco a quem a abriu.
 const MARCA_LATERAL = "data-gaveta-lateral";
@@ -34,7 +35,7 @@ const roladoParaBaixo = (alvo, raiz) => {
   return false;
 };
 
-export default function Gaveta({ onClose, label, banner, children }) {
+export default function Gaveta({ onClose, label, banner, centro = false, children }) {
   const raizRef = useRef(null);
   const fundoRef = useRef(null);
   const folhaRef = useRef(null);
@@ -43,7 +44,7 @@ export default function Gaveta({ onClose, label, banner, children }) {
   const saindo = useRef(false);
   const timer = useRef(0);
   // painel lateral? Vale a largura de quando abriu (é ela que decide travar a rolagem e prender o foco)
-  const [lateral] = useState(() => ehDesktop());
+  const [lateral] = useState(() => !centro && ehDesktop());
 
   const pedirFechar = useCallback(() => {
     const raiz = raizRef.current;
@@ -232,7 +233,7 @@ export default function Gaveta({ onClose, label, banner, children }) {
   }, [pedirFechar]);
 
   return createPortal(
-    <div className="gaveta" ref={raizRef}>
+    <div className={`gaveta ${centro ? "gaveta--centro" : ""}`} ref={raizRef}>
       <div className="gaveta__fundo" ref={fundoRef} onClick={pedirFechar} aria-hidden="true"/>
       <div className="gaveta__folha" ref={folhaRef} role="dialog" aria-modal={lateral ? "false" : "true"} aria-label={label} tabIndex={-1}>
         <div className="gaveta__alca" data-gaveta-alca aria-hidden="true"><span/></div>

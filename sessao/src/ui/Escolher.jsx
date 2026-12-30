@@ -1,4 +1,3 @@
-import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { TMDB_MINI } from "../tmdb.js";
 import LumiEmCena from "./cena/LumiEmCena.jsx";
@@ -81,45 +80,22 @@ export default function Escolher({ users, watchlist = [], streamings = [], onSes
 const ATALHOS = [["sessao", "O Claqui"], ["adivinha", "O clima"], ["match", "Nós dois"], ["roleta", "A sorte"]];
 
 /**
- * "Não conseguem decidir?", no Início e na Lista: os quatro jeitos no balcão, a um toque
- * de cada um. onAbrir(jeito) entra direto; sem jeito, abre a tela que explica todos.
- * Com `seguir`, um atalho pequeno aparece quando a faixa já passou e a pessoa volta a subir;
- * descendo a lista ele some, para não ficar na frente dos títulos.
+ * "Não conseguem decidir?", no Início: os quatro jeitos no balcão, a um toque de cada um.
+ * onAbrir(jeito) entra direto; sem jeito, abre a tela que explica todos. Na Lista é a LinhaEscolher.
  */
-export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false, fina = false }) {
-  const faixa = useRef(null);
-  const [passou, setPassou] = useState(false);
-  const [subindo, setSubindo] = useState(false);
-  useEffect(() => {
-    if (!seguir || !faixa.current || !("IntersectionObserver" in window)) return;
-    // só depois que a faixa sobe e some: ela embaixo da dobra ainda não foi vista
-    const olho = new IntersectionObserver(([e]) => setPassou(!e.isIntersecting && e.boundingClientRect.top < 0));
-    olho.observe(faixa.current);
-    return () => olho.disconnect();
-  }, [seguir]);
-  useEffect(() => {
-    if (!passou) return;
-    let antes = window.scrollY;
-    const rolou = () => {
-      const y = window.scrollY;
-      if (Math.abs(y - antes) < 12) return;          // tremida do dedo não conta
-      setSubindo(y < antes); antes = y;
-    };
-    window.addEventListener("scroll", rolou, { passive: true });
-    return () => { window.removeEventListener("scroll", rolou); setSubindo(false); };
-  }, [passou]);
+export function FaixaEscolher({ onAbrir, iniciais, cartazes = [] }) {
   const artes = {
     sessao: <ArteSalas cartazes={cartazes}/>, adivinha: <ArteParede cartazes={cartazes}/>,
     match: <ArteIngresso iniciais={iniciais}/>, roleta: <ArteRoleta/>,
   };
   return (
-    <section ref={faixa} className={`esc-faixa ${fina ? "esc-faixa--fina" : ""}`} aria-labelledby="esc-faixa-titulo">
+    <section className="esc-faixa" aria-labelledby="esc-faixa-titulo">
       <button type="button" className="esc-faixa__topo" onClick={() => onAbrir()}>
         <span>
           <span id="esc-faixa-titulo" className="esc-faixa__titulo">Não conseguem decidir?</span>
-          {!fina && <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>}
+          <span className="esc-faixa__sub">Toquem em quem vai escolher o filme. <b>Ver como funciona</b></span>
         </span>
-        <Retrato nome="thinking" alt="" className="esc-faixa__lumi"/>
+        <LumiEmCena humor="thinking" pose="thinking" className="esc-faixa__lumi"/>
       </button>
       <div className="esc-faixa__balcao">
         {ATALHOS.map(([id, rotulo]) => (
@@ -129,13 +105,18 @@ export function FaixaEscolher({ onAbrir, iniciais, cartazes = [], seguir = false
           </button>
         ))}
       </div>
-      {seguir && passou && subindo && createPortal(
-        <button type="button" className="esc-atalho" onClick={() => onAbrir()} aria-label="Não conseguem decidir? Escolher o filme">
-          <Retrato nome="headNeutral" alt=""/>
-        </button>, document.body)}
     </section>
   );
 }
+
+/** O mesmo convite na Lista: uma linha só, parada no lugar dela. O assunto da tela são os filmes. */
+export const LinhaEscolher = ({ onAbrir }) => (
+  <button type="button" className="esc-linha" onClick={() => onAbrir()}>
+    <Retrato nome="thinking" alt=""/>
+    <span>Não conseguem decidir?</span>
+    <b>Escolher</b>
+  </button>
+);
 
 /* ---------- as miniaturas: cada uma mostra o jeito de escolher ---------- */
 

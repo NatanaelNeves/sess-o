@@ -265,7 +265,7 @@
   transition: opacity 0.16s ease-out;
 }
 .lumi-vivo--fora { opacity: 0; }
-.lumi-co--vivo .lumi-co__body { animation: none; }
+.lumi-co--vivo .lumi-co__body, .lumi-co--filme .lumi-co__body { animation: none; }
 .lumi-co--vivo .lumi-co__img { visibility: hidden; animation: none; }
 @keyframes lumiIdle {
   0%, 100% { transform: rotate(0deg) scale(1, 1); }
@@ -276,7 +276,7 @@
   from { opacity: 0.35; transform: scale(0.9) translateY(4px); }
   to { opacity: 1; transform: none; }
 }
-.lumi-co--sleeping:not(.lumi-co--vivo) .lumi-co__body { animation: lumiSono 4.2s ease-in-out infinite; }
+.lumi-co--sleeping:not(.lumi-co--vivo, .lumi-co--filme) .lumi-co__body { animation: lumiSono 4.2s ease-in-out infinite; }
 @keyframes lumiSono {
   0%, 100% { transform: scale(1, 1); }
   50% { transform: scale(1.025, 1.035); }

@@ -25,13 +25,16 @@ export const RECEITAS = {
 export const FOTO = 640, QUADRO = { x: 64, y: 100, lado: 512 }, CHAO = 612;
 
 // onde o desenho começa e termina, numa cópia pequena da foto (rápido até em celular simples)
-const limites = (img, ate) => {
+export const limites = (img, ate) => {
   const n = 128, k = FOTO / n, c = document.createElement("canvas"); c.width = c.height = n;
   const g = c.getContext("2d", { willReadFrequently: true }); g.drawImage(img, 0, 0, n, n);
   const d = g.getImageData(0, 0, n, n).data; let x0 = n, x1 = 0, y0 = n;
   for (let y = 0; y < ate / k; y++) for (let x = 0; x < n; x++) if (d[(y * n + x) * 4 + 3] > 40) { x0 = Math.min(x0, x); x1 = Math.max(x1, x); y0 = Math.min(y0, y); }
   return { x0: x0 * k, x1: (x1 + 1) * k, y0: y0 * k };
 };
+
+/** O filme da figura (filmes.js): receitas iguais dividem o mesmo arquivo. As que são só a cabeça ficam paradas, são ícones. */
+export const nomeDoFilme = pose => { const r = RECEITAS[pose]; return r && !r[3] ? [r[0], r[1]].filter(Boolean).join("-") : null; };
 
 /** Coloca o Claqui na pose e devolve um canvas quadrado com fundo transparente. */
 export async function retratar(claqui, nome, lado = 512) {

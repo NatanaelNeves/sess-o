@@ -3,11 +3,12 @@ import { lumiSrc } from "../lumi.jsx";
 import { MOOD_POSE, TAP_REACTIONS, LOVE_REACTION, SHY_REACTION, WAKE_REACTION, PAUSA_TOQUES_MS, PERDAO, moodPoses, reacaoAosToques } from "./lumiMood.js";
 import { assistirRecados } from "./lumiEventos.js";
 import { temExpressao } from "./claqui/humores.js";
-import { useRetrato } from "./claqui/retratos.js";
+import { estaVivo, useRetrato } from "./claqui/retratos.js";
 import Rig from "./lumivivo/Rig.jsx";
 import { hapticMedium, hapticSuccess, hapticTap } from "../nativeDevice.js";
 
 const REACTION_MS = 1700;
+const ESPERA_DO_3D_MS = 1200;    // sem o 3D até aqui, ele está em outro lugar: entra o filme
 const TRIPLE_TAP_MS = 900;
 const LONG_PRESS_MS = 550;
 const ESPERA_DO_RIG_MS = 4000;   // sem o rig até aqui, a novidade sai com a pose do kit mesmo
@@ -41,11 +42,11 @@ const HEARTS = [
  * - mood/line: o que o contexto pede (veja lumiMood.js)
  * - sleepy: começa dormindo; um toque acorda (onWake avisa o cenário)
  * - talk: false desliga as falas (preferência "Comentários do Lumi")
- * - vivo: troca a imagem pelo Lumi articulado (lumivivo/) assim que ele carrega; até lá,
- *   nos humores que ele não faz e se algo falhar, continua a pose do kit. É também quem
- *   reage ao que acontece no app (veja lumiEventos.js)
+ * - vivo: troca a imagem pelo 3D assim que ele carrega. Só há um 3D no app: quando ele está em outro
+ *   lugar, nos humores que ele não faz e se algo falhar, fica o filme da pose (claqui/retratos.js).
+ *   É também quem reage ao que acontece no app (veja lumiEventos.js)
  */
-export default function LumiCompanion({ mood = "happy", line, sleepy = false, talk = true, size = 108, vivo = false, onWake, className = "" }) {
+export default function LumiCompanion({ mood = "happy", line, sleepy = false, talk = true, size = 108, vivo = true, onWake, className = "" }) {
   const [reaction, setReaction] = useState(null);
   const [awake, setAwake] = useState(!sleepy);
   const [burst, setBurst] = useState(0);
@@ -158,7 +159,8 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
 
   const [poseVista, setPoseVista] = useState(pose);
   const [poseSaindo, setPoseSaindo] = useState(null);
-  const figura = useRetrato(pose), figuraSaindo = useRetrato(poseSaindo || pose);
+  const figura = useRetrato(pose, { parado: articulado, espera: vivo ? ESPERA_DO_3D_MS : 250 }), figuraSaindo = useRetrato(poseSaindo || pose, { parado: true });
+  const filmando = estaVivo(figura);
   if (pose !== poseVista) { setPoseSaindo(poseVista); setPoseVista(pose); }
   useEffect(() => {
     if (!poseSaindo) return;
@@ -166,10 +168,10 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     return () => clearTimeout(t);
   }, [poseSaindo]);
 
-  // parado na tela, ele dá sinais de vida de tempos em tempos. O Lumi articulado tem os
-  // próprios (lumivivo/cenas.js); aqui é só para a pose
+  // parado na tela, ele dá sinais de vida de tempos em tempos. O 3D e o filme têm os
+  // próprios; aqui é só para quando ficou a figura
   useEffect(() => {
-    if (!awake || rigPronto || reducedMotion()) return;
+    if (!awake || rigPronto || filmando || reducedMotion()) return;
     let proximo, volta;
     const agendar = () => {
       proximo = setTimeout(() => {
@@ -183,10 +185,10 @@ export default function LumiCompanion({ mood = "happy", line, sleepy = false, ta
     };
     agendar();
     return () => { clearTimeout(proximo); clearTimeout(volta); };
-  }, [awake, rigPronto]);
+  }, [awake, rigPronto, filmando]);
 
   return (
-    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${apertado ? "lumi-co--apertado" : ""} ${articulado ? "lumi-co--vivo" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
+    <div className={`lumi-co ${sleeping ? "lumi-co--sleeping" : ""} ${apertado ? "lumi-co--apertado" : ""} ${articulado ? "lumi-co--vivo" : filmando ? "lumi-co--filme" : ""} ${className}`} style={{ "--lumi-size": `${size}px` }}>
       <button
         type="button"
         className="lumi-co__hit"

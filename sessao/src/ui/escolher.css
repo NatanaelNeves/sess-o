@@ -161,29 +161,20 @@
 .esc-faixa__jeito:active .esc-faixa__objeto { --sobe: -6px; }
 .esc-faixa__topo:focus-visible, .esc-faixa__jeito:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: -3px; border-radius: var(--raio-s); }
 
-/* o atalho da Lista: só o rosto do Claqui nos círculos da abertura, e só quando a pessoa sobe */
-.esc-atalho { position: fixed; z-index: 45; right: 14px; bottom: calc(92px + env(safe-area-inset-bottom)); display: grid; place-items: center; width: 48px; height: 48px; padding: 0; border: 0; border-radius: 50%; background: radial-gradient(circle, #ffb54a 0 57%, #d23a3f 59% 77%, #a3242f 79%); box-shadow: var(--sombra-3); animation: atalho-chega 260ms var(--curva-saida); }
-.esc-atalho img { width: 30px; height: 30px; object-fit: contain; }
-.esc-atalho:active { transform: scale(0.97); }
-.esc-atalho:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 3px; }
-@keyframes atalho-chega { from { opacity: 0; transform: translateY(20px); } }
+/* na Lista o convite é uma linha só, e nada flutua sobre os filmes */
+.esc-linha { display: flex; align-items: center; gap: 10px; width: 100%; height: 52px; margin-top: 14px; padding: 0 16px 0 8px; border: 0; border-radius: var(--raio-m); background: var(--cor-superficie-1); box-shadow: var(--anel); color: var(--cor-texto); font: inherit; font-size: var(--tipo-16); font-weight: 600; text-align: left; cursor: pointer; }
+.esc-linha img { flex: none; width: 44px; height: 44px; object-fit: contain; }
+.esc-linha span { flex: 1; min-width: 0; }
+.esc-linha b { color: var(--cor-luz); font-weight: 650; }
+.esc-linha:active { transform: scale(0.99); }
+.esc-linha:focus-visible { outline: 2px solid var(--cor-foco); outline-offset: 2px; }
 
-@media (min-width: 1024px) { .esc-atalho { right: 32px; bottom: 32px; } }
-@media (max-width: 359px) { .esc-faixa__objeto { --tam: 0.86; } .esc-faixa__lumi { width: 68px; height: 68px; } .esc-faixa__placa { font-size: var(--tipo-12); } }
 @media (hover: hover) {
   .esc-faixa__jeito:hover .esc-faixa__objeto { --sobe: -7px; --gira: -3deg; }
   .esc-faixa__topo:hover .esc-faixa__lumi { transform: translateY(-4px) scale(1.05); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .esc__salas > li, .esc-atalho { animation: none; }
+  .esc__salas > li { animation: none; }
   .esc__sala, .esc__arte, .esc-faixa__objeto, .esc-faixa__lumi { transition: none; }
 }
-
-/* na Lista a faixa é fina: o assunto da tela são os filmes */
-.esc-faixa--fina .esc-faixa__topo { align-items: center; padding: 10px 12px 0 16px; }
-.esc-faixa--fina .esc-faixa__topo > span { padding-bottom: 0; }
-.esc-faixa--fina .esc-faixa__titulo { font-size: var(--tipo-20); }
-.esc-faixa--fina .esc-faixa__lumi { width: 48px; height: 48px; }
-.esc-faixa--fina .esc-faixa__objeto { --tam: 0.76; height: 56px; }
-.esc-faixa--fina .esc-faixa__placa { height: 26px; margin: 5px 0 6px; }
-.esc-faixa--fina .esc-faixa__balcao::before { height: 37px; }
+@media (max-width: 379px) { .esc-linha { font-size: var(--tipo-14); } }

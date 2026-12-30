@@ -4,8 +4,9 @@
 // Reference by semantic name via the <Lumi> component or LUMI map.
 
 import { useRetrato } from "./ui/claqui/retratos.js";
+import LumiEmCena from "./ui/cena/LumiEmCena.jsx";
 
-const KIT = "/assets/kit/claqui";   // o kit do Lumi continua em /assets/kit: voltar é trocar esta linha
+export const KIT = "/assets/kit/claqui";   // o kit do Lumi continua em /assets/kit: voltar é trocar esta linha
 
 // Semantic name -> file basename. Names mirror the V3 design canvas.
 export const LUMI = {
@@ -78,8 +79,10 @@ export const lumiSrc = name => `${KIT}/${LUMI[name] || name}.webp`;
  * - name: semantic key from LUMI (or a raw basename)
  * - size: width in px (height auto)
  * - breathe / float: idle micro-animations
+ * - parado: a figura grande (GRANDE px ou mais) aparece em 3D, ao vivo; com isto fica o filme da pose
  * - glow: soft golden aura behind Lumi
  */
+const GRANDE = 120;
 export const Lumi = ({
   name,
   size = 160,
@@ -89,6 +92,7 @@ export const Lumi = ({
   alt = "Claqui",
   className = "",
   style = {},
+  parado = false,
   ...rest
 }) => {
   const cls = [
@@ -98,7 +102,9 @@ export const Lumi = ({
     glow && "lumi--glow",
     className,
   ].filter(Boolean).join(" ");
-  const src = useRetrato(name);
+  const aoVivo = !parado && size >= GRANDE;
+  const src = useRetrato(name, { parado: aoVivo });
+  if (aoVivo) return <span className={cls.replace("lumi--breathe", "")} role="img" aria-label={alt} style={{ width: size, height: size, filter: "none", ...style }}><LumiEmCena pose={name}/></span>;
   return (
     <img
       src={src}

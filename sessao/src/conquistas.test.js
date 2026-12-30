@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
-import { ALAS, coupleAchievements, maisSessoesEm, quadrosDaParede, quaseLa } from "./conquistas.js";
+import { ALAS, coupleAchievements, maisSessoesEm, quadrosDaParede, quaseLa, quemPendurou } from "./conquistas.js";
 
 const users = ["Ana", "Léo"];
 let n = 0;
@@ -69,4 +69,14 @@ test("quase lá mostra as mais próximas; a parede mistura as alas", () => {
   assert.deepEqual(quadrosDaParede(lista, 6).map(x => x.id), ["f", "d", "e", "b", "a", "c"], "sobrando espaço, os lugares vagos completam a parede");
   assert.deepEqual(quadrosDaParede(lista.filter(x => x.done), 3).map(x => x.id), ["f", "d", "e"], "com tudo conquistado não fica vaga");
   assert.equal(quadrosDaParede(coupleAchievements([], users, null), 6).length, 6);
+});
+
+test("a memória que pendurou o quadro: a que completou a conta, na ordem das datas", () => {
+  const dez = Array.from({ length: 12 }, (_, i) => filme({ title: `N${i + 1}`, date: `2026-01-${String(i + 1).padStart(2, "0")}` })).reverse();
+  const quem = (id, w = dez) => quemPendurou(id, w, users, {})?.title;
+  assert.equal(quem("dezena"), "N10");
+  assert.equal(quem("primeira"), "N1");
+  assert.equal(quem("cem"), undefined, "o que falta não tem dona");
+  assert.equal(quem("natal", [...dez, filme({ title: "Gremlins", date: "2025-12-24" })]), "Gremlins");
+  assert.equal(quemPendurou("anos365", dez, users, { createdAt: "2020-01-01T12:00:00Z" }), null, "tempo de app não vem de um filme");
 });

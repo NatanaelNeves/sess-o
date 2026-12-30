@@ -9,6 +9,7 @@ import { createPortal } from "react-dom";
 import { toPng } from "html-to-image";
 import useBackClose from "./useBackClose.js";
 import { lumiSrc } from "../lumi.jsx";
+import Retrato from "./claqui/Retrato.jsx";
 import { shareImage } from "../nativeShare.js";
 import { anosDaRetrospectiva } from "../retrospectiva.js";
 import { estrelasDaNota } from "../estrelas.js";
@@ -191,7 +192,7 @@ function TelaEstreia({ resumo, nomes }) {
           <p className="wr-estreia__frase">A história de vocês em cinema</p>
         </div>
         <div className="wr-estreia__lumi">
-          <span className="wr-lumi-balanco"><img src={lumiSrc("pointing")} alt="" /></span>
+          <span className="wr-lumi-balanco"><Retrato nome="pointing" alt=""/></span>
           <p className="wr-balao"><Palavras texto="Apaguem as luzes. Eu apresento o ano de vocês." inicio={2700} ate={3400} passoMax={60} /></p>
         </div>
       </div>

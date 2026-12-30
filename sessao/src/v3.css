@@ -15,6 +15,7 @@
   transform-origin: 50% 90%;
 }
 .lumi--float { animation: lumiFloat 6s ease-in-out infinite; }
+.lumi[src*="vivo"] { animation: none; }   /* o filme já respira */
 .lumi--glow { position: relative; z-index: 1; }
 
 @keyframes lumiBreathe {

@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { Buffer } from "node:buffer";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { CONJUNTOS, ITENS, PADRAO, PECAS, SECOES, daSecao, item } from "./claqui/catalogo.js";
@@ -8,7 +9,8 @@ import { chaveDoTraje, comItem, soOQueTem, tem, trajeValido, usando } from "./cl
 import { temExpressao } from "./claqui/humores.js";
 import { somarPecasDaCasa } from "./claqui/pecasDaCasa.js";
 import { GESTOS, quemFica } from "./claqui/palco.js";
-import { RECEITAS } from "./claqui/poses.js";
+import { RECEITAS, nomeDoFilme } from "./claqui/poses.js";
+import { animar, atuar } from "./claqui/filmes.js";
 import { MOOD_POSE } from "./lumiMood.js";
 
 const aqui = path.dirname(fileURLToPath(import.meta.url)), publico = path.resolve(aqui, "../../public");
@@ -67,4 +69,26 @@ test("durante a abertura o 3D não vai para a tela que está atrás", () => {
   assert.equal(quemFica([inicio]), inicio, "a abertura saiu: vai para o Início");
   assert.equal(quemFica([inicio, janela, fora]), janela, "a janela aberta por cima ganha da tela de trás");
   assert.equal(quemFica([fora]), null);
+});
+
+test("toda figura de corpo inteiro tem o filme pronto", () => {
+  for (const pose in RECEITAS) {
+    const filme = nomeDoFilme(pose);
+    if (filme) assert.ok(existsSync(new URL(`../../public/assets/kit/claqui/vivo/${filme}.webp`, import.meta.url)), `${pose}: falta vivo/${filme}.webp (npm run claqui:filmes)`);
+  }
+});
+
+test("a atuação ao vivo começa e termina na pose, sem valor quebrado", () => {
+  for (const [humor] of Object.values(RECEITAS)) {
+    const atua = atuar({ humor, ato: null }), pose = () => new Proxy({ ox: 0, oy: 0 }, { get: (o, k) => o[k] ?? 0 });
+    for (let i = 0; i < 200; i++) { const p = atua(pose(), 1 / 30); for (const k in p) assert.ok(Number.isFinite(p[k]) && Math.abs(p[k]) < 2, `${humor}.${k} = ${p[k]}`); }
+  }
+});
+
+test("PNG animado: um quadro por PNG, em ordem e com a assinatura certa", async () => {
+  const png = Uint8Array.from(Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64"));
+  const b = Buffer.from(await animar([png, png, png], 12).arrayBuffer()), texto = b.toString("latin1");
+  const conta = s => texto.split(s).length - 1;
+  assert.deepEqual([conta("IHDR"), conta("acTL"), conta("fcTL"), conta("IDAT"), conta("fdAT"), conta("IEND")], [1, 1, 3, 1, 2, 1]);
+  assert.equal(b.readUInt32BE(texto.indexOf("acTL") + 4), 3);
 });

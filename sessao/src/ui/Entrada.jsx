@@ -5,6 +5,7 @@
 // Quem já instalou não passa por aqui: abre direto na sala (EntradaApp.jsx).
 import { useEffect, useRef, useState } from "react";
 import { lumiSrc } from "../lumi.jsx";
+import Retrato from "./claqui/Retrato.jsx";
 import NotaDoCasal from "./NotaDoCasal.jsx";
 import BotoesDeEntrar, { GoogleIcon } from "./BotoesDeEntrar.jsx";
 import Fachada from "./cena/Fachada.jsx";
@@ -223,7 +224,7 @@ const CenaRetro = () => (
       <span className="ent-story__legenda">juntos na frente da tela</span>
       <span className="ent-story__filme">filme do ano: <b>Aftersun</b></span>
     </div>
-    <img src={lumiSrc("retrospective")} alt="" className="ent-cena__lumi"/>
+    <Retrato nome="retrospective" alt="" className="ent-cena__lumi"/>
   </div>
 );
 
@@ -233,7 +234,7 @@ const CenaNesseDia = () => (
       <div className="ent-lembranca__foto"><span>Interestelar</span></div>
       <figcaption>há 2 anos, neste mesmo dia</figcaption>
     </figure>
-    <img src={lumiSrc("milestone365")} alt="" className="ent-cena__lumi ent-cena__lumi--dia"/>
+    <Retrato nome="milestone365" alt="" className="ent-cena__lumi ent-cena__lumi--dia"/>
   </div>
 );
 
@@ -549,7 +550,7 @@ export default function Entrada({ onGoogle, onApple, onEmail, loading = false, c
         </section>
 
         <section className="ent-instalar" aria-labelledby="ent-instalar-titulo">
-          <img src={lumiSrc("projector")} alt="" className="ent-instalar__lumi"/>
+          <Retrato nome="projector" alt="" className="ent-instalar__lumi"/>
           <div>
             <h2 id="ent-instalar-titulo" className="ent-h2">A cabine no seu celular</h2>
             <p className="ent-instalar__intro">O Sessão abre no navegador e instala como app, sem passar por loja.</p>
